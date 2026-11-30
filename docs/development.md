@@ -98,6 +98,11 @@ If the published plugin is installed on the same machine, make sure the bootcamp
 running is the build. Copilot CLI loads only the named directory when `COPILOT_PLUGIN_DIR_ONLY=true`
 is set, as in the command above (checked on Copilot CLI 1.0.111).
 
+To test the build by hand in each assistant's app or CLI, from a clean folder, follow
+[manual-testing.md](manual-testing.md). It covers Claude Desktop, Kiro, the GitHub Copilot app
+and the ChatGPT/Codex app, and uses the local build's catalogs in `dist/` as a local
+marketplace.
+
 Before opening a pull request, run `python3 -m tools.bootcamp_build check` and the test suite.
 `check` builds to a scratch directory and stops a change that would reach only some assistants.
 
