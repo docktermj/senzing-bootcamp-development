@@ -1,0 +1,253 @@
+# Manual testing on a real assistant
+
+How to test **this repository's local build** of the bootcamp by hand, in each AI assistant,
+starting from a clean environment every time. Use it to try a change before a release, and to
+record a real run in `hosts/<assistant>/checks.json`.
+
+The guide covers six surfaces. A surface is one way of running an assistant: its desktop app
+or its CLI.
+
+| Assistant | Surface | Section |
+| --- | --- | --- |
+| Claude | Claude Code CLI | [Claude Code CLI](#claude-code-cli) |
+| Claude | Claude Desktop (Code pane) | [Claude Desktop](#claude-desktop) |
+| Kiro | Kiro IDE | [Kiro IDE](#kiro-ide) |
+| GitHub Copilot | Copilot CLI | [Copilot CLI](#copilot-cli) |
+| GitHub Copilot | GitHub Copilot desktop app | [GitHub Copilot desktop app](#github-copilot-desktop-app) |
+| ChatGPT | ChatGPT/Codex desktop app | [ChatGPT/Codex desktop app](#chatgptcodex-desktop-app) |
+
+Not covered: the Codex CLI, Gemini, and Copilot in VS Code.
+
+## Three rules for every run
+
+1. **Test this repository, not the public one.** Every step points at your local clone of
+   `docktermj/senzing-bootcamp-development`, called `$DEV` below. Never install from
+   `Senzing/bootcamp` or any other GitHub URL. That is the published release, not your change.
+2. **Install the local build.** The package always comes from `$DEV/dist/`, written by
+   `python3 -m tools.bootcamp_build build`. The assistant reads `dist/`, never `source/`, so
+   build again after every edit. `dist/` also holds each assistant's catalog, so the folder
+   `$DEV/dist` works as a local marketplace:
+
+   | Assistant | Catalog in `$DEV/dist` | Package |
+   | --- | --- | --- |
+   | Claude | `.claude-plugin/marketplace.json` (marketplace `senzing-bootcamp`) | `dist/plugins/claude/senzing-bootcamp` |
+   | GitHub Copilot | `.github/plugin/marketplace.json` (marketplace `senzing-bootcamp`) | `dist/plugins/copilot/senzing-bootcamp` |
+   | ChatGPT/Codex | `.agents/plugins/marketplace.json` (marketplace `senzing`) | `dist/plugins/chatgpt/senzing-bootcamp` |
+   | Kiro | none: a Power is installed from its folder | `dist/plugins/kiro/senzing-bootcamp` |
+
+3. **Start clean.** Each run uses a new, empty, numbered folder, and only one copy of the
+   bootcamp is active: before adding the build, remove or disable the published plugin, Power
+   or marketplace and any earlier local install. A run that finds another copy tests the wrong
+   package.
+
+Steps marked *Unverified* have not yet been confirmed on a real client. Follow them, and record
+what happened in the run's `checks.json` notes, including the client version.
+
+## Shared setup
+
+Run this once per test session, and the build again after every change:
+
+```console
+export DEV=~/github.com/docktermj/senzing-bootcamp-development
+cd "$DEV"
+git status
+git log -1 --oneline
+python3 -m tools.bootcamp_build build
+```
+
+Note the commit `git log` prints: it is the code under test.
+
+Then pick a test number. Use a new number for every run, and never reuse a folder:
+
+```console
+export TEST_NUMBER=01
+```
+
+The `mkdir -p` commands below do not fail on an existing folder, so a reused number silently
+starts in a folder that is not empty.
+
+## Claude Code CLI
+
+1. Make sure the published plugin is not active:
+
+    ```console
+    claude plugin list
+    ```
+
+    If `senzing-bootcamp@senzing-bootcamp` is listed, disable or uninstall it:
+
+    ```console
+    claude plugin uninstall senzing-bootcamp@senzing-bootcamp
+    ```
+
+1. Start Claude Code in a new folder, on the built package:
+
+    ```console
+    mkdir -p ~/tmp/test-claude-plugin-${TEST_NUMBER}
+    cd       ~/tmp/test-claude-plugin-${TEST_NUMBER}
+    claude \
+      --effort medium \
+      --model claude-sonnet-5 \
+      --permission-mode auto \
+      --plugin-dir "$DEV/dist/plugins/claude/senzing-bootcamp"
+    ```
+
+1. Go to [Each run](#each-run).
+
+`--plugin-dir` reads the folder directly, so a new build reaches the next session with no
+reinstall.
+
+## Claude Desktop
+
+Follow the Claude Desktop path on the
+[Claude install page](https://hub.senzing.com/senzing-bootcamp-claude-plugin) for reference,
+with these changes:
+
+1. Create the working folder:
+
+    ```console
+    mkdir -p ~/tmp/test-claude-desktop-${TEST_NUMBER}
+    ```
+
+1. In Claude Desktop, choose **Code**, click **New**, and select
+   `~/tmp/test-claude-desktop-${TEST_NUMBER}` as the working folder.
+1. Click **+**, then **Plugins > Manage plugins**, and select the **Yours** tab. Remove any
+   `senzing-bootcamp` marketplace and plugin already there.
+1. Click **Add > Add Marketplace**. For **URL**, enter the full path of `$DEV/dist`, with `~`
+   expanded (for example `/home/<you>/github.com/docktermj/senzing-bootcamp-development/dist`).
+   Click **Sync**.
+1. To the right of **Senzing bootcamp**, click **Add > install for project (personal)**, and
+   close the dialog.
+1. Go to [Each run](#each-run).
+
+*Unverified:* whether **Add Marketplace** accepts a local path. The CLI does. If the desktop
+does not, add it from a terminal instead, then check whether the desktop's **Yours** tab lists
+it (also *Unverified*):
+
+```console
+claude plugin marketplace add "$DEV/dist"
+claude plugin install senzing-bootcamp@senzing-bootcamp
+```
+
+After each rebuild, **Sync** the marketplace and update the plugin, or run
+`claude plugin marketplace update senzing-bootcamp`. *Unverified:* that a sync picks up a
+rebuild without removing and adding the plugin again.
+
+## Kiro IDE
+
+1. Start Kiro in a new folder:
+
+    ```console
+    mkdir -p ~/tmp/test-kiro-power-${TEST_NUMBER}
+    cd       ~/tmp/test-kiro-power-${TEST_NUMBER}
+    kiro --remote-debugging-port=9000 .
+    ```
+
+1. In the left-hand icon bar, click **Powers**. Under **Installed**, remove any
+   `senzing-bootcamp` Power. Then check that `~/.kiro/powers/installed/` holds no copy of it:
+
+    ```console
+    ls ~/.kiro/powers/installed/
+    ```
+
+1. Click **Add Custom Power** and import from the local folder
+   `$DEV/dist/plugins/kiro/senzing-bootcamp`. Do not choose **Import power from GitHub**.
+1. Go to [Each run](#each-run).
+
+Kiro installs a copy of the Power, so after each rebuild remove the Power and add it again.
+
+After the run, read Kiro's session record: the newest entry under `~/.kiro/sessions/`. The tool
+calls and hook invocations in it are the evidence for the `checks.json` notes.
+
+For reference, the published steps are on the
+[Kiro install page](https://hub.senzing.com/senzing-bootcamp-kiro-power).
+
+## Copilot CLI
+
+1. Start the Copilot CLI in a new folder, on the built package only:
+
+    ```console
+    mkdir -p ~/tmp/test-copilot-plugin-${TEST_NUMBER}
+    cd       ~/tmp/test-copilot-plugin-${TEST_NUMBER}
+    COPILOT_PLUGIN_DIR_ONLY=true copilot --plugin-dir "$DEV/dist/plugins/copilot/senzing-bootcamp"
+    ```
+
+    `COPILOT_PLUGIN_DIR_ONLY=true` makes Copilot load only the named folder, so an installed
+    published plugin stays out of the run (checked on Copilot CLI 1.0.111).
+
+1. Go to [Each run](#each-run).
+
+## GitHub Copilot desktop app
+
+Follow the app path on the
+[GitHub Copilot install page](https://hub.senzing.com/bootcamp/copilot/) for reference, with
+these changes:
+
+1. Create the working folder:
+
+    ```console
+    mkdir -p ~/tmp/test-copilot-app-${TEST_NUMBER}
+    ```
+
+1. Select **Customize**, then **+ Add > Manage marketplaces...**. Remove the `Senzing/bootcamp`
+   marketplace if it is there.
+1. For **Source**, enter the full path of `$DEV/dist`. Click **Add** and close the dialog.
+1. In **Customize**, select **Browse** and **All types**, search for `bootcamp`, select
+   `senzing-bootcamp` and click **Install**.
+1. Select **Sessions**, click **New (+) > Add local folder or repository**, and select
+   `~/tmp/test-copilot-app-${TEST_NUMBER}`. In **Mode**, choose **Interactive**.
+1. Go to [Each run](#each-run).
+
+*Unverified:* whether the app accepts a local path as a marketplace source (the CLI's
+`copilot plugin marketplace add` does), and how it picks up a rebuild. If the app refuses the
+path, add it from a terminal and check whether the app lists it:
+
+```console
+copilot plugin marketplace add "$DEV/dist"
+```
+
+## ChatGPT/Codex desktop app
+
+The `chatgpt` command starts the ChatGPT/Codex desktop app. It is not a CLI.
+
+1. Start the app from a new folder:
+
+    ```console
+    mkdir -p ~/tmp/test-chatgpt-plugin-${TEST_NUMBER}
+    cd       ~/tmp/test-chatgpt-plugin-${TEST_NUMBER}
+    chatgpt
+    ```
+
+1. Create a project: next to **Projects**, click **+**. Name it, choose
+   `~/tmp/test-chatgpt-plugin-${TEST_NUMBER}` as its source folder, and click
+   **Create project**.
+1. Click **Plugins**. Remove any earlier `senzing` marketplace and Senzing Bootcamp plugin.
+1. Click **Add**, then **Add a marketplace**. For **Source**, enter the full path of
+   `$DEV/dist`, and click **Add marketplace**.
+1. Choose the **Senzing** marketplace, click **Senzing Bootcamp**, then **Install plugin**.
+   Review and trust the plugin's lifecycle hooks when asked.
+1. With the project selected, go to [Each run](#each-run).
+
+*Unverified:* whether the app accepts a local path as a marketplace source, how it picks up a
+rebuild, and the bootcamp itself: it has never been run in Codex. If the app refuses the path,
+record that in the run's notes; there is no tested fallback yet.
+
+For reference, the published steps are on the
+[ChatGPT install page](https://hub.senzing.com/senzing-bootcamp-chatgpt-plugin).
+
+## Each run
+
+1. In the agentic chat, enter:
+
+    ```text
+    Start the bootcamp
+    ```
+
+1. Confirm that the WELCOME banner shows the version of your build, the `version` in the built
+   package's `plugin.json`. A different version means another copy of the bootcamp is active:
+   stop and go back to the surface's clean-up step.
+1. Walk the scope under test, such as the first turn or a module.
+1. Record the run in `hosts/<assistant>/checks.json`: `release`, `client` with its version,
+   `date`, `scope`, `result` and `notes`. Record only what actually ran, and say in the notes
+   what was not checked.
+1. Optional: remove the test folder and the local marketplace or Power.

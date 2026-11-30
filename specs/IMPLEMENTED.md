@@ -36,6 +36,42 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## manual-testing-guide-for-the-local-build
+
+- **Implemented:** 2026-11-30 (issue #84)
+- **Files changed:** `docs/manual-testing.md` (new), `docs/development.md`,
+  `tests/test_manual_testing_guide_uses_the_local_build.py` (new), `specs/IMPLEMENTED.md`
+  (this entry)
+- **MCP re-check:** n/a (no Senzing fact). The guide covers how to install and start the
+  bootcamp's local build in each assistant, and states nothing about Senzing, the SDK or the
+  MCP server; re-confirmed by reading the guide for any Senzing claim before this entry was
+  written.
+- **Summary:** `docs/manual-testing.md` explains how to test this repository's build by hand on
+  six surfaces: the Claude Code CLI, Claude Desktop, Kiro IDE, the Copilot CLI, the GitHub
+  Copilot desktop app and the ChatGPT/Codex desktop app (the Codex CLI, Gemini and Copilot in VS
+  Code are out of scope, per the issue's revision 1). It has three rules for every run (install
+  from `$DEV/dist`, never from GitHub; build again after every edit; start in a new numbered
+  folder with only one copy of the bootcamp active), a shared setup, one section per surface
+  and a checklist for each run that ends in a `checks.json` record. The built catalogs in
+  `dist/` serve as a local marketplace for Claude, Copilot and Codex; Kiro installs the Power
+  from its folder. Steps not yet run on a real client are marked *Unverified*, with what to
+  check and, for Claude and Copilot, a CLI fallback (`claude plugin marketplace add` and
+  `copilot plugin marketplace add` both accept a local path, checked on Claude Code 2.1.332 and
+  Copilot CLI 1.0.112). `chatgpt` on the maintainer's machine starts the desktop app, so the
+  ChatGPT section uses it that way. `docs/development.md` § *Trying a build locally* links to
+  the guide. The new test builds into a scratch directory and asserts every `dist/...` path and
+  catalog the guide names is written, that the guide covers all six surfaces, that no command
+  block installs from GitHub or `Senzing/bootcamp`, that prose names `Senzing/bootcamp` only to
+  warn against it, and that its only links are to hub.senzing.com. Negative controls plant a
+  missing package path, a missing catalog, a marketplace command from `Senzing/bootcamp` and a
+  GitHub URL as a source; each is caught. Prose is read a sentence at a time with whitespace
+  collapsed (INV-346), and code blocks line by line, marked "Line-scoped by design (#84)";
+  deleting "Never" from the guide's wrapped warning fails the test.
+- **Establishes no invariant** (INV-309). The guide is maintainer documentation and states no
+  rule the bootcamp itself must keep; the test guards a document's accuracy, not a product
+  guarantee.
+- **Commit:** uncommitted
+
 ## invariant-review-2026-11-20
 
 **Not a spec** — the record of a `/review-invariants` session, attended by the maintainer.
