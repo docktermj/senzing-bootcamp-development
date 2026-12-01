@@ -1336,9 +1336,10 @@ Completeness Gate **with the server still running** — the Discover demonstrati
 with a live app to look at.
 
 ⛔ **Do not ask about stopping the server here (INV-251).** Step 3c ends without a teardown
-question: the next question is the Discover opt-in, and one turn carries one 👉 question. The stop
-question has exactly one place — "Visualization server teardown", after the Query Completeness Gate
-below, in a turn of its own.
+question: the next question is the Discover opt-in — the pinned question in `phase2-discover.md`
+step 4, asked verbatim as "Next: Discover phase (step 4)" below says — and one turn carries one 👉
+question. The stop question has exactly one place — "Visualization server teardown", after the
+Query Completeness Gate below, in a turn of its own.
 
 ⛔ **(INV-001, INV-002) On macOS, start it as a DIRECT CHILD of the shell that sourced the env script — never
 through `nohup`, `env`, or a nested `bash -c`.** SIP strips `DYLD_*` when a protected binary execs a child,
@@ -1411,8 +1412,16 @@ on, e.g. `{"offered": true, "accepted": true, "artifact":
 
 The Discover phase introduces advanced Senzing capabilities using concrete examples from the
 bootcamper's loaded data. It is opt-in and **independent of the visualization decision above** —
-ask it whether or not the bootcamper wanted additional visualizations. The bootcamper can decline
-or exit early at any demonstration point.
+ask it whether or not the bootcamper wanted additional visualizations. Declining it, and leaving it
+early at a demonstration point, are both handled in `phase2-discover.md`; they are not choices to
+offer in the opt-in question.
+
+⛔ **(INV-056) Load `phase2-discover.md` before asking anything, and ask its step-4 opt-in
+verbatim.** Do not write the opt-in from this summary: a question of your own wording here joins
+two choices with "or", and a bare "yes" then answers neither (INV-051). The pinned question, quoted
+from `phase2-discover.md` step 4 ("Introduction and opt-in"), where it is defined:
+
+> Would you like to explore Senzing's advanced discover capabilities using examples from your own data?
 
 - Load `phase2-discover.md` for steps 4a–4c (data pattern analysis, why analysis, how
   analysis).
