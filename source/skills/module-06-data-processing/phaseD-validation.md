@@ -160,6 +160,11 @@ it with that section's commands. Use
 records matched. (There is no direct entity-query MCP tool, entity lookup and why-matched are
 done through generated SDK code.)
 
+When `review_entities` passes a flag set to `get_entity_by_record_id`, confirm how each composite
+flag in it is represented in the chosen binding's flags parameter before composing it. That rule
+is stated once, in `../bootcamp-onboarding/ground-rules.md` → "Flag representation (INV-268)";
+follow it there rather than a copy here (INV-268, INV-300).
+
 **Checkpoint:** write step 21.
 
 ## 22. Run basic UAT for single-source
@@ -507,6 +512,12 @@ which is exactly the gap the UAT percentages below leave open.
    binding (`dir(SzEngineFlags)`) (INV-132).
    <!-- MCP-NEGATIVE: get_sdk_reference(topic='flags', filter='export_json_entity_report', language='python') — the flag list is not narrowed by binding: SZ_EXPORT_ALL_FLAGS is still listed, the list is identical without the language argument, and the reply shows the Java origin only in the group header above that flag's line (# fallback:java-sdk-SzFlag-enum); language narrows method_signatures only — owner: search_docs(query='senzing.szengineflags SzEngineFlags SZ_EXPORT_DEFAULT_FLAGS') IS the route that carries a binding's own flag reference, and returns the Python SzEngineFlags member list, so availability is answered there rather than absent (routing negative) — server 1.46.1, 2026-11-18 -->
    <!-- MCP-NEGATIVE: search_docs(query='senzing.szengineflags SzEngineFlags SZ_EXPORT_DEFAULT_FLAGS') — the Python SzEngineFlags member list has no SZ_EXPORT_ALL_FLAGS: the alphabetical list runs from SZ_ENTITY_INCLUDE_REPRESENTATIVE_FEATURES directly to SZ_EXPORT_DEFAULT_FLAGS — owner: search_docs IS the corpus route that serves the Python SDK reference (garage.senzing.com/sz-sdk-python/senzing.html, section szengineflags), so its member list is the answer rather than a miss (absence negative) — server 1.46.1, 2026-11-18 -->
+
+   ⚠️ **Availability is not representation.** Once the composite exists on the binding, confirm
+   how it is represented in the chosen binding's flags parameter before composing the audit's
+   flag set. That rule is stated once, in
+   `../bootcamp-onboarding/ground-rules.md` → "Flag representation (INV-268)"; follow it there
+   rather than a copy here (INV-268, INV-300).
 
    A worked expression for a detail-carrying export in Python — start here rather than assembling
    row filters and hoping:

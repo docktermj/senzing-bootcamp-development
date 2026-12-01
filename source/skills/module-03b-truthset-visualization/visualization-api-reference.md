@@ -132,6 +132,11 @@ yields an empty `edges` array and no error.**
   absent from the relations filter's reply, so a reader who checks only that reply never sees its
   longer `applies_to`.
 
+Whichever flag set the server passes, confirm how each composite flag in it is represented in the
+chosen binding's flags parameter before composing it. That rule is stated once, in
+`../bootcamp-onboarding/ground-rules.md` → "Flag representation (INV-268)"; follow it there
+rather than a copy here (INV-268, INV-300).
+
 So an export **is** a legitimate edge source when its rows carry the key, and the per-entity and
 network methods below remain correct and are the fallback when they do not.
 `graph_builder.py` MAY discover relationships from a detail-carrying export (dump one row first), or
