@@ -1627,8 +1627,10 @@ after this answer.
 
 The gate names the server and **only** the server: unlike the Truth Set module, nothing here is
 purged — the bootcamper's loaded data stays exactly where it is, and later modules and the recap
-depend on it. Say so before asking (INV-211), and mention that the saved snapshot keeps every tab
-except the live `why`/`how`/`search`. Then ask the teardown gate, pinned verbatim (INV-056):
+depend on it. Say so before asking (INV-211), name the live URL from `m7_visualizations` as the
+[teardown URL rule](../module-03b-truthset-visualization/visualization-api-reference.md#teardown-url)
+says, and mention that the saved snapshot keeps every tab except the live `why`/`how`/`search`.
+Then ask the teardown gate, pinned verbatim (INV-056):
 
 > 👉 **Ready for me to stop the visualization server?**
 
@@ -1643,8 +1645,9 @@ except the live `why`/`how`/`search`. Then ask the teardown gate, pinned verbati
   still answers on it, and the listener's pid where the port lookup gives one), never that the
   server stopped. The server is then still up, so make the "No" branch's closing statement below:
   that it is still running, and how to stop it. Then continue to module completion below.
-- **No or not yet:** leave it running, say so, and wait for their go-ahead; do not re-ask on a loop
-  (INV-006). Never leave the bootcamper having to request a restart for a server they never agreed
+- **No or not yet:** leave it running, say so with the same URL (the
+  [teardown URL rule](../module-03b-truthset-visualization/visualization-api-reference.md#teardown-url)),
+  and wait for their go-ahead; do not re-ask on a loop (INV-006). Never leave the bootcamper having to request a restart for a server they never agreed
   to stop. Continue to module completion below with the server up. No second teardown question is
   asked, including when the bootcamper keeps exploring after the graduation offer. If the module ends
   with the server still up, say plainly that it is still running and how to stop it, rather than

@@ -1755,11 +1755,25 @@ about to happen in that module and nothing more, because the consequences differ
 
 ⛔ **First, state what they are consenting to — this precedes the question, never follows it**
 (`../bootcamp-onboarding/ground-rules.md` → anything meant to inform the answer goes before the 👉;
-nothing may follow it, since it ends the turn). Say that the live URL goes dead, and that the
-standalone snapshot preserves every tab rendering from embedded data but **not** the live
+nothing may follow it, since it ends the turn). Name the live URL and say that it goes dead, and
+that the standalone snapshot preserves every tab rendering from embedded data but **not** the live
 `why`/`how`/`search` actions, which need the running engine (see "Static snapshot degradation"
 above). **A yes given without that is not an informed yes** — and here the consent authorizes an
 irreversible teardown, so a disclosure arriving after the answer is worth nothing at all.
+
+<a id="teardown-url"></a>
+⛔ **(INV-211, INV-387) Name the URL the bootcamper was given when the server started — in that disclosure, and again in the "no" / "not yet" reply.**
+They last saw it at the hand-over, often many steps earlier, and cannot decide whether to keep a
+server running that they cannot find. Take it from the server record in the module's own
+checkpoint (Query, Visualize and Discover's `m7_visualizations`, Truth Set visualization's
+`truthset_visualization.checks.web_service`): `http://localhost:<host_port>` when that record
+holds a `host_port` (SDK setup's container route, where `port` is the container-side `8080` and
+the URL handed over was the one `confirm-viz` printed), otherwise `http://localhost:<port>`. Never
+put a hard-coded default such as `8080` in its place: the port is whichever one this run bound.
+Repeat the recorded URL as it is, without probing the server first; what a yes then finds is the
+[failed-stop rule](#failed-stop)'s concern. The URL sits before the 👉 with the rest of the
+disclosure, never after it, and the pinned question itself stays word for word (INV-056). Each
+module's teardown points here rather than restating this (INV-300).
 
 Then ask the gate that matches the module:
 
@@ -1778,8 +1792,8 @@ on in the module; this asks whether an **irreversible** action may proceed. They
 questions with different consequences, and the second MUST be asked on its own. Never cite INV-006
 as a reason to skip it.
 
-**On "no" or "not yet":** acknowledge, leave the server running, and continue with whatever comes
-next. Do not re-ask on a loop — INV-006 *does* apply to this gate — and proceed with teardown when
+**On "no" or "not yet":** acknowledge, leave the server running, say that it is still running at
+that same URL ([named as above](#teardown-url)), and continue with whatever comes next. Do not re-ask on a loop — INV-006 *does* apply to this gate — and proceed with teardown when
 the bootcamper says they are done.
 
 **Never design the flow so a restart request is the normal path.** Restarting on request is fine,

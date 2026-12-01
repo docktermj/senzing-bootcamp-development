@@ -120,10 +120,11 @@ yes.** Per the server-lifetime contract in `visualization-api-reference.md` → 
 present this pinned question verbatim (INV-056) and end the turn on it:
 
 ⛔ **State what they are agreeing to FIRST, in the same turn but above the question, so the yes is
-informed:** the live URL goes dead, the Truth Set records are removed from the database (exploring
-further means reloading them), and the saved snapshot at
-`docs/visualizations/truthset_verification.html` keeps every tab that renders from embedded data but
-**not** the live `why`/`how`/`search` actions. This precedes the 👉 because nothing may follow it —
+informed:** the live URL, named from `web_service` as the
+[teardown URL rule](visualization-api-reference.md#teardown-url) says, goes dead; the Truth Set
+records are removed from the database (exploring further means reloading them); and the saved
+snapshot at `docs/visualizations/truthset_verification.html` keeps every tab that renders from
+embedded data but **not** the live `why`/`how`/`search` actions. This precedes the 👉 because nothing may follow it —
 the question ends the turn — and because a disclosure arriving after the answer cannot inform it
 (`../bootcamp-onboarding/ground-rules.md` → the 👉 protocol). The teardown is irreversible, so an
 uninformed yes here is the costliest kind.
@@ -133,7 +134,8 @@ uninformed yes here is the costliest kind.
 *(Internal: end the turn on this question and wait.)*
 
 **On "no" or "not yet":** leave the data in place, and the server running when one ran. When
-`web_service.status` is `"passed"`, tell the bootcamper the server is still at its URL; when it is
+`web_service.status` is `"passed"`, tell the bootcamper the server is still at its URL, and name
+that same URL (the [teardown URL rule](visualization-api-reference.md#teardown-url)); when it is
 `"unavailable"`, no server ran, so tell them the snapshot at
 `docs/visualizations/truthset_verification.html` is still there instead. Then wait for their
 go-ahead. Do not re-ask on a loop.
