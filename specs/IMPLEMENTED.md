@@ -36,6 +36,35 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## invariant-review-2026-12-01
+
+**Not a spec** — the record of a `/review-invariants` session, attended by the maintainer.
+
+- **Implemented:** 2026-12-01
+- **Files changed:** `specs/INVARIANTS.md`, `specs/IMPLEMENTED.md`;
+  `source/skills/bootcamp-onboarding/ground-rules.md` (citation site);
+  `tests/test_working_depth_by_step.py` (back-citation) and
+  `tests/test_invariant_enforcer_citations.py`
+- **MCP re-check:** n/a (no Senzing fact)
+- **Summary:** The one pending block was decided on the maintainer's yes.
+  - **Registered:** INV-457, from #92's block, as drafted: a named step may override its
+    stage's effort level through "Working depth by step", one level per row, no model, no
+    conditional, no dangling, no-op or duplicate row. Registered as its own id rather than as a
+    dated correction to INV-141, which stays about stage rows. Filed under *Model and effort
+    guidance*. Cited at the "Working depth by step" paragraph in `ground-rules.md` and at the
+    maintainer summary in `docs/model-selection.md`, which restates the row rules. `WORKING_DEPTH`
+    in `module_start_apparatus.py` and the module-start reminder state the override behavior in
+    wording their tests pin verbatim, so they point at the table and carry no citation; the scan
+    found no other candidate.
+  - **Ledger:** #92's entry now records its commit, `d85e0da`.
+  - **Held:** none new. The four earlier holds were not re-offered; none of their revisit
+    conditions was met.
+  - **Guard:** the enforcer pair count was re-derived by the extractor, 394 to 395, with a note.
+  - **Remains:** the queue is empty; four blocks are held.
+- **Establishes no invariant of its own** (INV-309): INV-457 was established by the entry its
+  block sits in.
+- **Commit:** uncommitted
+
 ## working-depth-by-step
 
 - **Implemented:** 2026-12-01 (issue #92)
@@ -77,11 +106,11 @@ line and holds no copy of it, so changing the line changes the range.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
   `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
   not run locally; no workflow file changed.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A named step may work
+- **DEFERRED INVARIANT (resolved INV-457, registered by the maintainer 2026-12-01).** A named step may work
   to a different level than its stage, one level per step. INV-141 as registered speaks only of
   per-stage rows, and the issue asks for it to be amended to allow step overrides. The rules
   already shipping, quoted:
-    - ⛔ **One level per row, and the rules below hold for a step's level as for a stage's.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+    - ⛔ **One level per row, and the rules below hold for a step's level as for a stage's** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **This table is the only copy of the overrides (INV-114, INV-300):** — in `source/skills/bootcamp-onboarding/ground-rules.md`
 
   **Every site a citation must reach:** the "Working depth by step" paragraph in
@@ -112,7 +141,7 @@ line and holds no copy of it, so changing the line changes the range.
   overrides, and the guide applies a step's level as silently as a stage's (INV-426). Enforced by
   `tests/test_working_depth_by_step.py`. (Source: GitHub issue #92.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here. Resolved as an amendment, it needs no id.)*
-- **Commit:** uncommitted
+- **Commit:** d85e0da
 
 ## visualization-teardown-gate-names-the-live-url
 
