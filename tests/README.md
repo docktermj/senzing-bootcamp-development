@@ -58,7 +58,9 @@ when it is absent and supplies the `@requires_fpdf2` guard; see `docs/developmen
   back and see it reported; a diagnostic mention in the feedback context is not. Its siblings:
   `test_welcome_names_one_model_once.py` (the welcome's one statement),
   `test_working_depth_by_stage.py` (one effort level per stage, one instruction per level, the
-  same bytes in every package), `test_bootcamp_build_guidance_parity.py` (no frontmatter, agents
+  same bytes in every package), `test_working_depth_by_step.py` (each step override names an
+  existing heading and one defined level that differs from its stage's, no step twice, and the
+  rule is stated in the stage instruction and the module-start reminder, issue #92), `test_bootcamp_build_guidance_parity.py` (no frontmatter, agents
   directory, hook configuration or settings file sets either) and
   `test_model_docs_name_no_switch.py` (the maintainer notes, every assistant's site tips, and
   each install page: a model it names is the welcome's, and it names no effort, issue #13).

@@ -78,7 +78,8 @@ MODULE_ITEMS = (
     ("working-depth instruction, applied and not shown",
      r"work to its working-depth instruction \(ground-rules\.md, \"Working depth by stage\"\) "
      r"without showing or mentioning it, and ask and say nothing about the model or the "
-     r"reasoning effort"),
+     r"reasoning effort; at a step that \"Working depth by step\" names, work to that row's "
+     r"level the same way until the step ends, then return to the stage's level"),
 )
 
 #: The graduation form's items: its own banner, and the terminal journey map.
@@ -94,7 +95,8 @@ GRADUATION_ITEMS = (
     ("working-depth instruction, applied and not shown",
      r"work to its working-depth instruction \(ground-rules\.md, \"Working depth by stage\"\) "
      r"without showing or mentioning it, and ask and say nothing about the model or the "
-     r"reasoning effort"),
+     r"reasoning effort; at a step that \"Working depth by step\" names, work to that row's "
+     r"level the same way until the step ends, then return to the stage's level"),
 )
 
 

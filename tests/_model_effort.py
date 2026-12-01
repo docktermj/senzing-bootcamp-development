@@ -117,3 +117,37 @@ def depth_instructions(block):
     same bytes in every package and in ``docs/model-selection.md``.
     """
     return DEPTH_INSTRUCTION.findall(block)
+
+
+#: The step-override table's header, inside the working-depth block (#92).
+STEP_TABLE_HEADER = "| Skill file | Step heading | Effort |"
+
+
+def _cell(text):
+    """A table cell with its padding and one pair of enclosing backticks removed."""
+    text = text.strip()
+    if len(text) >= 2 and text.startswith("`") and text.endswith("`"):
+        return text[1:-1]
+    return text
+
+
+def step_rows(block):
+    """``[(skill file, step heading, level)]`` for the block's "Working depth by step" table.
+
+    Every line after the header and its separator that starts with ``|`` is a row, whatever its
+    cells hold, so a malformed row is returned for a test to reject rather than skipped. A row
+    with other than three cells comes back padded, or with its extra cells joined into the level.
+
+    Line-scoped by design (#92): a Markdown table row is one line.
+    """
+    lines = [line.strip() for line in block.splitlines()]
+    if STEP_TABLE_HEADER not in lines:
+        return []
+    rows = []
+    for line in lines[lines.index(STEP_TABLE_HEADER) + 2:]:
+        if not line.startswith("|"):
+            break
+        cells = [_cell(c) for c in line.strip("|").split("|")]
+        skill_file, heading = (cells + ["", ""])[:2]
+        rows.append((skill_file, heading, " | ".join(cells[2:])))
+    return rows

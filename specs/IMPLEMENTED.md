@@ -36,6 +36,84 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## working-depth-by-step
+
+- **Implemented:** 2026-12-01 (issue #92)
+- **Files changed:** `source/skills/bootcamp-onboarding/ground-rules.md`,
+  `source/scripts/module_start_apparatus.py`, `source/hooks/fallbacks/module-start-reminder.md`,
+  `tests/test_working_depth_by_step.py` (new), `tests/_model_effort.py`,
+  `tests/test_module_start_reminder.py`, `tests/README.md`, `docs/model-selection.md`,
+  `specs/IMPLEMENTED.md` (this entry)
+- **MCP re-check:** n/a (no Senzing fact). Re-confirmed by reading the diff: it changes how
+  carefully the guide works at four named steps of the plugin's own skill files and states
+  nothing about Senzing, the SDK or the MCP server, and rests on no absence claim. Server 1.47.1
+  via `get_capabilities`, 2026-12-01.
+- **Summary:** "Working depth by stage" gave each stage one effort level, while effort needs vary
+  more within a stage than between stages. `ground-rules.md` now has a "Working depth by step"
+  table (`Skill file | Step heading | Effort`) directly under the stage table, with the four rows
+  the issue settled: module completion and the Module 7 visualization teardown at medium, and
+  Data collection's "3. Verify data was received" and "7. Verify data quality at a glance" at
+  high. A row names its step by its skill file under `skills/` and its exact heading; the step
+  covers that heading and its sub-headings and ends at the next heading of the same or a higher
+  level. The table is the only copy of the overrides (INV-114, INV-300); `docs/model-selection.md`
+  points at it and repeats no row. The stage instruction now reads: work to the stage's level,
+  except at a step the step table names, where you work to that row's level until the step ends,
+  then return to the stage's level. `WORKING_DEPTH` in `module_start_apparatus.py` and the
+  module-start reminder fallback state the same rule and still say to apply it without showing
+  or mentioning it and to ask nothing about the model or the reasoning effort. The existing pins
+  in `tests/test_module_start_reminder.py` keep their wording and now also require the
+  step-override clause. New `tests/test_working_depth_by_step.py` (26 tests) reads `source/`,
+  so it holds for every assistant, and also checks every built package's rows and reminder. Its
+  checks are functions over the rows: `dangling` (the skill file exists under `source/skills/`
+  and a heading outside code fences matches the row's text exactly), `invalid_levels` (one of
+  the levels the stage table's instructions define, one word, no model), `no_ops` (the level
+  differs from the level of the stage that owns the file, read from Bootcamp preparation's
+  module table; `bootcamp-onboarding/module-completion.md` is exempt because it runs in every
+  stage) and `duplicates`. Negative controls: a missing file, a renamed heading, a prefix of a
+  heading, an undefined level, a conditional level, a two-branch row, each model name, a no-op
+  row, a non-exempt onboarding file and a doubled step are each reported. The step rows begin
+  with a backtick, so the stage-table parsers in `_model_effort.py` and
+  `test_model_guidance_sync.py` never read one as a stage; a test pins that.
+- **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
+  `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
+  not run locally; no workflow file changed.
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A named step may work
+  to a different level than its stage, one level per step. INV-141 as registered speaks only of
+  per-stage rows, and the issue asks for it to be amended to allow step overrides. The rules
+  already shipping, quoted:
+    - ⛔ **One level per row, and the rules below hold for a step's level as for a stage's.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+    - ⛔ **This table is the only copy of the overrides (INV-114, INV-300):** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+
+  **Every site a citation must reach:** the "Working depth by step" paragraph in
+  `ground-rules.md`, which states the rule and cites INV-114 and INV-300 but not INV-141;
+  the "Working depth by stage" paragraph above it, which already cites INV-141. **Checked, not a
+  site:** `WORKING_DEPTH` in `source/scripts/module_start_apparatus.py` and
+  `source/hooks/fallbacks/module-start-reminder.md` point at the tables and state no row rule;
+  `docs/model-selection.md` is a maintainer page that points at the table.
+
+  ⚠️ **Why the shape, and why an amendment.** The issue's acceptance names a DEFERRED INVARIANT
+  block amending INV-141, so it is written as one, and the resolution it asks for is an
+  amendment: append the drafted text below to INV-141 as a dated correction, headed
+  `(⚠️ Amended <date> (issue #92).)`, rather than mint an id. The maintainer may instead mint a
+  new id for the step rule if INV-141 should stay about stages. INV-141's reasons for one level
+  per stage (a nudge at stage start, a verbatim switch question) went with issue #4; the
+  remaining reason, that a condition cannot be resolved when the level is read, holds for a step
+  row too, which is why a step row also names one level.
+
+  The drafted wording:
+
+  **INV-NNN** — A named step MAY override its stage's effort level: `ground-rules.md` → "Working
+  depth by step" gives a step, named by its skill file and its exact heading, exactly one effort
+  level and no model, and the guide works to it from that heading until the next heading of the
+  same or a higher level, then returns to the stage's level. A conditional or two-branch level is
+  forbidden for a step row as for a stage row. A step row MUST name a skill file and a heading
+  that exist, MUST NOT repeat the level of the stage that owns its file (a file that runs in every
+  stage is exempt), and MUST NOT name a step another row names. The table is the only copy of the
+  overrides, and the guide applies a step's level as silently as a stage's (INV-426). Enforced by
+  `tests/test_working_depth_by_step.py`. (Source: GitHub issue #92.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here. Resolved as an amendment, it needs no id.)*
+- **Commit:** uncommitted
+
 ## visualization-teardown-gate-names-the-live-url
 
 - **Implemented:** 2026-11-30 (issue #87)

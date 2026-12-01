@@ -1560,8 +1560,10 @@ the 👉 protocol above).
   modules (Bootcamp preparation, Module 0) show no estimate.
 - **Working depth by stage.** How carefully you work follows the stage you are in, by instruction
   alone. Find the stage in this table, read its effort level, and work to that level's instruction
-  until the stage ends. One row per stage, in the order the bootcamp runs them, and one level per
-  row (INV-140, INV-141). This table is the authoritative copy (INV-114):
+  until the stage ends, except at a step that "Working depth by step" below names: there, work to
+  that row's level until the step ends, then return to the stage's level. One row per stage, in the
+  order the bootcamp runs them, and one level per row (INV-140, INV-141). This table is the
+  authoritative copy (INV-114):
 
   | Stage | Effort |
   |---|---|
@@ -1577,6 +1579,20 @@ the 👉 protocol above).
   | Data processing | high |
   | Query, Visualize and Discover | high |
   | Bootcamp graduation | high |
+
+  **Working depth by step.** A step this table names works to the row's level, not its stage's.
+  The row names the step by its skill file, as a path under `skills/`, and its exact heading. The
+  step covers that heading and the sub-headings under it, and ends at the next heading of the same
+  or a higher level. Every step the table does not name works to its stage's level. One level per
+  row, and the rules below hold for a step's level as for a stage's. This table is the only copy of
+  the overrides (INV-114, INV-300):
+
+  | Skill file | Step heading | Effort |
+  |---|---|---|
+  | `bootcamp-onboarding/module-completion.md` | `Module Completion (run at the end of every module)` | medium |
+  | `module-07-query-visualize-discover/phase1-query-visualize.md` | `Visualization server teardown (its own turn)` | medium |
+  | `module-04-data-collection/SKILL.md` | `3. Verify data was received` | high |
+  | `module-04-data-collection/SKILL.md` | `7. Verify data quality at a glance` | high |
 
   Each level is one instruction to you:
 
