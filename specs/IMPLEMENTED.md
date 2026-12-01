@@ -110,7 +110,7 @@ line and holds no copy of it, so changing the line changes the range.
   to a different level than its stage, one level per step. INV-141 as registered speaks only of
   per-stage rows, and the issue asks for it to be amended to allow step overrides. The rules
   already shipping, quoted:
-    - ⛔ **One level per row, and the rules below hold for a step's level as for a stage's.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+    - ⛔ **One level per row, and the rules below hold for a step's level as for a stage's** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **This table is the only copy of the overrides (INV-114, INV-300):** — in `source/skills/bootcamp-onboarding/ground-rules.md`
 
   **Every site a citation must reach:** the "Working depth by step" paragraph in

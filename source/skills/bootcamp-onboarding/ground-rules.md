@@ -1584,7 +1584,7 @@ the 👉 protocol above).
   The row names the step by its skill file, as a path under `skills/`, and its exact heading. The
   step covers that heading and the sub-headings under it, and ends at the next heading of the same
   or a higher level. Every step the table does not name works to its stage's level. One level
-  per row (INV-457), and the rules below hold for a step's level as for a stage's. This table is
+  per row, and the rules below hold for a step's level as for a stage's (INV-457). This table is
   the only copy of the overrides (INV-114, INV-300):
 
   | Skill file | Step heading | Effort |
