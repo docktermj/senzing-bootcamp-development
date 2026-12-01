@@ -16,6 +16,15 @@ Each was a judgment call on the 2026-09-25 phase-3 walk of Query, Visualize and 
 
 ⛔ The negative control for (1) is to put the teardown question back in step 3c: the test must fail.
 
+A fourth came from bootcamper feedback (#86):
+
+4. **The Discover opt-in written from a summary.** The step 3c → step 4 hand-off described the
+   opt-in as a choice ("can decline or exit early") and did not quote the pinned question, so a
+   guide asked "explore the Discover phase, or move straight to wrapping up?" — two choices joined
+   by "or", which a bare "yes" cannot answer (INV-051). The hand-off now says to load
+   ``phase2-discover.md`` and ask its step-4 question verbatim (INV-056), and quotes it. The quote
+   is a checked copy: the pinned text is read from ``phase2-discover.md``, never restated here.
+
 Stdlib only; nothing under ``source/`` is imported (INV-108).
 """
 
@@ -34,6 +43,10 @@ TEARDOWN_HEADING = "## Visualization server teardown"
 GATE_HEADING = "## Query Completeness Gate"
 STEP_3C_HEADING = "### 3c. Visualization offer"
 COMPLETION_TEXT = re.compile(r"run the standard \*\*Module Completion\*\*\s+process")
+HANDOFF_HEADING = "## Next: Discover phase (step 4)"
+OPT_IN_HEADING = "### Introduction and opt-in"
+STEP_3C_MENTION = "Do not ask about stopping the server here"
+RETIRED_HANDOFF = "can decline or exit early"
 
 
 def read(path):
@@ -228,6 +241,116 @@ class StepFourDGivesAMethodForATwoDegreePath(unittest.TestCase):
         self.assertRegex(
             self.item, r"(?i)say plainly that this data has no path of 2\+ degrees to show",
             "a 1-degree demonstration must not pass itself off as a multi-hop path")
+
+
+def plain_question(line):
+    """A question line without its 👉 marker, bold markup or blockquote prefix."""
+    line = line.strip()
+    if line.startswith(">"):
+        line = line[1:]
+    return line.replace("👉", "").replace("**", "").strip()
+
+
+def pinned_opt_in(phase2):
+    """The one 👉 line under step 4's "Introduction and opt-in" in ``phase2-discover.md``."""
+    lines = [line for line in section(phase2, OPT_IN_HEADING, level="### ").splitlines()
+             if line.lstrip().startswith("👉")]
+    return plain_question(lines[0]) if len(lines) == 1 else None
+
+
+def handoff_problems(phase1, phase2):
+    """(4) What is wrong with the step 3c → step 4 hand-off; empty when it is right."""
+    pinned = pinned_opt_in(phase2)
+    if pinned is None:
+        return ["phase2-discover.md step 4 no longer has exactly one 👉 opt-in question"]
+    if HANDOFF_HEADING not in phase1:
+        return ["the %r hand-off moved — retarget this test" % HANDOFF_HEADING]
+    handoff = section(phase1, HANDOFF_HEADING)
+    problems = []
+    if "phase2-discover.md" not in handoff:
+        problems.append("the hand-off no longer names phase2-discover.md")
+    if "verbatim" not in handoff:
+        problems.append("the hand-off no longer says to ask the opt-in verbatim (INV-056)")
+    quotes = [plain_question(line) for line in handoff.splitlines() if line.startswith(">")]
+    if quotes != [pinned]:
+        problems.append("the hand-off's quoted opt-in %r differs from the pinned question %r in "
+                        "phase2-discover.md step 4" % (quotes, pinned))
+    marked = [line for line in handoff.splitlines() if "👉" in line]
+    if marked:
+        problems.append("the hand-off has a 👉 line of its own, so it reads as a turn that asks "
+                        "(INV-251): %r" % marked)
+    if "decline or exit" in flat(handoff):
+        problems.append("the hand-off still says \"decline or exit\", which reads as a two-choice "
+                        "question to put to the bootcamper (INV-051)")
+    if STEP_3C_MENTION not in phase1:
+        problems.append("the step-3c mention of the Discover opt-in moved — retarget this test")
+    else:
+        start = phase1.index(STEP_3C_MENTION)
+        mention = flat(phase1[start:phase1.find("\n\n", start)])
+        for needed in ("Discover opt-in", "`phase2-discover.md` step 4", "verbatim"):
+            if needed not in mention:
+                problems.append("the step-3c mention of the Discover opt-in no longer carries "
+                                "%r, so it does not point to the pinned question" % needed)
+    return problems
+
+
+class TheDiscoverHandoffAsksThePinnedOptIn(unittest.TestCase):
+    """(4) The hand-off points to the pinned question and offers no "X or Y" of its own."""
+
+    def setUp(self):
+        self.phase1 = read(PHASE1)
+        self.phase2 = read(PHASE2)
+
+    def test_the_pinned_question_is_found(self):
+        pinned = pinned_opt_in(self.phase2)
+        self.assertIsNotNone(pinned, "phase2-discover.md step 4 must pin exactly one 👉 opt-in")
+        self.assertTrue(pinned.endswith("?"), "the pinned opt-in moved: %r" % pinned)
+
+    def test_the_handoff_is_right(self):
+        self.assertEqual([], handoff_problems(self.phase1, self.phase2))
+
+    def test_restoring_the_old_sentence_is_reported(self):
+        handoff = section(self.phase1, HANDOFF_HEADING)
+        broken = self.phase1.replace(
+            handoff, handoff.replace(
+                "\n\n- Load `phase2-discover.md` for steps 4a",
+                " The bootcamper can decline\nor exit early at any demonstration point.\n\n"
+                "- Load `phase2-discover.md` for steps 4a", 1), 1)
+        self.assertIn(RETIRED_HANDOFF, flat(broken), "the control did not apply")
+        self.assertTrue(any("decline or exit" in p for p in handoff_problems(broken, self.phase2)))
+
+    def test_changing_one_word_of_the_quote_is_reported(self):
+        quote = "> Would you like to explore Senzing's"
+        self.assertEqual(1, self.phase1.count(quote), "the control did not apply")
+        broken = self.phase1.replace(quote, "> Would you like to explore Senzing's more", 1)
+        self.assertTrue(any("differs from the pinned" in p
+                            for p in handoff_problems(broken, self.phase2)))
+
+    def test_changing_one_word_of_the_pinned_question_is_reported(self):
+        broken = self.phase2.replace("👉 **Would you like to explore", "👉 **Would you like to try", 1)
+        self.assertNotEqual(self.phase2, broken, "the control did not apply")
+        self.assertTrue(any("differs from the pinned" in p
+                            for p in handoff_problems(self.phase1, broken)))
+
+    def test_dropping_the_source_or_verbatim_is_reported(self):
+        handoff = section(self.phase1, HANDOFF_HEADING)
+        for word, expected in (("verbatim", "verbatim"), ("phase2-discover.md", "names")):
+            with self.subTest(dropped=word):
+                broken = self.phase1.replace(handoff, handoff.replace(word, "elsewhere"), 1)
+                self.assertTrue(any(expected in p for p in handoff_problems(broken, self.phase2)))
+
+    def test_a_marked_quote_is_reported(self):
+        broken = self.phase1.replace("> Would you like", "> 👉 Would you like", 1)
+        self.assertNotEqual(self.phase1, broken, "the control did not apply")
+        self.assertTrue(any("👉 line" in p for p in handoff_problems(broken, self.phase2)))
+
+    def test_the_step_3c_mention_without_the_pointer_is_reported(self):
+        old = "the next question is the Discover opt-in — the pinned question in"
+        self.assertEqual(1, self.phase1.count(old), "the control did not apply")
+        start = self.phase1.index(old)
+        end = self.phase1.index("— and one turn carries", start)
+        broken = self.phase1[:start] + "the next question is the Discover opt-in " + self.phase1[end:]
+        self.assertTrue(any("step-3c mention" in p for p in handoff_problems(broken, self.phase2)))
 
 
 if __name__ == "__main__":

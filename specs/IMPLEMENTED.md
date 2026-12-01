@@ -36,6 +36,46 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## module-7-discover-handoff-asks-the-pinned-opt-in
+
+- **Implemented:** 2026-11-30 (issue #86)
+- **Files changed:** `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md`,
+  `tests/test_module7_discover_instructions.py`, `specs/IMPLEMENTED.md` (this entry)
+- **MCP re-check:** n/a (no Senzing fact). Re-confirmed by reading the diff: it changes where
+  the guide takes the Discover opt-in's wording from and quotes the plugin's own pinned
+  question; it states nothing about Senzing, the SDK or the MCP server, and rests on no absence
+  claim. Server 1.47.1 via `get_capabilities`, 2026-11-30.
+- **Summary:** Bootcamper feedback: in Module 7 the guide asked "explore the Discover phase …,
+  or move straight to wrapping up?", two choices joined by "or" that a bare "yes" cannot answer
+  (INV-051). The step 3c → step 4 hand-off ("Next: Discover phase (step 4)") described the
+  opt-in as a choice and did not carry the pinned question. It now says to load
+  `phase2-discover.md` before asking anything and to ask its step-4 opt-in verbatim (INV-056),
+  and quotes that question without a 👉 marker, naming `phase2-discover.md` step 4 as its
+  source, so the hand-off is no turn of its own (INV-251). "The bootcamper can decline or exit
+  early" became a statement that declining and leaving early are handled in
+  `phase2-discover.md` and are not choices to offer in the question. The step-3c mention ("the
+  next question is the Discover opt-in") now points to the same pinned question. The pinned
+  question stays defined once, in `phase2-discover.md`; the hand-off's quote is a checked copy.
+  The issue scoped the change to the hand-off, so `phase2-discover.md`'s own intro sentence
+  ("It is opt-in, the bootcamper can decline or exit early …"), which sits just above the pinned
+  question, is unchanged. New class `TheDiscoverHandoffAsksThePinnedOptIn` (8 tests) in
+  `tests/test_module7_discover_instructions.py` reads `source/` for every assistant: it reads the
+  pinned 👉 line from `phase2-discover.md` "Introduction and opt-in" rather than restating it,
+  and reports a hand-off that no longer names `phase2-discover.md` or says "verbatim", a quote
+  that differs from the pinned line after stripping 👉 and bold, a 👉 line in the hand-off,
+  "decline or exit" in the hand-off, and a step-3c mention without the pointer. Negative
+  controls: restoring the original sentence, changing one word of the quote, changing one word
+  of the pinned question, dropping "verbatim" or the file name, marking the quote with 👉, and
+  removing the step-3c pointer are each reported. Run against the hand-off on `main` before this
+  change, the check reports five problems.
+- **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
+  `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
+  not run locally; no workflow file changed.
+- **Establishes no invariant** (INV-309). The change applies INV-056 (pinned wording asked
+  verbatim) and INV-051 (no "or"-joined choices) at one hand-off, as the issue's scope states;
+  the guard enforces those registered rules at a new site and states no new rule.
+- **Commit:** uncommitted
+
 ## manual-testing-guide-for-the-local-build
 
 - **Implemented:** 2026-11-30 (issue #84)
