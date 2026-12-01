@@ -64,7 +64,7 @@ stage the bootcamp can run has exactly one row, the setup stages included (INV-1
 conditional level ("high if bespoke load code") is not allowed: the guide reads the row
 at the stage's start, before a condition can be resolved.
 
-**A few named steps work to a different level than their stage** (#92): verifying the data
+**A few named steps work to a different level than their stage** (INV-457, #92): verifying the data
 in Data collection works carefully, and the module-completion and visualization-teardown
 steps work briskly. `ground-rules.md` → "Working depth by step" lists them, by skill file and
 exact heading, and is their only copy, so this page does not repeat the rows.

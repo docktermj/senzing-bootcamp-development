@@ -51,9 +51,12 @@ line and holds no copy of it, so changing the line changes the range.
     stage's effort level through "Working depth by step", one level per row, no model, no
     conditional, no dangling, no-op or duplicate row. Registered as its own id rather than as a
     dated correction to INV-141, which stays about stage rows. Filed under *Model and effort
-    guidance*. Cited at the "Working depth by step" paragraph in `ground-rules.md`; the
-    module-start reminder, `module_start_apparatus.py` and `docs/model-selection.md` point at
-    the table and state no row rule, and the scan found no other candidate.
+    guidance*. Cited at the "Working depth by step" paragraph in `ground-rules.md` and at the
+    maintainer summary in `docs/model-selection.md`, which restates the row rules. `WORKING_DEPTH`
+    in `module_start_apparatus.py` and the module-start reminder state the override behavior in
+    wording their tests pin verbatim, so they point at the table and carry no citation; the scan
+    found no other candidate.
+  - **Ledger:** #92's entry now records its commit, `d85e0da`.
   - **Held:** none new. The four earlier holds were not re-offered; none of their revisit
     conditions was met.
   - **Guard:** the enforcer pair count was re-derived by the extractor, 394 to 395, with a note.
@@ -138,7 +141,7 @@ line and holds no copy of it, so changing the line changes the range.
   overrides, and the guide applies a step's level as silently as a stage's (INV-426). Enforced by
   `tests/test_working_depth_by_step.py`. (Source: GitHub issue #92.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here. Resolved as an amendment, it needs no id.)*
-- **Commit:** uncommitted
+- **Commit:** d85e0da
 
 ## visualization-teardown-gate-names-the-live-url
 
