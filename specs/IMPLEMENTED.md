@@ -36,6 +36,32 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## invariant-review-2026-12-01
+
+**Not a spec** — the record of a `/review-invariants` session, attended by the maintainer.
+
+- **Implemented:** 2026-12-01
+- **Files changed:** `specs/INVARIANTS.md`, `specs/IMPLEMENTED.md`;
+  `source/skills/bootcamp-onboarding/ground-rules.md` (citation site);
+  `tests/test_working_depth_by_step.py` (back-citation) and
+  `tests/test_invariant_enforcer_citations.py`
+- **MCP re-check:** n/a (no Senzing fact)
+- **Summary:** The one pending block was decided on the maintainer's yes.
+  - **Registered:** INV-457, from #92's block, as drafted: a named step may override its
+    stage's effort level through "Working depth by step", one level per row, no model, no
+    conditional, no dangling, no-op or duplicate row. Registered as its own id rather than as a
+    dated correction to INV-141, which stays about stage rows. Filed under *Model and effort
+    guidance*. Cited at the "Working depth by step" paragraph in `ground-rules.md`; the
+    module-start reminder, `module_start_apparatus.py` and `docs/model-selection.md` point at
+    the table and state no row rule, and the scan found no other candidate.
+  - **Held:** none new. The four earlier holds were not re-offered; none of their revisit
+    conditions was met.
+  - **Guard:** the enforcer pair count was re-derived by the extractor, 394 to 395, with a note.
+  - **Remains:** the queue is empty; four blocks are held.
+- **Establishes no invariant of its own** (INV-309): INV-457 was established by the entry its
+  block sits in.
+- **Commit:** uncommitted
+
 ## working-depth-by-step
 
 - **Implemented:** 2026-12-01 (issue #92)
@@ -77,7 +103,7 @@ line and holds no copy of it, so changing the line changes the range.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
   `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
   not run locally; no workflow file changed.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A named step may work
+- **DEFERRED INVARIANT (resolved INV-457, registered by the maintainer 2026-12-01).** A named step may work
   to a different level than its stage, one level per step. INV-141 as registered speaks only of
   per-stage rows, and the issue asks for it to be amended to allow step overrides. The rules
   already shipping, quoted:

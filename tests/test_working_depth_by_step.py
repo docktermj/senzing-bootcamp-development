@@ -27,6 +27,9 @@ What must hold:
 Every check is a function over the rows, and each has a negative control that feeds it the
 shipped table with one thing broken (INV-265).
 
+Enforces INV-457 (registered 2026-12-01). It pins the table and the stated rule; it does not
+show that a live guide obeys it, which only a `dry-run` phase 3 run can observe.
+
 ⚠️ **What this cannot establish:** that a guide works differently at an overridden step. An
 instruction is guidance; whether it changes the work is observable only in a live run.
 
