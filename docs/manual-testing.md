@@ -111,7 +111,7 @@ with these changes:
 
 1. In Claude Desktop, choose **Code**, click **New**, and select
    `~/tmp/test-claude-desktop-${TEST_NUMBER}` as the working folder.
-1. Click **+**, then **Plugins > Manage plugins**, and select the **Yours** tab. Remove any
+1. In the bottom Agentic chat, click **+**, then **Plugins > Manage plugins**, and select the **Yours** tab. Remove any
    `senzing-bootcamp` marketplace and plugin already there.
 1. Add the local plugin:
 
