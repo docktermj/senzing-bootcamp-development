@@ -113,25 +113,15 @@ with these changes:
    `~/tmp/test-claude-desktop-${TEST_NUMBER}` as the working folder.
 1. Click **+**, then **Plugins > Manage plugins**, and select the **Yours** tab. Remove any
    `senzing-bootcamp` marketplace and plugin already there.
-1. Click **Add > Add Marketplace**. For **URL**, enter the full path of `$DEV/dist`, with `~`
-   expanded (for example `/home/<you>/github.com/docktermj/senzing-bootcamp-development/dist`).
-   Click **Sync**.
-1. To the right of **Senzing bootcamp**, click **Add > install for project (personal)**, and
-   close the dialog.
+1. Add the local plugin:
+
+    ```console
+    cd ~/tmp/test-claude-desktop-${TEST_NUMBER}
+    claude plugin marketplace add "$DEV/dist"
+    claude plugin install senzing-bootcamp@senzing-bootcamp
+    ```
+
 1. Go to [Each run](#each-run).
-
-*Unverified:* whether **Add Marketplace** accepts a local path. The CLI does. If the desktop
-does not, add it from a terminal instead, then check whether the desktop's **Yours** tab lists
-it (also *Unverified*):
-
-```console
-claude plugin marketplace add "$DEV/dist"
-claude plugin install senzing-bootcamp@senzing-bootcamp
-```
-
-After each rebuild, **Sync** the marketplace and update the plugin, or run
-`claude plugin marketplace update senzing-bootcamp`. *Unverified:* that a sync picks up a
-rebuild without removing and adding the plugin again.
 
 ## Kiro IDE
 
