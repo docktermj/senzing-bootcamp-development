@@ -107,11 +107,14 @@ def display_name(module):
 
 
 #: The last step of both forms: the stage's working-depth instruction, applied and never
-#: shown. The bootcamp asks nothing about the model or the reasoning effort (#4).
+#: shown, with the step overrides that raise or lower a named step (#92). The bootcamp asks
+#: nothing about the model or the reasoning effort (#4).
 WORKING_DEPTH = (
     "(3) through the whole stage, work to its working-depth instruction (ground-rules.md, "
     "\"Working depth by stage\") without showing or mentioning it, and ask and say "
-    "nothing about the model or the reasoning effort."
+    "nothing about the model or the reasoning effort; at a step that \"Working depth by "
+    "step\" names, work to that row's level the same way until the step ends, then return "
+    "to the stage's level."
 )
 
 

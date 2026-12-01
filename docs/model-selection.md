@@ -64,6 +64,13 @@ stage the bootcamp can run has exactly one row, the setup stages included (INV-1
 conditional level ("high if bespoke load code") is not allowed: the guide reads the row
 at the stage's start, before a condition can be resolved.
 
+**A few named steps work to a different level than their stage** (#92): verifying the data
+in Data collection works carefully, and the module-completion and visualization-teardown
+steps work briskly. `ground-rules.md` → "Working depth by step" lists them, by skill file and
+exact heading, and is their only copy, so this page does not repeat the rows.
+`tests/test_working_depth_by_step.py` checks that every row names a heading that exists, one
+defined level, a level that differs from its stage's, and a step no other row names.
+
 The levels are named after the reasoning-effort levels they stand in for, and they set
 none: `medium` and `high` here are two ways of working, written as instructions.
 
