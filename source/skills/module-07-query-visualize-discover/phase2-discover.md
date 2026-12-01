@@ -154,8 +154,13 @@ not repeat it.
    Analysis methods:
    - `why_records`: compares two specific source records and explains why they resolved
      together. Use when you know exactly which two records to compare.
-   - `why_entities`: compares two resolved entities and explains why they are (or are not) the
-     same. Use when investigating whether two entities should merge, or auditing a split.
+   - `why_entities`: compares two resolved entities and shows how they score against each other:
+     the why key and the feature scores. Use when investigating whether two entities should
+     merge, or auditing a split. Its result is the explanation, not the outcome: for two entities
+     the engine holds apart, the outcome is the pair's stored relationship (`RELATED_ENTITIES[]`
+     from `get_entity`, or the `find_network` link), and the why result's own `MATCH_LEVEL_CODE`
+     is never stated as the outcome
+     ([the held-apart outcome rule](phase1-query-visualize.md#held-apart-outcome)).
 3. **SDK flags and response shape:** generate the `why_records` (or `why_entities`) call,
    confirming flag names via `get_sdk_reference(topic='flags', filter='why_records')` and the
    response structure via `get_sdk_reference(topic='response_schemas', filter='why_records')`

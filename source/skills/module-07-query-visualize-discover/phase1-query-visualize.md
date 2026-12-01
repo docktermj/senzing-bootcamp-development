@@ -760,8 +760,13 @@ Present a quality summary:
 
 ⛔ **Before stating any of the three verdicts, sample and show.** Pull two or three entities from
 the larger size buckets and two or three pairs from the possible-match queue, retrieve them with
-`why_entities` / `get_entity`, and show the Bootcamper the actual records: entity ID, how many
-records, which sources, and the match key that joined them. This applies to **every** branch,
+`get_entity` / `why_entities`, and show the Bootcamper the actual records. For each entity: entity
+ID, how many records, which sources, and the match key that joined them. For each possible-match
+pair, which the engine did **not** join: both entity IDs, their sources, and the stored
+relationship's match level and match key (`RELATED_ENTITIES[].MATCH_LEVEL_CODE` and `.MATCH_KEY`
+from `get_entity`, or the pair's `find_network` link) as the outcome. The `why_entities` result
+only explains that outcome, and its own `MATCH_LEVEL_CODE` is never stated as the outcome
+([the held-apart outcome rule](#held-apart-outcome)). This applies to **every** branch,
 including the one that proceeds — a verdict with no records behind it is the "Bad" example above,
 and **Acceptable** is the branch a Bootcamper is least likely to question.
 
@@ -1508,6 +1513,43 @@ lines that each start and end with `|`, so keep each row on one line and put no 
    example exactly `**Near-miss (the one that teaches more):**` — the generator gives this label its
    own line and an indented body, and keys on the label text, so the parenthetical is load-bearing:
    `**Near-miss:**` alone renders inline like any other label (INV-242).
+
+   <a id="held-apart-outcome"></a>
+
+   ⛔ **The near-miss's outcome comes from the stored relationship, never from the why result.**
+   The same rule holds wherever this module shows a pair the engine holds apart.
+
+   - **Choose a pair with a stored relationship:** a row of the `## Review queue`, an entry in
+     either entity's `RELATED_ENTITIES[]`, or a `find_network` link. A candidate pair with no
+     stored relationship is not eligible as the near-miss; choose one that has one.
+   - **Read the relationship first, and show it beside the why result:** its match level and
+     match key (`RELATED_ENTITIES[].MATCH_LEVEL_CODE` and `.MATCH_KEY` from `get_entity`, or
+     `ENTITY_NETWORK_LINKS[].MATCH_LEVEL_CODE` and `.MATCH_KEY` from `find_network`), and whether
+     it is ambiguous (`IS_AMBIGUOUS` is 1, or the match key ends in `(Ambiguous)`). Confirm those
+     paths with `get_sdk_reference(topic='response_schemas')` before parsing them (INV-115).
+     State the outcome from the relationship. The `why_entities` result supplies the explanation
+     only: its why key and its feature scores.
+   - **When the two agree,** state the outcome once, from the relationship. **When the why
+     result's `MATCH_LEVEL_CODE` differs from the relationship's match level** (a why reading
+     `RESOLVED` for a pair stored as `POSSIBLY_SAME`, say), state both, and say that the
+     relationship is what the engine stored. Do not offer a reason for the difference (INV-169).
+   - **For an ambiguous pair,** name the other entities each side is also ambiguously linked to,
+     read from `RELATED_ENTITIES[]` or `find_network`, worded as "also ambiguously linked to
+     [entity]". Never word them as the cause of the ambiguity: the relationship data marks a link
+     ambiguous, and naming the entity that made it so would state a cause the server has not
+     stated (INV-169).
+
+   Why the relationship and not the why result: `get_sdk_reference(topic='response_schemas',
+   filter='get_entity')` describes `RELATED_ENTITIES[]` as *"Entities related to but not resolved
+   into this one"*, with `MATCH_LEVEL_CODE` as *"Relationship type: POSSIBLY_SAME,
+   POSSIBLY_RELATED"*, while the same lookup for `why_entities` lists
+   `WHY_RESULTS[].MATCH_INFO.MATCH_LEVEL_CODE` as a bare string with no description (server
+   1.47.2, 2026-12-01).
+   <!-- MCP-NEGATIVE: get_sdk_reference(topic='response_schemas', filter='why_entities', language='java') — WHY_RESULTS[].MATCH_INFO.MATCH_LEVEL_CODE carries a field_type and no description of what the value means for two entities held apart — owner: get_sdk_reference(topic='response_schemas', filter='why_entities') IS the route that owns the why response document, and search_docs(query='why_entities MATCH_LEVEL_CODE POSSIBLY_SAME WHY_KEY'), the prose route for the same flags_why page, returns its example response for two separate entities with no sentence stating whether the value matches the stored relationship (absence negative) — server 1.47.2, 2026-12-01 -->
+   One run observed a why result reading `RESOLVED` for an ambiguous `POSSIBLY_SAME` pair
+   (2026-12-01, Java binding, flags `SZ_INCLUDE_FEATURE_SCORES`, `SZ_INCLUDE_MATCH_KEY_DETAILS`
+   and `SZ_ENTITY_INCLUDE_ALL_RELATIONS`, SDK version not recorded). That is one observation, not
+   a rule about the method (INV-169), and the rule above holds whatever the why result reads.
 5. **`## Relationship networks`** — multi-hop paths no single record states.
 6. **`## What was not found, and why`** — ⛔ the section most likely to be dropped, and the one that
    changes how the whole document reads. State the measurement under the exact label

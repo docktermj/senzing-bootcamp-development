@@ -36,6 +36,111 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## held-apart-pair-outcome-comes-from-the-relationship
+
+- **Implemented:** 2026-12-01 (issue #97)
+- **Files changed:**
+  `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md` (the quality-verdict
+  sampling in step 3b; the near-miss item of the discoveries document's findings sections, which
+  gains the anchored `#held-apart-outcome` passage),
+  `source/skills/module-07-query-visualize-discover/phase2-discover.md` (the `why_entities` bullet
+  of the SDK method introduction),
+  `tests/test_held_apart_pair_outcome_is_the_relationship.py` (new), `specs/IMPLEMENTED.md` (this
+  entry)
+- **MCP re-check:** server 1.47.2 (`get_capabilities`), 2026-12-01, still reproduces.
+  `get_sdk_reference(topic='response_schemas', filter='why_entities', language='java')` still lists
+  `WHY_RESULTS[].MATCH_INFO.MATCH_LEVEL_CODE` with a `field_type` of string and no description.
+  `get_sdk_reference(topic='response_schemas', filter='get_entity_by_entity_id', language='java')`
+  describes `RELATED_ENTITIES[]` as "Entities related to but not resolved into this one",
+  `.MATCH_LEVEL_CODE` as "Relationship type: POSSIBLY_SAME, POSSIBLY_RELATED" and `.IS_AMBIGUOUS`
+  as "1 if ambiguous relationship, 0 otherwise"; the `find_network` document in the same reply
+  lists `ENTITY_NETWORK_LINKS[].MATCH_LEVEL_CODE`, `.MATCH_KEY` and `.IS_AMBIGUOUS`.
+  `search_docs(query='why_entities MATCH_LEVEL_CODE POSSIBLY_SAME WHY_KEY')` returns the flags_why
+  example, a why on two separate entities reading `"MATCH_LEVEL_CODE": "POSSIBLY_SAME"` with
+  `WHY_KEY` `+NAME+ADDRESS-DOB`. `search_docs(query='+NAME+ADDRESS (Ambiguous) IS_AMBIGUOUS',
+  category='sdk')` returns the find_network example with links reading `"MATCH_KEY": "+NAME+ADDRESS
+  (Ambiguous)"`, `"IS_AMBIGUOUS": 1`, `"MATCH_LEVEL_CODE": "POSSIBLY_SAME"`. The issue's facts hold
+  unchanged on 1.47.2, so the change is what the issue asked for. owner-checked:
+  get_sdk_reference(topic='response_schemas', filter='why_entities') — the route that owns the why
+  response document lists MATCH_INFO.MATCH_LEVEL_CODE as a bare string with no description;
+  search_docs over the flags_why page (the prose owner of the same document) shows example values
+  and states no meaning for the field on a pair held apart. The shipped absence sentence carries an
+  `MCP-NEGATIVE` marker naming that owning route.
+- **Approach:** implemented directly (Phase 5a): prose at three sites in one module and one guard.
+- **Summary:** A guide called `why_entities` for the data-discoveries near-miss on a pair stored as
+  an ambiguous `POSSIBLY_SAME` relationship, and the why result read `MATCH_LEVEL_CODE RESOLVED`.
+  Read alone, that says the pair merged. The rule is now stated once (INV-300), as an anchored
+  passage inside item 4 of the discoveries document's findings sections in
+  `phase1-query-visualize.md` (`#held-apart-outcome`):
+  - the near-miss must be a pair with a stored relationship (a `## Review queue` row, a
+    `RELATED_ENTITIES[]` entry or a `find_network` link); a pair with none is not eligible;
+  - the relationship's match level, match key and ambiguity (`IS_AMBIGUOUS` 1 or the
+    `(Ambiguous)` suffix) are read first and shown beside the why result, with the paths
+    confirmed by `response_schemas` (INV-115); the outcome is stated from the relationship, and
+    the why result supplies only the why key and the feature scores;
+  - agreeing, the outcome is stated once; disagreeing, both are stated and the relationship is
+    named as what the engine stored, with no reason offered for the difference (INV-169);
+  - an ambiguous pair's other links are named as "also ambiguously linked to [entity]", never as
+    the cause of the ambiguity.
+
+  The passage cites the `response_schemas` descriptions it rests on (server 1.47.2, 2026-12-01)
+  with an `MCP-NEGATIVE` marker for the why field's missing description, and records the observed
+  `RESOLVED` reading as one observation under its binding and flags, SDK version not recorded
+  (INV-169). The quality-verdict sampling now shows, for each possible-match pair, the stored
+  relationship's match level and match key as the outcome, the why result only explaining it, and
+  links the passage. Discover's `why_entities` bullet no longer says it "explains why they are
+  (or are not) the same": it shows how two entities score, says its result is the explanation and
+  not the outcome, names the stored relationship as the outcome for a pair held apart, and links
+  the passage. Out of scope and unchanged: the viz server's why panel, data with no held-apart
+  pair, and any reason a why result can read `RESOLVED`.
+
+  **Tests.** `tests/test_held_apart_pair_outcome_is_the_relationship.py`, 10 tests, stdlib only,
+  wrap-aware through `_wrapped_text` (INV-346). Three pure checks (`near_miss_problems`,
+  `sampling_problems`, `discover_problems`) each name every clause they find missing, and each
+  runs on mutated copies as its negative control: every clause removed in turn is reported, the
+  anchor moved into item 5 is reported, and the retired Discover wording put back is reported. It
+  reads the shipped prose and cannot establish that a live guide follows it (a dry-run
+  observation).
+- **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
+  `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
+  not run locally; no workflow file changed.
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A pair the engine
+  holds apart takes its stated outcome from the stored relationship, never from a why result.
+  The rule already shipping, quoted:
+    - ⛔ **The near-miss's outcome comes from the stored relationship, never from the why result.** — in `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the anchored `#held-apart-outcome` passage in
+  `phase1-query-visualize.md` (item 4 of the findings sections), which states the rule; the
+  "sample and show" paragraph of step 3b in the same file, which applies it to possible-match
+  pairs; and the `why_entities` bullet of the SDK method introduction in `phase2-discover.md`.
+  **Checked, not a site:** `source/scripts/senzing_viz_server.py`'s why panel calls `why_records`
+  only between two records of one entity, so a `RESOLVED` reading there is the outcome (the
+  issue's scope); `module-06-data-processing/phaseD-validation.md` reads `RELATED_ENTITIES[]`
+  for the match-key audit and states no outcome from a why result.
+
+  ⚠️ **Why a new id.** INV-115 governs how a response is parsed, and INV-169 forbids generalizing
+  one observation; neither says which of two responses carries the engine's outcome for a pair.
+  Without a registered rule, a later edit that reads a why result's match level as the verdict
+  breaks no invariant, only this guard.
+
+  The drafted wording:
+
+  **INV-NNN** — Wherever the bootcamp shows a pair of entities the engine holds apart (the
+  data-discoveries near-miss, a possible-match pair sampled for a quality verdict, a
+  `why_entities` call in Discover), the stated outcome MUST come from the pair's stored
+  relationship: `RELATED_ENTITIES[].MATCH_LEVEL_CODE` and `.MATCH_KEY` from `get_entity`, or the
+  pair's `find_network` link, with its ambiguity (`IS_AMBIGUOUS` 1 or the `(Ambiguous)` match-key
+  suffix). A why result supplies the explanation only (the why key and the feature scores), and
+  its `MATCH_LEVEL_CODE` MUST NOT be stated as the outcome. The near-miss MUST be a pair with a
+  stored relationship. Where the why result's match level and the relationship's differ, the
+  guide MUST state both and say the relationship is what the engine stored, and MUST NOT offer a
+  reason the server has not stated (INV-169). An ambiguous pair's other ambiguous links MAY be
+  named, as "also ambiguously linked to", and MUST NOT be worded as the cause of the ambiguity.
+  Enforced by `tests/test_held_apart_pair_outcome_is_the_relationship.py`. (Source: GitHub issue
+  #97.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+- **Commit:** uncommitted
+
 ## invariant-review-2026-12-01
 
 **Not a spec** — the record of a `/review-invariants` session, attended by the maintainer.
