@@ -5828,3 +5828,32 @@ already decided each needs no invariant of its own. -->
   the live copy; the spec is the 2026-08-27 record.
 - **Commit:** committed (hash not recorded)
 - **Archive commit:** e744eac (a commit of the archived repository; see `specs/README.md`)
+
+## worked-steers-notify-only-for-bootcamper-caused-errors
+
+**Not a spec.** Queues one amendment from GitHub issue #99 (feedback triage 2026-12-01) for
+`/review-invariants` (INV-365). Nothing in the plugin has changed yet.
+
+- **PROPOSED AMENDMENT to INV-352 — applied 2026-12-01 by the maintainer.**
+    - ⛔ **(INV-352) The trigger is a named condition, not a disposition.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+    - **At most one per module, and only the first.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+    - `👉 **What would you ask the AI to change to fix this? Say it in your own words.**` — in `source/skills/bootcamp-onboarding/ground-rules.md`
+
+  A Bootcamper hit two compile failures that were the guide's own slips (#95, #96), and each one
+  stopped the run to ask them how to fix code they did not write: "Compile failures slow me down
+  and erode trust." The maintainer decided on 2026-12-01 that the Bootcamper is told about an
+  error only when something they specified caused it, and that an error from the AI's own choice
+  is fixed silently. As it reads today, INV-352 requires the opposite.
+
+  **INV-352** — (⚠️ **Dated note, 2026-12-01 (#99): a worked steer is shown only for a failure the Bootcamper's own input caused; the AI's own failures are fixed silently. This supersedes the "one per module, only the first", "never dropped" and ask-first clauses above and withdraws the "cannot learn to steer it" rationale.** Before showing anything for a trigger, the guide MUST classify it. It is **Bootcamper-caused** only when the failure's own evidence (the error text, the `EMPTY` line or the audit finding, quoted, never inferred from the guide's reasoning, INV-080) names something the Bootcamper specified: their source data, a mapping or other choice they made, or a value or requirement they gave. Every other failure, including any the guide cannot tie to such an input, is **internal**. For a Bootcamper-caused failure, in any Act 2 hands-on module, the guide MUST say, before fixing it, what failed (quoting the evidence) and which choice of theirs caused it. It MUST then end the turn on one pinned 👉 asking how they want to change that choice (INV-247, INV-251), fix it as they direct, and never ask twice for the same failure (INV-006). An internal failure MUST be fixed with no steer, no question and no narration of the fix, and recorded only in `config/bootcamp_progress.json` `steer_triggers` with `cause: "internal"`. A reversal (trigger 2) is internal, and its silent filing is unchanged. The guide MUST NOT stage a failure, and Act 1 modules show none. Enforcement moves with the rule: `tests/test_worked_steers.py`, `failed-run-net.py`, `module-completion.md` Step 0b and the example recap's `Worked steer shown:` line (INV-065) are updated by #99's implementation.)
+- **Commit:** uncommitted
+
+## invariant-review-2026-12-01b
+
+**Not a spec.** Review session record.
+
+- **Applied:** the PROPOSED AMENDMENT to INV-352 (#99): a dated note under INV-352 limiting worked steers to failures the Bootcamper's own input caused; the AI's own failures are fixed silently.
+- **Registered:** none. **Held:** none new; the four held blocks were not revisited (no revisit condition met).
+- **Remaining:** pending 0. The plugin still ships the pre-amendment behavior until #99 is implemented.
+- Establishes no invariant of its own.
+- **Commit:** uncommitted

@@ -80,6 +80,7 @@ REVIEWED_NOT_A_SUPERSESSION = {
     "INV-103": "supersedes the 'Journal' subsection-naming clause of INV-048/085/092",
     "INV-155": "supersedes INV-104's tab enumeration only",
     "INV-198": "partly supersedes INV-040's parenthetical",
+    "INV-352": "its 2026-12-01 note (#99) supersedes clauses of INV-352 itself, not another invariant",
     # -- explicit NEGATIVES: the entry says it supersedes nothing, or is not superseded --
     "INV-107": "states 'Nothing here is superseded'",
     "INV-161": "forward pointer: 'nothing here is superseded'",
