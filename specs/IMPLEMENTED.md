@@ -36,6 +36,59 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## visualization-teardown-gate-names-the-live-url
+
+- **Implemented:** 2026-11-30 (issue #87)
+- **Files changed:**
+  `source/skills/module-03b-truthset-visualization/visualization-api-reference.md`,
+  `source/skills/module-03b-truthset-visualization/phase2-close.md`,
+  `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md`,
+  `tests/test_teardown_gate_names_the_url.py` (new), `specs/IMPLEMENTED.md` (this entry)
+- **MCP re-check:** n/a (no Senzing fact). Re-confirmed by reading the diff: it tells the guide
+  to repeat the plugin's own recorded server URL (`host_port` or `port` from the module's
+  checkpoint) before the teardown question and in its "no" reply; it states nothing about
+  Senzing, the SDK or the MCP server, and rests on no absence claim. Server 1.47.1 via
+  `get_capabilities`, 2026-11-30.
+- **Summary:** Bootcamper feedback: at the end of Module 7 the guide asked "👉 Ready for me to
+  stop the visualization server?" without repeating the server's URL, last given at step 3c
+  before the whole Discover walkthrough, so the bootcamper could not decide whether to keep a
+  server they could not find. The teardown gate in `visualization-api-reference.md` → "Server
+  lifetime" now carries an anchored passage (`#teardown-url`), the single statement of the rule
+  (INV-300): name the URL the bootcamper was given when the server started, in the disclosure
+  before the question and again in the "no" / "not yet" reply; `http://localhost:<host_port>`
+  when the module's server record (`m7_visualizations`,
+  `truthset_visualization.checks.web_service`) holds a `host_port` (the container route,
+  INV-387), otherwise `http://localhost:<port>`; never a hard-coded default such as `8080`;
+  repeat the recorded URL as is, without probing; the URL sits before the 👉 (INV-211). The
+  disclosure sentence now reads "Name the live URL and say that it goes dead", and the
+  contract's own "no" / "not yet" paragraph says the server is still running at that URL. Module
+  7's teardown and Truth Set visualization's Step 4 link the passage before their gate, beside
+  their own server record, and in their "no" reply, and restate none of it. The pinned questions
+  are unchanged word for word (INV-056). The no-server paths are unchanged: Module 7 still skips
+  the teardown silently, and Truth Set visualization's `unavailable` path still names the
+  snapshot. Step 3c's own hand-over line in Module 7 (`http://localhost:<port>`, under the
+  container-route ⛔ that says to hand over the `confirm-viz` URL) is out of the issue's scope and
+  unchanged. New `tests/test_teardown_gate_names_the_url.py` (13 tests) reads `source/`, so it
+  holds for every assistant: `contract_problems` checks the passage sits inside "The teardown
+  gate" before its questions and carries each clause (the `host_port`/`port` choice, the
+  default ban, both records, the "no" reply, before the 👉, INV-211 and INV-387), and that the
+  contract's "no" paragraph links it; `module_problems` checks each module's teardown links the
+  rule before the gate beside its record and in its "no" reply, keeps its pinned question alone
+  and word for word on its line, and restates no contract-only clause. Negative controls:
+  removing the anchor, swapping the `host_port` URL for the `port` one, allowing a default,
+  dropping the "no" reply clause or the contract's no-paragraph link, moving the passage after
+  the questions, and, in each module, dropping either link, rewording the question, putting a
+  URL after the 👉, and restating the rule are each reported.
+- **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
+  `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
+  not run locally; no workflow file changed.
+- **Establishes no invariant** (INV-309). The issue scopes a new invariant out. The change
+  applies INV-211 (a consent disclosure precedes its 👉), INV-387 (the container route's
+  `host_port` URL) and INV-300 (one statement, pointed at) at the teardown gate; the new ⛔ cites
+  INV-211 and INV-387 at its line, and the guard enforces those registered rules at a new site
+  and states no new rule.
+- **Commit:** uncommitted
+
 ## module-7-discover-handoff-asks-the-pinned-opt-in
 
 - **Implemented:** 2026-11-30 (issue #86)
