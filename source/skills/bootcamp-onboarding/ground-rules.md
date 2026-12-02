@@ -1160,7 +1160,7 @@ For example, System verification's `verify_pipeline` is `<dir>` = `src/system_ve
   that names a file is a project-relative path with forward slashes, so it runs unchanged in both
   shells like the commands above. On native Windows and on the `docker` route, the Run command and
   its arguments together are the `<command>` the calls above carry.
-- ⛔ **A derived program is checked for leftover names before its first build.** A program is
+- ⛔ **(INV-459) A derived program is checked for leftover names before its first build.** A program is
   derived when the guide writes it by copying or adapting another program, whether the guide made
   the copy by hand or a script wrote the copy for the guide to adapt. The check applies in every
   language, Python included, because the build is no reliable catch: a Python build never reports

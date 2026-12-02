@@ -39,6 +39,9 @@ leftover name, or renames it correctly. A guide-run check needs a real derived p
 Establishes a rule recorded as a `DEFERRED INVARIANT` block in `specs/IMPLEMENTED.md`
 (`derived-programs-are-checked-for-leftover-names`), for `/review-invariants` (INV-365).
 
+Enforces INV-459 (registered 2026-12-02); it reads the shipped prose and cannot establish
+that a live guide runs the search, which is a dry-run observation.
+
 Stdlib only; shipped files are read as text, never imported (INV-108).
 
 Source issue: #96.
@@ -62,7 +65,7 @@ MODULE7 = SKILLS / "module-07-query-visualize-discover" / "phase1-query-visualiz
 SECTION = "## Building and running a program"
 EVERY_LANGUAGE = "**Every language:**"
 PER_LANGUAGE = "**Per language:**"
-LABEL = "⛔ **A derived program is checked for leftover names before its first build.**"
+LABEL = "⛔ **(INV-459) A derived program is checked for leftover names before its first build.**"
 
 STEP = "### 3c. Visualization offer (single gate)"
 SAVE = "Save it as the program `results_server` in `src/server`"
@@ -301,7 +304,7 @@ class Module7PointsAtTheCheck(unittest.TestCase):
         self.assertEqual([], pointer_problems(self.text))
 
     def test_dropping_the_pointer_is_caught(self):
-        broken = self._broken("the leftover-name check that", "the check that")
+        broken = self._broken("the leftover-name check (INV-459) that", "the check (INV-459) that")
         self.assertIn("step 3c does not point at the section's leftover-name check after it "
                       "saves the server", pointer_problems(broken))
 

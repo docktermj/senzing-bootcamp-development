@@ -998,7 +998,7 @@ project that `../bootcamp-onboarding/ground-rules.md` → "Building and running 
 every language, Python included, and build and run it with that section's commands.
 
 The results server is a derived program, modeled on another, so before its first build it gets
-the leftover-name check that
+the leftover-name check (INV-459) that
 `../bootcamp-onboarding/ground-rules.md` → "Building and running a program" states (INV-300), in
 every language, Python included, against whichever program it was derived from.
 
