@@ -160,7 +160,7 @@ not repeat it.
      the engine holds apart, the outcome is the pair's stored relationship (`RELATED_ENTITIES[]`
      from `get_entity`, or the `find_network` link), and the why result's own `MATCH_LEVEL_CODE`
      is never stated as the outcome
-     ([the held-apart outcome rule](phase1-query-visualize.md#held-apart-outcome)).
+     ([the held-apart outcome rule](phase1-query-visualize.md#held-apart-outcome), INV-458).
 3. **SDK flags and response shape:** generate the `why_records` (or `why_entities`) call,
    confirming flag names via `get_sdk_reference(topic='flags', filter='why_records')` and the
    response structure via `get_sdk_reference(topic='response_schemas', filter='why_records')`

@@ -707,7 +707,7 @@ pair, which the engine did **not** join: both entity IDs, their sources, and the
 relationship's match level and match key (`RELATED_ENTITIES[].MATCH_LEVEL_CODE` and `.MATCH_KEY`
 from `get_entity`, or the pair's `find_network` link) as the outcome. The `why_entities` result
 only explains that outcome, and its own `MATCH_LEVEL_CODE` is never stated as the outcome
-([the held-apart outcome rule](#held-apart-outcome)). This applies to **every** branch,
+([the held-apart outcome rule](#held-apart-outcome), INV-458). This applies to **every** branch,
 including the one that proceeds — a verdict with no records behind it is the "Bad" example above,
 and **Acceptable** is the branch a Bootcamper is least likely to question.
 
@@ -1457,7 +1457,7 @@ lines that each start and end with `|`, so keep each row on one line and put no 
 
    <a id="held-apart-outcome"></a>
 
-   ⛔ **The near-miss's outcome comes from the stored relationship, never from the why result.**
+   ⛔ **(INV-458) The near-miss's outcome comes from the stored relationship, never from the why result.**
    The same rule holds wherever this module shows a pair the engine holds apart.
 
    - **Choose a pair with a stored relationship:** a row of the `## Review queue`, an entry in

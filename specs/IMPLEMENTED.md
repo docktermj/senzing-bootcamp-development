@@ -176,7 +176,7 @@ line and holds no copy of it, so changing the line changes the range.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
   `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
   not run locally; no workflow file changed.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A pair the engine
+- **DEFERRED INVARIANT (resolved INV-458, registered by the maintainer 2026-12-02).** A pair the engine
   holds apart takes its stated outcome from the stored relationship, never from a why result.
   The rule already shipping, quoted:
     - ⛔ **The near-miss's outcome comes from the stored relationship, never from the why result.** — in `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md` — **cite INV-NNN**
