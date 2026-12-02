@@ -17,5 +17,5 @@ $null | python3 "{{host.scripts_dir_powershell}}/checkpoint-tick.py"
 
 When the bootcamper accepts the "ready to move on to the next module" question or the
 graduation offer, first check the module just completed for a missing record: a directing step
-left unset, a reversed decision never filed, or a failed run with no worked steer. Repair what
-is missing silently, then continue.
+left unset, a reversed decision never filed, or a failed run never recorded. Repair what is
+missing silently, recording a failure with its cause, internal when unsure, then continue.

@@ -18,12 +18,13 @@ MCP-first, no direct SQL, file placement, checkpointing). Execute every numbered
 sub-step one at a time, in order. Never skip, combine, or abbreviate a step containing a 👉
 question. This has the same absolute precedence as a ⛔ mandatory gate.
 
-**Worked steer.** When the AI's first attempt fails in this module, show the module's one worked
-steer, and ask first: the pinned ask-first 👉 comes before the fix, and it may end a turn in a step
-this module says asks nothing. What fires it, its two lines, at most one per module, how the
-Bootcamper's answer is handled, minimal verbosity and the checkpoint note are stated once in
-`../bootcamp-onboarding/ground-rules.md` → "Worked steers"; follow them there rather than a copy
-here (INV-300, INV-352).
+**Failures, by cause.** When code the AI generated fails or the AI withdraws one of its decisions
+in this module, classify the cause before showing anything: only when the failure's own evidence
+names something the Bootcamper specified, tell them and ask how they want to change that choice;
+fix every other failure silently, and when unsure, it is internal. That 👉 may end a turn in a step
+this module says asks nothing. How to classify, the notice and its 👉, the record and the resume
+rule are stated once in `../bootcamp-onboarding/ground-rules.md` → "Worked steers"; follow them
+there rather than a copy here (INV-300, INV-352).
 
 **First:** Read `config/bootcamp_progress.json`, then (per ground-rules) show the module start
 banner, journey map, before/after framing, a brief numbered overview of this module's steps, and an estimated time-to-complete (INV-096), before any module work.

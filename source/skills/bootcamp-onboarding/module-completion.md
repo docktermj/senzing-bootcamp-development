@@ -53,23 +53,24 @@ name token to `modules_completed`, Step 0 is over, and a resume past that point 
   the lookup and shows the comparison, as the site does. The turn the check ends in writes
   `directing_steps.data_processing` at that boundary as the site does, and resumes at 0b. Recording `skipped` asks nothing: go on to 0b in the same turn.
 
-### 0b. The worked steer and the reversal filings
+### 0b. Bootcamper-caused failures and the reversal filings
 
 - **Condition.** `steer_triggers.<module name token>` has entries. The record, what it holds and
   when it is written are stated once in `ground-rules.md` → "Worked steers" (INV-300, INV-352).
-- **Action, the late steer: in an Act 2 hands-on module only.** When the module is one of the four
-  "Worked steers" names (INV-352), and `docs/progress/recap_checkpoint.md` carries no worked-steer
-  note for this module, show the first entry's two-line steer now, built from its `evidence`, with
-  no ask-first question, even from Data processing on. Add the checkpoint note that section
-  requires, so a resume shows no second one.
+- **Action, the late notice: in an Act 2 hands-on module only.** When the module is one of the four
+  "Worked steers" names (INV-352), take each entry whose `cause` is `bootcamper` and whose `asked`
+  is `false`: show one line now, built from its `evidence`, saying what failed, which choice of
+  the Bootcamper's caused it and what was changed. It asks no question, even from Data processing
+  on. Then set that entry's `asked` to `true`. An entry whose `cause` is `internal`, or that has
+  no `cause`, shows nothing: it was fixed silently and stays silent.
 - **Action, the filings: in every module.** File each reversal entry with `filed: false` now,
   silently, through `feedback.md` → "Silent in-run append", whose last step marks it filed. A
   filing that fails leaves `filed: false` and does not block completion (INV-373); graduation's
   Step 0 can still file it.
-- **Turn.** Neither asks anything. The late steer is non-yielding and required output at every
-  verbosity, as "Worked steers" states (INV-352), so it goes in this turn ahead of the turn's 👉.
-  The filings are silent. Write the checkpoint note and the `filed` marks at the end of 0b, one
-  write per file, then go on to Step 1 in the same turn.
+- **Turn.** Neither asks anything. The late notice is non-yielding (INV-225) and required output at
+  every verbosity, since it stands in for a notice that was due (INV-352), so it goes in this turn
+  ahead of the turn's 👉. The filings are silent. Write the `asked` and `filed` marks at the end of
+  0b, one write per file, then go on to Step 1 in the same turn.
 
 ## Step 1: Update progress state
 

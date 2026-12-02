@@ -23,11 +23,13 @@ MCP-first, file placement, checkpointing). Execute every numbered step one at a 
 order. Never skip, combine, or abbreviate a step containing a 👉 question: this has the same
 absolute precedence as a mandatory gate.
 
-**Worked steer.** When the AI's first attempt fails in this module, show the module's one worked
-steer. Before Data processing it is a statement and adds no 👉. What fires it, its two lines, at
-most one per module, minimal verbosity and the checkpoint note are stated once in
-`../bootcamp-onboarding/ground-rules.md` → "Worked steers"; follow them there rather than a copy
-here (INV-300, INV-352).
+**Failures, by cause.** When code the AI generated fails or the AI withdraws one of its decisions
+in this module, classify the cause before showing anything: only when the failure's own evidence
+names something the Bootcamper specified, tell them and ask how they want to change that choice;
+fix every other failure silently, and when unsure, it is internal. That 👉 may end a turn in a step
+this module says asks nothing. How to classify, the notice and its 👉, the record and the resume
+rule are stated once in `../bootcamp-onboarding/ground-rules.md` → "Worked steers"; follow them
+there rather than a copy here (INV-300, INV-352).
 
 ⚠️ **On the generated-scenario path this module has one 👉 question that always fires** — Step 9's
 module transition — **and two conditional gates, Step 8a's and Step 8b's, that ask only when their

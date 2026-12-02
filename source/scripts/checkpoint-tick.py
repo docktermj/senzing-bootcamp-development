@@ -38,9 +38,11 @@ the module has closed:
   (#910): trigger 1 fired and was never recorded.
 
 It names each one and tells the guide to repair it silently: record ``skipped``, and file
-the reversal, and record the observed failure. A missing worked steer is not checked: the checkpoint that would show a steer
-was cleared by module completion's Step 2d. It stays with module completion's Step 0 (#856) and
-``transcript_lint`` (#857). The reminder is not conditional on the reply: module
+the reversal, and record the observed failure with its ``cause``, classified from the evidence
+as ground-rules.md -> "Worked steers" says and internal when unsure (#99). Nothing is shown
+late: the module has closed, so a Bootcamper-caused notice that was never asked stays with
+module completion's Step 0b (#856), and a narrated internal failure with ``transcript_lint``
+(#857). The reminder is not conditional on the reply: module
 completion's Step 1 has closed the module whatever the answer (INV-413). A record the guide
 leaves unrepaired is named again at the next transition.
 
@@ -188,8 +190,11 @@ def missing_record_reminder(progress, observed=None):
     if failures:
         repairs.append(
             "add each failure named above to steer_triggers as {\"kind\": \"failure\", "
-            "\"evidence\": <the evidence named>} (ground-rules.md -> \"Worked steers\"); its "
-            "module has closed, so show no steer late")
+            "\"cause\": <bootcamper or internal>, \"evidence\": <the evidence named>}, "
+            "classifying the cause from that evidence as ground-rules.md -> \"Worked "
+            "steers\" says: bootcamper only when the evidence names something the bootcamper "
+            "specified, internal otherwise and whenever unsure; its module has closed, so show "
+            "nothing late")
     return (
         "Module-completion records still missing: %s. Module completion has already "
         "closed these modules, so repair the records now, silently and before anything else "

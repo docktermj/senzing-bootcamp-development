@@ -33,8 +33,9 @@ Say this much, and no more, before asking (INV-447):
   Downloads.
 - `senzing-bootcamp-post-tool-use.json`: runs after a shell command. The first time in a
   hands-on module that a program the guide wrote fails as it runs, it records that in
-  `config/steer_observations.json` and reminds the guide to show the bootcamper what went
-  wrong.
+  `config/steer_observations.json` and reminds the guide to sort out what caused it: the
+  bootcamper hears about it only when something they chose caused it, and every other failure
+  is fixed without a word.
 - `senzing-bootcamp-stop.json`: runs when the guide finishes a turn. It checks that the turn
   ended on its one question. A hook cannot re-open a finished turn on Kiro, so this one changes
   nothing, and ending on one question stays a rule the guide follows by instruction.

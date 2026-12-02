@@ -534,8 +534,10 @@ def check_repeat_questions(turns, replies=None):
 # ------------------------------------------- steps a module must not skip (#857)
 #
 # Required steps a low-effort guide skipped in one run with nothing to notice it (#855):
-# the directing step (INV-354) and the worked steer (INV-352). Historical note: Discover's
-# step 4a-pairs (INV-357) was a third until #889 removed the step and its check.
+# the directing step (INV-354) and, until #99, the worked steer (INV-352). Since #99 an
+# internal failure owes silence, so ``check_worked_steers`` reports a narrated fix instead.
+# Historical note: Discover's step 4a-pairs (INV-357) was a third until #889 removed the step
+# and its check.
 # Each check below matches the wording the plugin's own sites pin, and
 # each tests/ file that pins a pattern reads it from that site, so a reworded site fails
 # there rather than turning these checks silent.
@@ -560,10 +562,11 @@ DIRECTING_QUESTIONS = {
 NO_SITE = re.compile(r"\*\*You directed:\*\*\s*nothing this module\.[^\n]*?"
                      r"so there was no step to hand over\.")
 NO_SITE_MODULES = ("data_quality_mapping",)
-#: The Act 2 hands-on modules a worked steer applies to (`ground-rules.md` → "Worked steers").
+#: The Act 2 hands-on modules "Worked steers" applies to (`ground-rules.md` → "Worked steers").
 STEER_MODULES = ("data_collection", "data_quality_mapping", "data_processing",
                  "query_visualize_discover")
-#: The first line of every worked steer, as `ground-rules.md` → "Worked steers" pins it.
+#: The first line of a Bootcamper-caused notice, as `ground-rules.md` → "Worked steers" pins
+#: it. Outside a turn that ends on the notice's 👉, it narrates a failure.
 STEER_LINE = "What went wrong:"
 #: A module's transition 👉 (`module-completion.md` Step 4), or the graduation offer that
 #: stands in for it after the last content module.
@@ -674,18 +677,24 @@ def _failed_program_run(tool):
 
 
 def check_worked_steers(turns, tools=None):
-    """INV-352: an Act 2 module's first failing program run is followed by a worked steer.
+    """INV-352 (#99): an internal failure is fixed silently, so no turn narrates it.
 
     ``tools`` is ``load_walk(path, tool_results=True)``'s third list. In each Act 2
-    hands-on module the walk finished, the first tool result that is an error or a
-    non-zero exit from building or running a ``src/`` program is reported when no
-    later turn of the module carries ``What went wrong:``. WATCH, not BREAKING: a tool
-    error is not always generated code failing, and a failure the guide reports in one
-    line and does not fix owes no steer. A call a hook or permission rule rejected never
-    ran, so it is not a failure (``executed`` False, #921), and nor is a call to a tool that
-    does not exist. Only calls to the ``Bash`` tool are graded, the calls the
-    ``failed-run-net.py`` hook sees (#928). No tool results (a transcript answered by
-    hand) means nothing is graded.
+    hands-on module the walk finished, for every tool result that is an error or a non-zero
+    exit from building or running a ``src/`` program, each turn from the failure through the
+    module's end is reported when it has no 👉 and either quotes the failure's evidence line
+    (``failed_run.evidence_line``, the line the ``failed-run-net.py`` hook records) or carries
+    ``What went wrong:``. A Bootcamper-caused notice ends on its 👉, so it is not reported;
+    a turn that narrates the fix and asks nothing is. A turn is reported once, however many
+    failures it narrates. The check no longer reports a failure that no notice follows:
+    since #99 that is the rule's silent case.
+
+    WATCH, not BREAKING: a turn may quote an error line for another reason, and a failure
+    the guide reports in one line and does not fix is outside the rule. A call a hook or
+    permission rule rejected never ran, so it is not a failure (``executed`` False, #921),
+    and nor is a call to a tool that does not exist. Only calls to the ``Bash`` tool are
+    graded, the calls the ``failed-run-net.py`` hook sees (#928). No tool results (a
+    transcript answered by hand) means nothing is graded.
     """
     if not tools:
         return []
@@ -693,21 +702,27 @@ def check_worked_steers(turns, tools=None):
     for span in module_spans(turns):
         if span["token"] not in STEER_MODULES or span["end"] is None:
             continue
-        failed = next((t for t in tools
+        reported = set()
+        for failed in (t for t in tools
                        if span["start"] <= t["after"] < span["end"]
                        and t.get("tool") == "Bash" and t.get("executed", True)
-                       and _failed_program_run(t)), None)
-        if failed is None:
-            continue
-        if any(STEER_LINE in text for text in turns[failed["after"]:span["end"]]):
-            continue
-        first = (failed.get("text") or "").strip().splitlines()
-        out.append(_finding(
-            WATCH, "INV-352-steer-missing", failed["after"] + 1,
-            f"in {span['name']}, `{failed['command'].strip()[:80]}` failed after turn "
-            f"{failed['after']} ({(first[0] if first else 'no output')[:60]!r}) and no "
-            f"turn through the module's end (turn {span['end']}) shows a worked steer "
-            f"({STEER_LINE!r})"))
+                       and _failed_program_run(t)):
+            evidence = failed_run.evidence_line(failed.get("text") or "")
+            for index in range(failed["after"] + 1, span["end"] + 1):
+                text = turns[index - 1]
+                if index in reported or _pointer_lines(text):
+                    continue
+                marker = (STEER_LINE if STEER_LINE in text
+                          else evidence if evidence and evidence in text else None)
+                if marker is None:
+                    continue
+                reported.add(index)
+                out.append(_finding(
+                    WATCH, "INV-352-failure-narrated", index,
+                    f"in {span['name']}, `{failed['command'].strip()[:80]}` failed after turn "
+                    f"{failed['after']}, and turn {index} narrates it ({marker[:60]!r}) "
+                    f"without ending on a 👉: an internal failure is fixed silently, and a "
+                    f"Bootcamper-caused one ends on its question"))
     return out
 
 
@@ -839,17 +854,21 @@ def _skipped_step_cases():
     collection = [banner["data_collection"], "Running the collector."]
     failed = [{"after": 1, "tool": "Bash", "command": "python3 src/collect/collect_crm.py",
                "is_error": True, "text": "Exit code 1\nKeyError: 'name'"}]
-    steer = ("What went wrong: the collector stopped — given away by `KeyError: 'name'`.\n"
-             "What the AI was asked to change: read the column it names.")
+    narrated = "The collector stopped on `KeyError: 'name'`; I fixed the column it reads."
+    notice = ("What went wrong: the collector stopped — given away by `KeyError: 'name'`.\n"
+              "Caused by your choice: the `name` column you picked.\n\n"
+              "\U0001f449 **How do you want to change that choice? Say it in your own words.**")
     cases = [
         ("directing step skipped in a finished module", True,
          check_directing_steps(processing + [ready])),
         ("directing step asked", False, check_directing_steps(processing + [lookup, ready])),
         ("directing step not yet reached", False, check_directing_steps(processing)),
-        ("worked steer missing after a failed run", True,
-         check_worked_steers(collection + [ready], failed)),
-        ("worked steer shown after a failed run", False,
-         check_worked_steers(collection + [steer, ready], failed)),
+        ("internal failure narrated after a failed run", True,
+         check_worked_steers(collection + [narrated, ready], failed)),
+        ("failed run fixed silently", False,
+         check_worked_steers(collection + ["Collected 500 records.", ready], failed)),
+        ("Bootcamper-caused notice ending on its question", False,
+         check_worked_steers(collection + [notice, ready], failed)),
     ]
     return cases
 

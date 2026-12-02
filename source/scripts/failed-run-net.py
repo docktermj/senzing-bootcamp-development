@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """PostToolUse / PostToolUseFailure hook on Bash: "to catch a failed run of generated code
-that got no worked steer" (#910).
+that was never classified and recorded" (#910, #99).
 
-A worked steer's trigger 1 is code the AI generated failing when it runs (ground-rules.md ->
-"Worked steers", INV-352). Only the guide's attention recorded it: on 2026-11-10 a lookup
-program failed at Data processing step 21, the guide repaired it in silence, and no
+Trigger 1 of ground-rules.md -> "Worked steers" (INV-352) is code the AI generated failing
+when it runs. Since #99 the guide classifies each such failure by its cause before showing
+anything: Bootcamper-caused only when the failure's own evidence names something the
+Bootcamper specified, internal otherwise and whenever unsure. A Bootcamper-caused failure is
+told and asked about; an internal one is fixed silently. Either way it is recorded under
+``steer_triggers`` with its ``cause``. Only the guide's attention recorded it: on 2026-11-10
+a lookup program failed at Data processing step 21, the guide repaired it in silence, and no
 ``steer_triggers`` entry was written, so module completion's Step 0 (#856) and
 ``checkpoint-tick.py``'s transition reminder (#858) had nothing to read. Only the
 after-the-walk lint saw it.
@@ -13,14 +17,16 @@ This hook reads the tool's own result. When a Bash call is a failed program run
 (``failed_run.py``, the one definition, shared with ``transcript_lint``) in an Act 2 hands-on
 module whose ``steer_triggers`` has no entry yet, it:
 
-- records the observation (module token, the evidence line quoted from the output) in
-  ``config/steer_observations.json``, a file of its own. It never writes
-  ``config/bootcamp_progress.json``: the trigger record stays the guide's to write;
-- adds one reminder to the guide's context naming the "Worked steers" rule.
+- records the observation (module token, the evidence line quoted from the output, also
+  defined in ``failed_run.py``) in ``config/steer_observations.json``, a file of its own. It
+  never writes ``config/bootcamp_progress.json``: the trigger record, and the classification
+  in it, stay the guide's to write;
+- adds one reminder to the guide's context: classify the failure first, follow "Worked
+  steers" for that cause, and record the entry with its ``cause``.
 
-Only the first unrecorded failure of a module is observed and reminded (INV-352: "at most one
-per module, and only the first"). ``checkpoint-tick.py`` reads the observation at the
-module's transition and names it if ``steer_triggers`` is still empty.
+Only the module's first unrecorded failure is observed and reminded, as INV-352's #910 note
+requires. ``checkpoint-tick.py`` reads the observation at the module's transition and names
+it if ``steer_triggers`` is still empty.
 
 Silent in Act 1 modules, onboarding and graduation, once the module's ``steer_triggers`` has
 an entry, once the bootcamp is complete, on a successful run, and on any input it cannot read
@@ -44,14 +50,10 @@ import recap_checkpoint
 PROGRESS = os.path.join("config", "bootcamp_progress.json")
 OBSERVATIONS = os.path.join("config", "steer_observations.json")
 
-#: The Act 2 hands-on modules a worked steer applies to, as state tokens
+#: The Act 2 hands-on modules "Worked steers" applies to, as state tokens
 #: (ground-rules.md -> "Worked steers").
 STEER_MODULES = ("data_collection", "data_quality_mapping", "data_processing",
                  "query_visualize_discover")
-
-#: The longest evidence line kept.
-EVIDENCE_LIMIT = 200
-
 
 def _read_json(path):
     """``path`` as a dict, or None. Never raises."""
@@ -91,25 +93,21 @@ def _result(payload):
     return None
 
 
-def evidence_line(text):
-    """The first line of the output that says what failed: the first non-empty line after an
-    ``Exit code N`` line, or that line itself when nothing follows."""
-    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
-    if not lines:
-        return ""
-    first = lines[1] if failed_run.EXIT_CODE.match(lines[0]) and len(lines) > 1 else lines[0]
-    return first[:EVIDENCE_LIMIT]
-
-
 def reminder(name):
     return (
-        "A program the AI generated just failed when it ran, in %s, and no worked steer has "
-        "been recorded for this module yet. ground-rules.md -> \"Worked steers\" governs: if "
-        "you fix this failure, it is the module's first trigger, so show the module's worked "
-        "steer as that section says and record it under steer_triggers in "
-        "config/bootcamp_progress.json at the step boundary. If this step's instructions say "
-        "to report the failure in one line and continue, follow them: that is not a steer. "
-        "Do not apologize, and do not mention this reminder to the bootcamper." % name
+        "A program the AI generated just failed when it ran, in %s, and no failure has been "
+        "recorded for this module yet. ground-rules.md -> \"Worked steers\" governs: classify "
+        "the failure first, before showing anything. It is Bootcamper-caused only when the "
+        "failure's own output names something the bootcamper specified (their source data, a "
+        "mapping or other choice they made, a value or requirement they gave); otherwise, and "
+        "whenever you are unsure, it is internal. Fix an internal failure silently: no notice, "
+        "no question and no narration of the fix. For a Bootcamper-caused failure, follow that "
+        "section: say what failed and which choice of theirs caused it, then ask its pinned "
+        "question before fixing. Either way, record the failure under steer_triggers in "
+        "config/bootcamp_progress.json at the step boundary, with its cause. If this step's "
+        "instructions say to report the failure in one line and continue, follow them: that is "
+        "outside the rule. Do not apologize, and do not mention this reminder to the "
+        "bootcamper." % name
     )
 
 
@@ -134,7 +132,7 @@ def main(payload):
     seen = observations()
     if token in seen:
         return
-    seen[token] = {"evidence": evidence_line(result[1])}
+    seen[token] = {"evidence": failed_run.evidence_line(result[1])}
     try:
         with open(OBSERVATIONS, "w", encoding="utf-8") as fh:
             json.dump(seen, fh, indent=2)
@@ -159,7 +157,7 @@ try:
 except (AttributeError, OSError, ValueError):
     PAYLOAD = None
 
-# A worked steer belongs to a recorded module, so the gate is a recorded one (INV-227).
+# A trigger belongs to a recorded module, so the gate is a recorded one (INV-227).
 if not recap_checkpoint.bootcamp_active():
     sys.exit(0)
 

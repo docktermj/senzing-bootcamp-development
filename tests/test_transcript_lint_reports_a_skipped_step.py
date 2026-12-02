@@ -1,4 +1,4 @@
-"""An `auto-test` walk reports a skipped directing step or worked steer (#857).
+"""An `auto-test` walk reports a skipped directing step or a narrated internal failure (#857, #99).
 
 At graduation a Bootcamper's audit found required steps that never ran: the directing steps of
 Data Quality, Mapping, and Transformation and of Data processing (INV-354), Discover's step
@@ -9,8 +9,19 @@ functions from `CHECKS`:
 * ``check_directing_steps`` (`BREAKING`): a hands-on module that ends without its pinned
   directing 👉. Data Quality, Mapping, and Transformation is excused by the no-site
   ``**You directed:**`` form.
-* ``check_worked_steers`` (`WATCH`): an Act 2 module's first failed build or run of a `src/`
-  program with no later `What went wrong:` line in that module.
+* ``check_worked_steers`` (`WATCH`), retargeted by #99: in an Act 2 module, any turn from a
+  failed build or run of a `src/` program through the module's end that has no 👉 and either
+  quotes the failure's evidence line (``failed_run.evidence_line``, as the ``failed-run-net.py``
+  hook reads it) or carries `What went wrong:`. An internal failure is fixed silently and a
+  Bootcamper-caused notice ends on its 👉 (INV-352's 2026-12-01 note), so such a turn narrated a
+  failure it should not have. A failure no notice follows is no longer reported.
+
+**Changed by #99**, because they asserted the superseded rule: `WorkedSteerIsReported` became
+`ANarratedFailureIsReported` (a silent fix is now the good case, and a `What went wrong:` turn
+without a 👉 the bad one), the finding code `INV-352-steer-missing` became
+`INV-352-failure-narrated`, and the walks the #921 and #928 classes and `SKIPPING_WALK` build now
+narrate their fix, so the cases that must be reported still are. Each of the check's two markers
+and a notice that ends on a 👉 has its own control.
 
 **The pairs check is retired (#889).** #857 added a third, ``check_pairs_step``, for Discover's
 step 4a-pairs. #889 removed that step, because Data processing's step 21 expectation check now
@@ -23,14 +34,14 @@ banner), and the module boundaries come from `module_banners.modules()` and `wal
 the detection `dry-run`'s slicer already uses. `load_walk(path, tool_results=True)` adds the
 walk's tool results and leaves the turns and replies as they were.
 
-**Every pattern is pinned to its site.** Each pinned 👉, the no-site form, the steer's first line,
+**Every pattern is pinned to its site.** Each pinned 👉, the no-site form, the notice's first line,
 the transition question, the module lists and the build and run commands are read from the
 shipped skill files here, so a reworded site fails this file rather than silencing a check.
 
 ⛔ **What this cannot establish.** These are regexes over a recorded walk. They see whether a
-step's question was asked and whether a steer line followed a failure; whether the guide built
-what was directed, compared honestly, held a prediction's answer back or steered well are
-judgments only `dry-run` phase 3 observes. A clean lint is not a passed phase 3.
+step's question was asked and whether a turn narrated a failure without asking; whether the
+guide classified a failure's cause correctly, built what was directed, compared honestly or held a
+prediction's answer back are judgments only `dry-run` phase 3 observes. A clean lint is not a passed phase 3.
 
 Stdlib only, no import from `source/` (INV-108). Holds on Linux, macOS and Windows: paths are
 built with `pathlib`, files are read and written as UTF-8, and the command-line test runs
@@ -86,8 +97,15 @@ NO_SITE = ("**You directed:** nothing this module. Every column was one `mapping
            "recognized, so there was no step to hand over.")
 HANDED_BACK = ("**You directed:** nothing this module. You asked me to choose (\"you pick\"), "
                "so the guide chose the mapping.")
-STEER = ("What went wrong: the loader stopped — given away by `KeyError: 'NAME_FULL'`.\n"
-         "What the AI was asked to change: read the column the file has.")
+#: A Bootcamper-caused notice: it ends on its pinned 👉, so it is never reported.
+NOTICE = ("What went wrong: the loader stopped — given away by `KeyError: 'NAME_FULL'`.\n"
+          "Caused by your choice: the `NAME_FULL` column you mapped.\n\n"
+          f"{POINTER} **How do you want to change that choice? Say it in your own words.**")
+#: An internal failure narrated: the first marker, the notice's first line, with no 👉.
+STEER_LINE_NARRATION = ("What went wrong: the loader stopped — given away by "
+                        "`KeyError: 'NAME_FULL'`. Fixed it; all records are in.")
+#: An internal failure narrated: the second marker, the failure's evidence line, quoted.
+QUOTED_NARRATION = "The loader stopped on KeyError: 'NAME_FULL', so I fixed it; all records are in."
 
 
 def banner(token):
@@ -143,14 +161,14 @@ def write_walk(scratch, events):
     return path
 
 
-#: A walk through Data processing and Query, Visualize and Discover that skips the steps:
-#: Data processing's run fails with no steer and no directing 👉, and Discover ends without
-#: its directing 👉.
+#: A walk through Data processing and Query, Visualize and Discover that breaks both rules:
+#: Data processing's run fails, the fix is narrated, and there is no directing 👉; Discover
+#: ends without its directing 👉.
 SKIPPING_WALK = [
     said(banner("data_processing") + "\n\nLoading your records now."),
     runs("toolu_1", "python3 src/load/load_customers.py"),
     result("toolu_1", [{"type": "text", "text": "Exit code 1\nKeyError: 'NAME_FULL'"}], True),
-    said("Fixed the loader; all 500 records are in."),
+    said("The loader hit KeyError: 'NAME_FULL'; fixed it, and all 500 records are in."),
     said(READY),
     replied("yes"),
     said(banner("query_visualize_discover") + "\n\nLet's look at your data."),
@@ -318,32 +336,69 @@ class PairsStepIsRetired(unittest.TestCase):
                          retired_pairs_problems(lint, text))
 
 
-class WorkedSteerIsReported(unittest.TestCase):
-    """``check_worked_steers``: an Act 2 module's first failed program run needs a steer."""
+class ANarratedFailureIsReported(unittest.TestCase):
+    """``check_worked_steers`` (#99): a turn that narrates a failed program run without a 👉."""
 
-    WALK = [banner("data_processing"), "Loading.", "Fixed it; all records are in.", READY]
+    SILENT = [banner("data_processing"), "Loading.", "All records are in.", READY]
+    WALK = [banner("data_processing"), "Loading.", QUOTED_NARRATION, READY]
 
-    def test_a_failed_run_with_no_steer_is_reported(self):
+    def test_a_silent_fix_is_not_reported(self):
+        """The internal case done right, and the failure #857 used to report."""
+        self.assertEqual([], lint.check_worked_steers(self.SILENT, [failed(1)]))
+
+    def test_a_quoted_evidence_line_is_reported(self):
         found = lint.check_worked_steers(self.WALK, [failed(1)])
-        self.assertEqual([("WATCH", "INV-352-steer-missing", 2)],
+        self.assertEqual([("WATCH", "INV-352-failure-narrated", 3)],
                          [(f["severity"], f["code"], f["turn"]) for f in found])
         self.assertIn("src/load/load_customers.py", found[0]["message"])
 
-    def test_a_steer_later_in_the_module_is_silent(self):
-        walk = self.WALK[:2] + [STEER] + self.WALK[2:]
-        self.assertEqual([], lint.check_worked_steers(walk, [failed(2)]))
+    def test_the_steer_line_is_reported(self):
+        walk = self.SILENT[:2] + [STEER_LINE_NARRATION] + self.SILENT[3:]
+        self.assertEqual([("INV-352-failure-narrated", 3)],
+                         [(f["code"], f["turn"]) for f in lint.check_worked_steers(
+                             walk, [failed(1)])])
 
-    def test_a_steer_before_the_failure_does_not_count(self):
-        walk = self.WALK[:1] + [STEER] + self.WALK[1:]
-        self.assertEqual(1, len(lint.check_worked_steers(walk, [failed(3)])))
+    def test_negative_control_each_marker_alone(self):
+        """Each marker fires on its own, and neither fires when its text is gone."""
+        for narration, marker in ((QUOTED_NARRATION, "KeyError: 'NAME_FULL'"),
+                                  (STEER_LINE_NARRATION, lint.STEER_LINE)):
+            with self.subTest(marker=marker):
+                walk = self.SILENT[:2] + [narration] + self.SILENT[3:]
+                self.assertEqual(1, len(lint.check_worked_steers(walk, [failed(1)])))
+                cut = narration.replace(marker, "a problem")
+                walk = self.SILENT[:2] + [cut] + self.SILENT[3:]
+                if marker == lint.STEER_LINE:
+                    cut = cut.replace("KeyError: 'NAME_FULL'", "an error")
+                    walk = self.SILENT[:2] + [cut] + self.SILENT[3:]
+                self.assertEqual([], lint.check_worked_steers(walk, [failed(1)]))
 
-    def test_a_steer_after_the_module_end_does_not_count(self):
-        walk = self.WALK + [STEER]
+    def test_a_notice_that_ends_on_its_question_is_silent(self):
+        walk = self.SILENT[:2] + [NOTICE] + self.SILENT[2:]
+        self.assertEqual([], lint.check_worked_steers(walk, [failed(1)]))
+
+    def test_negative_control_the_notice_without_its_question(self):
+        notice = NOTICE.split("\n\n")[0]
+        walk = self.SILENT[:2] + [notice] + self.SILENT[2:]
         self.assertEqual(1, len(lint.check_worked_steers(walk, [failed(1)])))
 
-    def test_only_the_first_failure_needs_the_steer(self):
-        walk = self.WALK[:2] + [STEER] + self.WALK[2:]
-        self.assertEqual([], lint.check_worked_steers(walk, [failed(2), failed(3)]))
+    def test_narration_before_the_failure_does_not_count(self):
+        walk = self.SILENT[:1] + [QUOTED_NARRATION] + self.SILENT[1:]
+        self.assertEqual([], lint.check_worked_steers(walk, [failed(3)]))
+
+    def test_narration_after_the_module_end_does_not_count(self):
+        walk = self.SILENT + [QUOTED_NARRATION]
+        self.assertEqual([], lint.check_worked_steers(walk, [failed(1)]))
+
+    def test_every_failure_is_graded_and_a_turn_reported_once(self):
+        """Not only the first: a later failure's narration is reported too, and a turn that
+        narrates two failures is one finding."""
+        later = failed(3, text="Exit code 1\nValueError: bad DATA_SOURCE")
+        walk = [banner("data_processing"), "Loading.", "All records are in.", "Retrying.",
+                "It stopped on ValueError: bad DATA_SOURCE; fixed.", READY]
+        self.assertEqual([5], [f["turn"] for f in lint.check_worked_steers(
+            walk, [failed(1), later])])
+        both = walk[:4] + ["What went wrong: ValueError: bad DATA_SOURCE; fixed."] + walk[5:]
+        self.assertEqual(1, len(lint.check_worked_steers(both, [failed(1), later])))
 
     def test_every_act_2_module_is_graded(self):
         for token in lint.STEER_MODULES:
@@ -357,11 +412,14 @@ class WorkedSteerIsReported(unittest.TestCase):
 
     def test_a_non_zero_exit_without_is_error_is_reported(self):
         tool = failed(1, is_error=False, text="Exit code 2\nusage: load_customers.py")
-        self.assertEqual(1, len(lint.check_worked_steers(self.WALK, [tool])))
+        walk = self.SILENT[:2] + ["It printed usage: load_customers.py, so I fixed the call."] + [
+            READY]
+        self.assertEqual(1, len(lint.check_worked_steers(walk, [tool])))
 
     def test_a_clean_run_is_silent(self):
         tool = failed(1, is_error=False, text="Loaded 500 records.")
-        self.assertEqual([], lint.check_worked_steers(self.WALK, [tool]))
+        self.assertEqual([], lint.check_worked_steers(
+            self.SILENT[:2] + ["Loaded 500 records."] + [READY], [tool]))
 
     def test_an_error_from_something_other_than_a_program_run_is_silent(self):
         for command in ("cat src/load/load_customers.py", "python3 -c 'print(1)'",
@@ -406,19 +464,21 @@ def with_meta(event, *entries):
 REJECTED = {"id": "toolu_1", "non_execution_kind": "permission-rule",
             "permission_decision": {"decision": "reject", "source": "hook",
                                     "reason_type": "hook"}}
+#: The guide narrating its fix with no 👉, which #99's check reports after a call that ran.
+NARRATED = "What went wrong: the run stopped. Fixed it; all records are in."
 HOOK_ERROR = ("PreToolUse:Bash hook error: [python3 write-gate.py]: Write blocked: use a "
               "project-relative path, not a system temp or Downloads directory.")
 
 
 class ARejectedCallIsNotAFailedRun(unittest.TestCase):
-    """#921: a call a hook or permission rule rejected never ran, so it owes no steer."""
+    """#921: a call a hook or permission rule rejected never ran, so it is no failure."""
 
     def walk(self, *meta):
         events = [said(banner("data_processing") + "\n\nLoading."),
                   runs("toolu_1", "python3 src/load/load_customers.py > /tmp/out.txt"),
                   with_meta(result("toolu_1", HOOK_ERROR, True), *meta) if meta
                   else result("toolu_1", HOOK_ERROR, True),
-                  said("Fixed it; all records are in."), said(READY)]
+                  said(NARRATED), said(READY)]
         with tempfile.TemporaryDirectory() as scratch:
             turns, _, tools = lint.load_walk(write_walk(scratch, events), tool_results=True)
         return lint.check_worked_steers(turns, tools), tools
@@ -443,7 +503,7 @@ class ARejectedCallIsNotAFailedRun(unittest.TestCase):
                                                              "source": "config"}}
         found, tools = self.walk(accepted)
         self.assertTrue(tools[0]["executed"])
-        self.assertEqual(["INV-352-steer-missing"], [f["code"] for f in found])
+        self.assertEqual(["INV-352-failure-narrated"], [f["code"] for f in found])
 
     def test_a_rejection_of_another_call_does_not_excuse_this_one(self):
         found, _ = self.walk(dict(REJECTED, id="toolu_other"))
@@ -468,7 +528,7 @@ class ARejectedCallIsNotAFailedRun(unittest.TestCase):
 
     def test_only_the_executed_flag_decides(self):
         tools = [dict(failed(1), executed=False)]
-        walk = [banner("data_processing"), "Loading.", "Fixed it.", READY]
+        walk = [banner("data_processing"), "Loading.", NARRATED, READY]
         self.assertEqual([], lint.check_worked_steers(walk, tools))
         self.assertEqual(1, len(lint.check_worked_steers(walk, [dict(tools[0], executed=True)])))
 
@@ -487,7 +547,7 @@ def calls(use_id, tool, command):
 
 
 class ACallToAMissingToolIsNotAFailedRun(unittest.TestCase):
-    """#928: a call to a tool that does not exist never ran, so it owes no steer, and only
+    """#928: a call to a tool that does not exist never ran, so it is no failure, and only
     ``Bash`` calls are graded, as only they reach the ``failed-run-net.py`` hook."""
 
     def walk(self, tool, text, is_error=True):
@@ -495,7 +555,7 @@ class ACallToAMissingToolIsNotAFailedRun(unittest.TestCase):
         # going on, then the transition.
         events = [said(banner("data_processing") + "\n\nWriting the lookup program."),
                   calls("toolu_1", tool, SHOW_ENTITY), result("toolu_1", text, is_error),
-                  said("The program is written and shows the entity."), said(READY)]
+                  said(NARRATED), said(READY)]
         with tempfile.TemporaryDirectory() as scratch:
             turns, _, tools = lint.load_walk(write_walk(scratch, events), tool_results=True)
         return lint.check_worked_steers(turns, tools), tools
@@ -518,7 +578,7 @@ class ACallToAMissingToolIsNotAFailedRun(unittest.TestCase):
     def test_a_bash_call_that_ran_and_failed_is_still_reported(self):
         found, tools = self.walk("Bash", "Exit code 1\nTraceback (most recent call last):")
         self.assertTrue(tools[0]["executed"])
-        self.assertEqual(["INV-352-steer-missing"], [f["code"] for f in found])
+        self.assertEqual(["INV-352-failure-narrated"], [f["code"] for f in found])
 
     def test_the_message_counts_only_as_a_tool_use_error(self):
         # The words alone, in a program's own output, are not Claude Code's answer.
@@ -540,7 +600,7 @@ class ACallToAMissingToolIsNotAFailedRun(unittest.TestCase):
         exec(compile(cut, str(LINTER), "exec"), namespace)  # noqa: S102 - the repo's own file
         events = [said(banner("data_processing") + "\n\nWriting the lookup program."),
                   calls("toolu_1", "bash", SHOW_ENTITY), result("toolu_1", NO_SUCH_TOOL, True),
-                  said("The program is written."), said(READY)]
+                  said(NARRATED), said(READY)]
         with tempfile.TemporaryDirectory() as scratch:
             turns, _, tools = namespace["load_walk"](write_walk(scratch, events),
                                                      tool_results=True)
@@ -551,7 +611,8 @@ class AWalkOutsideModulesFiveToSevenReportsNothingNew(unittest.TestCase):
     def test_the_existing_walk_raises_none_of_them(self):
         turns, replies, tools = lint.load_walk(EXISTING_FIXTURE, tool_results=True)
         found = lint.lint(turns, replies=replies, tools=tools)
-        new = {"INV-354-directing-step-missing", "INV-352-steer-missing"} | RETIRED_CODES
+        new = ({"INV-354-directing-step-missing", "INV-352-failure-narrated",
+                "INV-352-steer-missing"} | RETIRED_CODES)
         self.assertEqual([], [f for f in found if f["code"] in new])
 
 
@@ -570,7 +631,7 @@ class TheChecksAreRegisteredAndRun(unittest.TestCase):
             project = project_with(scratch, {"module_7_query": {"discover_phase": "completed"}})
             found = lint.lint(turns, project=project, replies=replies, tools=tools)
         self.assertEqual(
-            [("INV-352-steer-missing", 2), ("INV-354-directing-step-missing", 3),
+            [("INV-352-failure-narrated", 2), ("INV-354-directing-step-missing", 3),
              ("INV-354-directing-step-missing", 5)],
             sorted((f["code"], f["turn"]) for f in found))
 
@@ -583,7 +644,7 @@ class TheChecksAreRegisteredAndRun(unittest.TestCase):
                 capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(1, run.returncode, run.stderr)
         found = {f["code"] for f in json.loads(run.stdout)}
-        self.assertEqual({"INV-352-steer-missing", "INV-354-directing-step-missing"}, found)
+        self.assertEqual({"INV-352-failure-narrated", "INV-354-directing-step-missing"}, found)
 
 
 # ------------------------------------------------------------- pinned to their sites
@@ -632,7 +693,7 @@ class EachPatternMatchesItsSite(unittest.TestCase):
         names = [re.sub(r"^and ", "", part.strip()) for part in listed.split(";")]
         self.assertEqual(set(lint.STEER_MODULES), {NAMES[name] for name in names})
 
-    def test_the_steer_line_opens_the_pinned_steer(self):
+    def test_the_steer_line_opens_the_pinned_notice(self):
         self.assertRegex(section(GROUND_RULES, "Worked steers"),
                          r"(?m)^\s*" + re.escape(lint.STEER_LINE) + " ")
 

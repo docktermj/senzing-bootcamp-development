@@ -1,7 +1,8 @@
 """Module completion's Step 0 catches a required step the module never ran (#856).
 
 One graduation audit found four required steps that never happened and left no trace: a
-directing step in two modules, every worked steer, Discover's step 4a-pairs, and the silent
+directing step in two modules, every worked steer (since #99, a Bootcamper-caused notice),
+Discover's step 4a-pairs, and the silent
 filing of a reversed decision (#855). Module completion then masked the first: it set an unset
 `directing_steps` value to `none`, the value a step that never arose gets. #856 makes each of
 those steps leave a record, and adds a Step 0 to `module-completion.md`, before Step 1's batched
@@ -10,8 +11,8 @@ write, that reads the records and either runs the step late or records the skip.
 What this file pins, in `module-completion.md` (from its `## Step 0:` heading to `## Step 1:`):
 
 1. **The frame.** Step 0 sits between the opening and Step 1, and the opening names it. It has
-   two sub-steps in a fixed order: 0a the directing step, 0b the worked steer and the reversal
-   filings. Each states its **Condition**, its **Action** and its **Turn** handling.
+   two sub-steps in a fixed order: 0a the directing step, 0b Bootcamper-caused failures and the
+   reversal filings. Each states its **Condition**, its **Action** and its **Turn** handling.
 2. **Turn handling.** A sub-step that runs a step ending on a 👉 ends the turn on it (INV-251);
    the next turn finishes that step, resumes at the following sub-step, then Step 1.
 3. **Re-entry (INV-006).** A resumed session runs Step 0 again from 0a, and each finished
@@ -22,10 +23,15 @@ What this file pins, in `module-completion.md` (from its `## Step 0:` heading to
    step 21's directing step late, one example per turn until its expectation check ends, and
    writes the value in the turn it ends (#887); the other two record `skipped`, carried by Step
    1's write, and do not run the step late.
-5. **0b.** `steer_triggers.<token>`: in an Act 2 hands-on module with no worked-steer note in the
-   checkpoint, the first entry's steer is shown late with no ask-first question, even from Data
-   processing on; in every module, each `filed: false` reversal is filed silently through
-   `feedback.md` → "Silent in-run append", and a failed filing does not block (INV-373).
+5. **0b.** `steer_triggers.<token>` (#99): in an Act 2 hands-on module, each entry whose `cause`
+   is `bootcamper` and whose `asked` is `false` gets one late line, built from its `evidence`,
+   saying what failed, which choice caused it and what was changed, with no question even from
+   Data processing on, and is then marked `asked: true`; an internal entry, or one with no
+   `cause`, shows nothing. In every module, each `filed: false` reversal is filed silently
+   through `feedback.md` → "Silent in-run append", and a failed filing does not block (INV-373).
+   **Changed by #99**, because they asserted the superseded rule: the first-entry steer, the
+   worked-steer checkpoint note and the 0b heading. Their controls became the late notice's,
+   among them #99's two: an internal entry that is shown, and a late notice without its cause.
 6. **No 0c (#889).** #856 added a third sub-step, 0c, that ran Discover's step 4a-pairs late.
    #889 removed that step, so 0c went with it, and 0b goes on to Step 1. Step 0 naming
    step 4a-pairs again is reported, with a negative control that puts the old 0c back.
@@ -38,7 +44,7 @@ The checks are pure functions over the file's text, so each one also runs on a m
 its negative control (`TheChecksCatchARegression`). Each mutation must make the check report the
 problem it targets, not merely some problem.
 
-⛔ **What this cannot establish:** that a live guide runs Step 0 or shows a late steer. Those are properties of a conversation; only `dry-run` phase 3 observes them. This
+⛔ **What this cannot establish:** that a live guide runs Step 0 or shows a late notice. Those are properties of a conversation; only `dry-run` phase 3 observes them. This
 pins that the skill file STATES them.
 
 The definitions Step 0 points at are pinned where they live: `tests/test_directing_steps.py`
@@ -62,7 +68,7 @@ COMPLETION = (REPO_ROOT / "source" / "skills" / "bootcamp-onboarding"
               / "module-completion.md")
 
 SUB_STEPS = (("0a", "### 0a. The directing step"),
-             ("0b", "### 0b. The worked steer and the reversal filings"))
+             ("0b", "### 0b. Bootcamper-caused failures and the reversal filings"))
 #: The sub-step #889 retired with Discover's step 4a-pairs; Step 0 must not carry it again.
 RETIRED = re.compile(r"4a-pairs")
 PARTS = ("**Condition.**", "**Action", "**Turn.**")
@@ -159,20 +165,26 @@ ZERO_B = {
     "the record is steer_triggers": r"`steer_triggers\.<module name token>` has entries",
     "the pointer to its owner (INV-300, INV-352)":
         r"stated once in `ground-rules\.md` → \"Worked steers\" \(INV-300, INV-352\)",
-    "the late steer is for Act 2 hands-on modules only":
-        r"the late steer: in an Act 2 hands-on module only",
-    "the late steer needs no checkpoint note": r"carries no worked-steer note for this module",
-    "the late steer is the first entry's": r"show the first entry's two-line steer now",
-    "the late steer has no ask-first question, even from Data processing on":
-        r"with no ask-first question, even from Data processing on",
-    "the late steer adds its checkpoint note": r"Add the checkpoint note that section requires",
+    "the late notice is for Act 2 hands-on modules only":
+        r"the late notice: in an Act 2 hands-on module only",
+    "the late notice is for Bootcamper-caused entries not yet asked":
+        r"take each entry whose `cause` is `bootcamper` and whose `asked` is `false`",
+    "the late notice is one line from the evidence, naming the cause and the change":
+        r"show one line now, built from its `evidence`, saying what failed, which choice of the "
+        r"Bootcamper's caused it and what was changed",
+    "the late notice asks nothing, even from Data processing on":
+        r"It asks no question, even from Data processing on",
+    "the late notice marks the entry asked": r"Then set that entry's `asked` to `true`",
+    "an internal or cause-less entry shows nothing":
+        r"An entry whose `cause` is `internal`, or that has no `cause`, shows nothing",
     "the filings run in every module": r"the filings: in every module",
     "each filed: false reversal is filed": r"File each reversal entry with `filed: false` now",
     "the filing is silent, through the silent in-run append":
         r"silently, through `feedback\.md` → \"Silent in-run append\"",
     "a failed filing does not block (INV-373)": r"does not block completion \(INV-373\)",
-    "the steer is non-yielding and required at every verbosity":
-        r"non-yielding and required output at every verbosity",
+    "the late notice is non-yielding (INV-225) and required at every verbosity":
+        r"The late notice is non-yielding \(INV-225\) and required output at every verbosity",
+    "the marks are asked and filed": r"Write the `asked` and `filed` marks at the end of 0b",
     "its writes come at the end of 0b, then Step 1 in the same turn":
         r"one write per file, then go on to Step 1 in the same turn",
 }
@@ -330,19 +342,41 @@ class TheChecksCatchARegression(unittest.TestCase):
 
     # --- 0b ----------------------------------------------------------------------------------
 
-    def test_the_late_steer_asks_first(self):
-        self.assertReports(self.replace("with no\n  ask-first question, even from Data processing "
-                                        "on", "with the\n  ask-first question from Data "
-                                        "processing on"), "has no ask-first question")
+    def test_the_late_notice_asks(self):
+        self.assertReports(self.replace("It asks no question, even from Data processing on.",
+                                        "It asks the question from Data processing on."),
+                           "the late notice asks nothing")
 
-    def test_the_late_steer_shown_in_act_1(self):
-        self.assertReports(self.replace("the late steer: in an Act 2 hands-on module only",
-                                        "the late steer: in every module"),
+    def test_the_late_notice_shown_in_act_1(self):
+        self.assertReports(self.replace("the late notice: in an Act 2 hands-on module only",
+                                        "the late notice: in every module"),
                            "Act 2 hands-on modules only")
 
-    def test_a_second_steer_after_one_was_shown(self):
-        self.assertReports(self.replace("carries no worked-steer note for\n  this module, ", ""),
-                           "needs no checkpoint note")
+    def test_an_internal_entry_shown_late(self):
+        """#99's first named control: an internal failure that shows a notice."""
+        self.assertReports(self.replace("take each entry whose `cause` is `bootcamper` and whose "
+                                        "`asked` is `false`", "take each entry"),
+                           "Bootcamper-caused entries not yet asked")
+        self.assertReports(self.replace("An entry whose `cause` is `internal`, or that has no "
+                                        "`cause`, shows nothing", "Every entry is shown"),
+                           "an internal or cause-less entry shows nothing")
+
+    def test_a_cause_less_entry_shown_late(self):
+        self.assertReports(self.replace("An entry whose `cause` is `internal`, or that has no "
+                                        "`cause`, shows nothing",
+                                        "An entry whose `cause` is `internal` shows nothing"),
+                           "an internal or cause-less entry shows nothing")
+
+    def test_a_late_notice_without_its_cause(self):
+        """#99's second named control: a Bootcamper-caused failure shown without its cause."""
+        self.assertReports(self.replace("saying what failed, which choice of the Bootcamper's "
+                                        "caused it and what was changed",
+                                        "saying what failed and what was changed"),
+                           "naming the cause and the change")
+
+    def test_a_second_late_notice_after_a_resume(self):
+        self.assertReports(self.replace("Then set that entry's `asked` to `true`.", ""),
+                           "the late notice marks the entry asked")
 
     def test_the_filings_dropped(self):
         self.assertReports(self.replace("File each reversal entry with `filed: false` now",
