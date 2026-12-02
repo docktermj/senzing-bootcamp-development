@@ -88,7 +88,7 @@ line and holds no copy of it, so changing the line changes the range.
   queued as an amendment and not as a new rule (INV-309). Until the maintainer applies or holds
   it, only the guard holds the rule.
 
-- **PROPOSED AMENDMENT to INV-115 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-115 — applied 2026-12-02 by the maintainer.**
     - ⛔ **When a `response_schemas` reply is too large to show in full and is kept elsewhere, as a saved file or as a cut-short view of a fuller copy, search that kept copy for the paths the code needs** — in `skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **Never skip the lookup and never guess a field name because the reply did not fit.** — in `skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **When the reply was cut short and no copy of it is kept, dump one raw response and read the field paths from it** — in `skills/bootcamp-onboarding/ground-rules.md`
