@@ -82,7 +82,8 @@ line and holds no copy of it, so changing the line changes the range.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
   `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
   not run locally; no workflow file changed.
-- **Invariants.** The register is not edited here (INV-365). The rule is a change to what
+- **Invariants.** Establishes no new invariant (INV-309), and proposes a change to one in
+  force. The register is not edited here (INV-365). The rule is a change to what
   INV-115 already governs, the lookup before parsing and the raw dump as authority, so it is
   queued as an amendment and not as a new rule (INV-309). Until the maintainer applies or holds
   it, only the guard holds the rule.
@@ -99,7 +100,8 @@ line and holds no copy of it, so changing the line changes the range.
   take the paragraph out, or restate it at a per-step site where it drifts, and contradict no
   registered rule. Enforced by `tests/test_oversized_schema_reply_has_one_route.py`.
 
-  Drafted wording follows, under the registered id.
+  Drafted wording follows, under the registered id. A new rule's id would be
+  written as NNN deliberately; for the next free one, read it off `INVARIANTS.md`.
 
   **INV-115** — (⚠️ **Dated note, 2026-12-01 (#98): a `response_schemas` reply too large to show is searched where the host kept it, never skipped; the rule above is unchanged.** When a required `response_schemas` lookup returns a reply too large for the assistant to show in full and the reply is kept elsewhere, as a saved file or as a cut-short view of a fuller copy, the guide MUST search that kept copy for the field paths the code needs, reading them from the schema document whose `methods` list names the method, and MUST NOT skip the lookup or guess a field name because the reply did not fit. When the reply was cut short and no copy is kept, the guide MUST dump one raw response, read the field paths from it, and say which route produced them (INV-125). The rule is stated once, in `skills/bootcamp-onboarding/ground-rules.md` → "Response structures (INV-115)" → "A reply too large to show", and no per-step site that requires the lookup restates it (INV-300); an empty or shallow reply stays INV-149's. Observed 2026-12-01: `get_sdk_reference(topic='response_schemas', filter='get_entity_by_record_id', language='java')` returned 54,401 characters carrying five schema documents, and the host saved it to a file. Enforced by `tests/test_oversized_schema_reply_has_one_route.py`, which reads the shipped prose and **cannot** establish that a live guide searches the kept copy, or that a given host keeps one.)
 - **Commit:** uncommitted
