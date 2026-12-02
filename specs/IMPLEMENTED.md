@@ -6077,7 +6077,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** `python3 -m tools.bootcamp_build check` and `python3 -m unittest discover -s tests` were run with `HOME` set to an empty directory under `.claude/worktrees/` and `PYTHONUSERBASE` at the real user base (fpdf2 present); their verdict lines are in the run's report. `.claude/skills/auto-test/transcript_lint.py --selftest` passes. Not run on a real assistant: whether a live guide classifies a failure correctly, stays silent about an internal one and asks about a Bootcamper-caused one is `dry-run` phase 3's to observe.
 - **Invariant answer:** this work implements INV-352's applied 2026-12-01 note (#99) and establishes no new invariant. It does change what two registered invariants still state, so it queues two amendments for `/review-invariants` (INV-365). The issue asked for a "`DEFERRED INVARIANT` block"; a change to an invariant already in force takes the `PROPOSED AMENDMENT` shape (`review-invariants` → "Writing one"), so that is what is written. Each block also says why it carries no NNN id, as `tests/test_deferrals_do_not_name_a_literal_next_id.py` requires of every pending block that drafts wording.
 
-- **PROPOSED AMENDMENT to INV-352 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-352 — applied 2026-12-02 by the maintainer.**
     - ⛔ **(INV-352) Classify the cause first, before showing anything.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **(INV-352) When unsure, the failure is internal.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **(INV-352) Internal: fix it silently.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
