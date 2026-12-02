@@ -36,6 +36,76 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## oversized-response-schemas-reply-is-searched-not-skipped
+
+- **Implemented:** 2026-12-01 (issue #98)
+- **Files changed:** `source/skills/bootcamp-onboarding/ground-rules.md`,
+  `tests/test_oversized_schema_reply_has_one_route.py` (new), `specs/IMPLEMENTED.md` (this
+  entry)
+- **MCP re-check:** server 1.47.2 (`get_capabilities`), 2026-12-01, still reproduces:
+  `get_sdk_reference(topic='response_schemas', filter='get_entity_by_record_id',
+  language='java')` returned 54,401 characters, over the tool-output limit, and Claude Code
+  saved it to a file. Searching the saved copy found `RELATED_ENTITIES[].ENTITY_ID`,
+  `.ENTITY_NAME`, `.ERRULE_CODE`, `.IS_AMBIGUOUS`, `.IS_DISCLOSED`, `.MATCH_KEY`,
+  `.MATCH_KEY_DETAILS` and `.MATCH_LEVEL_CODE`, and `RESOLVED_ENTITY.RECORDS[].` paths. The
+  reply's `data` holds five schema documents (`add`, `delete`, `get_entity`, `get_record`,
+  `with_info`), and only `get_entity`'s `methods` list names `get_entity_by_record_id`, which
+  is the new rule's "the document whose `methods` list names the method". The diagnosis rests
+  on no absence claim about the server: the fact is the size of a reply the server does
+  return, and the absence is in the plugin's own text.
+- **Summary:** Module 7's Discover step 4a requires a `response_schemas` lookup whose Java reply
+  is too large for the assistant to show, and nothing in the bootcamp said what to do then, so a
+  guide could fall back to guessing field names, the silent-blank failure INV-115 exists to
+  prevent. `ground-rules.md` → "Response structures (INV-115)" now carries one paragraph, "A
+  reply too large to show", the single statement of the rule (INV-300): when a
+  `response_schemas` reply is too large to show in full and is kept elsewhere, as a saved file
+  or as a cut-short view of a fuller copy, search that kept copy for the paths the code needs
+  (for example `RELATED_ENTITIES[].` or `RESOLVED_ENTITY.RECORDS[].`), reading them from the
+  schema document whose `methods` list names the method; never skip the lookup and never guess
+  a field name because the reply did not fit; when the reply was cut short and no copy is kept,
+  dump one raw response, as "Defensive parsing" does, and say which route produced the field
+  paths (INV-125). The search is described as an action, with no shell command, so it holds on
+  Linux, macOS and Windows and in every language. The wording covers both a saved file and a
+  cut-short view, so no assistant needs a value of its own and no `hosts/` file changed. The
+  per-step sites that require the lookup (`phase2-discover.md`, `phase2b-discover.md`,
+  `phase1-query-visualize.md`, `phaseD-validation.md`, `visualization-api-reference.md`) are
+  unchanged, as the issue scopes, and an empty or shallow reply stays INV-149's. New
+  `tests/test_oversized_schema_reply_has_one_route.py` (10 tests) reads `source/` and
+  `hosts/`, so it holds for every assistant: `statement_problems` requires each of the
+  statement's twelve elements inside the INV-115 section and no shell command in it;
+  `restatement_sites` fails on any other block of shipped Markdown that pairs a
+  `response_schemas` (or schema lookup or reply) mention with an oversized-reply phrase.
+  Negative controls: dropping each element, naming `grep`, moving the paragraph out of the
+  section and losing the section are each reported; the statement itself is found once its
+  section is no longer excluded, and a restatement added at `phase2-discover.md` or in a host
+  fragment is reported.
+- **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
+  `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
+  not run locally; no workflow file changed.
+- **Invariants.** Establishes no new invariant (INV-309), and proposes a change to one in
+  force. The register is not edited here (INV-365). The rule is a change to what
+  INV-115 already governs, the lookup before parsing and the raw dump as authority, so it is
+  queued as an amendment and not as a new rule (INV-309). Until the maintainer applies or holds
+  it, only the guard holds the rule.
+
+- **PROPOSED AMENDMENT to INV-115 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **When a `response_schemas` reply is too large to show in full and is kept elsewhere, as a saved file or as a cut-short view of a fuller copy, search that kept copy for the paths the code needs** — in `skills/bootcamp-onboarding/ground-rules.md`
+    - ⛔ **Never skip the lookup and never guess a field name because the reply did not fit.** — in `skills/bootcamp-onboarding/ground-rules.md`
+    - ⛔ **When the reply was cut short and no copy of it is kept, dump one raw response and read the field paths from it** — in `skills/bootcamp-onboarding/ground-rules.md`
+
+  INV-115 requires the `response_schemas` lookup before parsing code and names a dumped raw
+  response as the authority where the schema does not reach. It says nothing about a reply too
+  large for the assistant to show, which is what `get_entity_by_record_id`'s reply is in Java
+  (54,401 characters on server 1.47.2, 2026-12-01). Without the note below, a later edit can
+  take the paragraph out, or restate it at a per-step site where it drifts, and contradict no
+  registered rule. Enforced by `tests/test_oversized_schema_reply_has_one_route.py`.
+
+  Drafted wording follows, under the registered id. A new rule's id would be
+  written as NNN deliberately; for the next free one, read it off `INVARIANTS.md`.
+
+  **INV-115** — (⚠️ **Dated note, 2026-12-01 (#98): a `response_schemas` reply too large to show is searched where the host kept it, never skipped; the rule above is unchanged.** When a required `response_schemas` lookup returns a reply too large for the assistant to show in full and the reply is kept elsewhere, as a saved file or as a cut-short view of a fuller copy, the guide MUST search that kept copy for the field paths the code needs, reading them from the schema document whose `methods` list names the method, and MUST NOT skip the lookup or guess a field name because the reply did not fit. When the reply was cut short and no copy is kept, the guide MUST dump one raw response, read the field paths from it, and say which route produced them (INV-125). The rule is stated once, in `skills/bootcamp-onboarding/ground-rules.md` → "Response structures (INV-115)" → "A reply too large to show", and no per-step site that requires the lookup restates it (INV-300); an empty or shallow reply stays INV-149's. Observed 2026-12-01: `get_sdk_reference(topic='response_schemas', filter='get_entity_by_record_id', language='java')` returned 54,401 characters carrying five schema documents, and the host saved it to a file. Enforced by `tests/test_oversized_schema_reply_has_one_route.py`, which reads the shipped prose and **cannot** establish that a live guide searches the kept copy, or that a given host keeps one.)
+- **Commit:** uncommitted
+
 ## held-apart-pair-outcome-comes-from-the-relationship
 
 - **Implemented:** 2026-12-01 (issue #97)
