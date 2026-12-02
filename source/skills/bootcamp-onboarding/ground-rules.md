@@ -725,6 +725,16 @@ copy (INV-300).
   This matters more than flags do: a wrong flag usually yields a visible error, whereas a wrong
   field name yields `None`, which renders as blank text. The output then looks like "Senzing
   found nothing" instead of a defect, so nobody reports it.
+
+  **A reply too large to show.** When a `response_schemas` reply is too large to show in full
+  and is kept elsewhere, as a saved file or as a cut-short view of a fuller copy, search that
+  kept copy for the paths the code needs, for example `RELATED_ENTITIES[].` or
+  `RESOLVED_ENTITY.RECORDS[].`. The reply can carry several schema documents, not only the
+  method's own: read the paths from the document whose `methods` list names the method (MCP
+  server 1.47.2, 2026-12-01). Never skip the lookup and never guess a field name because the
+  reply did not fit. When the reply was cut short and no copy of it is kept, dump one raw
+  response and read the field paths from it, as "Defensive parsing" below does, and say which
+  route produced the field paths (INV-125) (INV-115).
 - **Defensive parsing.** When a parsed field comes back null, empty, or blank, treat it as a
   **probable wrong field name first and absent data second** — verify against
   `response_schemas`, or dump one raw response and read it, before rendering. Never present a
