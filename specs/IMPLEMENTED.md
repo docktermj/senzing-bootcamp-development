@@ -6167,7 +6167,7 @@ already decided each needs no invariant of its own. -->
   is not edited here (INV-365). The block below records where INV-268 is now stated and that each
   flag-composing module points there (INV-300). The maintainer should run `/review-invariants`.
 
-- **PROPOSED AMENDMENT to INV-268 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-268 — applied 2026-12-02 by the maintainer.**
     - ⛔ **(INV-268) Confirm a composite's *representation* for the chosen binding before composing a flag set — a composite is not always the same kind of thing as the flags it contains.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **(INV-268) Do not reach for the plural class to escape this.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
 
