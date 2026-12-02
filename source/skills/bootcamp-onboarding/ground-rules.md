@@ -724,6 +724,74 @@ the AI: it is a notice, and only a Bootcamper-caused failure gets one.
   flag-name row, `get_sdk_reference(topic='flags', filter='<flag name>')`, and say which route
   produced what you present (INV-125) (INV-435).
   <!-- MCP-NEGATIVE: get_sdk_reference(topic='flags', filter='export_json_entity_report') — the reply's data is lines of text under group headers, not objects, so no flag in it carries a field of its own — owner: get_sdk_reference(topic='flag_details', filter='export_json_entity_report') IS the route that carries a method's flags with their fields, and the reply's own detail field names it; it returns each flag as an object with its fields, so they are answered there rather than absent (routing negative) — server 1.46.1, 2026-11-18 -->
+- **Flag representation (INV-268).** This is the canonical statement of how a composite flag
+  enters a flag set, and every module that composes one points here instead of carrying a copy
+  (INV-300). Read it before the first flag set you write, in any module.
+
+  ⛔ **(INV-268) Confirm a composite's *representation* for the chosen binding before composing a flag set —
+  a composite is not always the same kind of thing as the flags it contains.** `composite_members`
+  tells you *which* flags a composite carries; it does not tell you what a composite **is** in the
+  binding you are writing. Read the flags argument's own type first:
+
+  ```text
+  get_sdk_reference(topic='parameters', filter='<method>', language='<chosen_language>')
+  ```
+
+  That response is the authority, and it is explicit about divergence. For `get_entity_by_entity_id`
+  it returns `flags` as `Set<SzFlag>` in Java, `int` in Python, `SzFlag?` in C#, `Option<SzFlags>` in
+  Rust and `bigint` in TypeScript, with a warning naming every binding that differs
+  (`get_sdk_reference(topic='parameters', filter='get_entity_by_entity_id', language='java')`,
+  server 1.33.0, 2026-08-26). Two shapes follow, and the choice is the binding's, not yours:
+
+  - **The parameter is a scalar/bitmask** — OR the composite in directly; it is one value among values.
+  - **The parameter is a collection** — the composite may be a *member* of that collection, or may
+    itself be a **collection of members**. If it is a collection, it cannot be listed among the
+    members; it is **merged** into the set.
+
+  <!-- MCP-NEGATIVE: get_sdk_reference(topic='flags', filter='SZ_ENTITY_INCLUDE_ALL_RELATIONS', language='java') — no field on any returned row names a binding or its argument types — the rows carry only membership, dependency and provenance fields — and the response is byte-identical with and without the language argument — owner: get_sdk_reference(topic='parameters', filter='<method>', language='java') IS the route that owns per-binding types and returns flags as Set<SzFlag> for Java plus a warning naming every binding that differs, so the parameters topic is where the reader must go (routing negative) — server 1.46.1, 2026-11-18 -->
+  ⚠️ **`topic='flags'` cannot answer this — no field it returns names a binding or its argument
+  types.** Rows differ from one another only in membership and dependency fields
+  (`composite_members`, `depends_on`, `response_paths`), never in anything language-specific
+  (`get_sdk_reference(topic='flags', filter='SZ_ENTITY_INCLUDE_ALL_RELATIONS', language='java')`,
+  server 1.35.3, 2026-09-01: the response is byte-identical with and without `language`). So the flags
+  listing is where you learn membership and the parameters listing is where you learn representation;
+  asking only the first is what produces a flag set that does not compile.
+
+  **Worked example — Java, which has both shapes under one name.** Verified against the installed
+  `sz-sdk.jar` on 2026-08-26 (`javap`, then `javac`/`java`; observation-only per INV-080/INV-149 —
+  no MCP route reports a binding's class layout):
+
+  - `com.senzing.sdk.SzFlag` is an **enum** whose constants are the individual flags, and the same
+    class declares `public static final Set<SzFlag>` fields for the composites.
+    `SzFlag.SZ_ENTITY_INCLUDE_ALL_RELATIONS` is one of those `Set` fields — **not** an enum constant.
+  - `com.senzing.sdk.SzFlags` — plural, a different class — declares `public static final long`
+    bitmask constants under the **same names**. `SzFlags.SZ_ENTITY_INCLUDE_ALL_RELATIONS` is `960`.
+
+  So this does not compile, because a `Set` cannot be an `EnumSet.of` element:
+
+  ```java
+  // error: no suitable method found for of(SzFlag,SzFlag,Set<SzFlag>)
+  EnumSet.of(SzFlag.SZ_ENTITY_INCLUDE_ENTITY_NAME,
+             SzFlag.SZ_ENTITY_INCLUDE_RECORD_SUMMARY,
+             SzFlag.SZ_ENTITY_INCLUDE_ALL_RELATIONS);
+  ```
+
+  and this does — the composite is merged, expanding to its four members for six flags total:
+
+  ```java
+  Set<SzFlag> flags = EnumSet.of(SzFlag.SZ_ENTITY_INCLUDE_ENTITY_NAME,
+                                 SzFlag.SZ_ENTITY_INCLUDE_RECORD_SUMMARY);
+  flags.addAll(SzFlag.SZ_ENTITY_INCLUDE_ALL_RELATIONS);
+  ```
+
+  ⛔ **(INV-268) Do not reach for the plural class to escape this.** `SzFlags.*` compiles on its own and then
+  cannot be passed to a `Set<SzFlag>` parameter at all — two classes one letter apart, identical
+  constant names, different types. Read the parameter type, then pick the class that matches it.
+
+  ⚠️ **This sits directly on the path the reference itself recommends.** The same response that says
+  *"request exactly the flags whose output you consume"* rather than a `*_DEFAULT_FLAGS` composite
+  returns a list in which some entries cannot be used the way the others can, and does not say which.
+  Anyone following that advice in a collection-typed binding meets it.
 - **Response structures (INV-115).** Flags are only half the lookup. Before writing any code
   that **parses** an SDK response, call
   `get_sdk_reference(topic='response_schemas', filter='<method>')`. **Never infer field names

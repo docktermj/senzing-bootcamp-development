@@ -6102,3 +6102,85 @@ already decided each needs no invariant of its own. -->
 
   **INV-065** — (⚠️ **Dated note, 2026-12-01 (#99): the fifth recap element of the 2026-10-12 note, a `Worked steer shown:` line in an Act 2 module's Actions Taken, is withdrawn, and the example recap MUST carry no such line anywhere.** INV-352's 2026-12-01 note retired the line: a Bootcamper-caused failure's 👉 and its answer are an ordinary Questions & Responses line, and an internal failure leaves no trace in the recap. The other four elements, what the example is, where it ships, that its PDF stays regenerable and that it holds no personal data are unchanged. Enforced by `tests/test_example_recap_shows_every_recap_element.py`, which fails naming the retired line wherever it appears.)
   *(No id is written as NNN deliberately here: this amends INV-065, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## data-processing-composes-flag-sets-without-the-inv-268-check
+
+- **Implemented:** 2026-12-01 (issue #95)
+- **Files changed:** `source/skills/bootcamp-onboarding/ground-rules.md`,
+  `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md`,
+  `source/skills/module-06-data-processing/phaseD-validation.md`,
+  `source/skills/module-03b-truthset-visualization/visualization-api-reference.md`,
+  `tests/test_module07_step2_rules_beside_action.py`,
+  `tests/test_flag_representation_is_stated_once.py` (new), `specs/IMPLEMENTED.md` (this entry)
+- **MCP re-check:** server 1.47.2, 2026-12-01, still reproduces. Tools called:
+  `get_capabilities`; `get_sdk_reference(topic='parameters', filter='get_entity_by_record_id',
+  language='java')` returns `getEntity(recordKey: SzRecordKey, flags: Set<SzFlag>)`, and for the
+  entity-id variant the warning *"Argument 2 type differs across bindings — csharp: SzFlag?, java:
+  Set<SzFlag>, python: int, rust: Option<SzFlags>, typescript: bigint."*;
+  `get_sdk_reference(topic='response_schemas', filter='why_entities', language='java')` returns
+  `whyEntities(entityId1: long, entityId2: long, flags: Set<SzFlag>)` with the same divergence
+  warning for argument 3; `get_sdk_reference(topic='flags',
+  filter='SZ_ENTITY_INCLUDE_ALL_RELATIONS', language='java')` returns rows carrying only
+  `name`, `description`, `applies_to`, `source_file`, `composite_members`, `depends_on` and
+  `response_paths`, none naming a binding or a type. So the flags parameter is still a collection
+  in Java and a scalar in Python and TypeScript, the two shapes the moved rule describes, and the
+  moved text's claim that `topic='flags'` cannot answer the representation question still holds.
+  The moved block's absence claim (no MCP route reports a binding's class layout) is carried
+  verbatim, not newly made: owner-checked: `get_sdk_reference(topic='parameters',
+  filter='get_entity_by_record_id', language='java')` — the route that carries per-binding
+  argument types — reports the parameter as `Set<SzFlag>` and does not say which `SzFlag`
+  members are `Set` fields, so which constants are composites-as-sets stays observation-only, as
+  INV-268 records (`javap` on `sz-sdk.jar`, 2026-08-26).
+- **Summary:** The INV-268 rule (read the flags parameter's type for the chosen binding before
+  composing a flag set, and merge a collection-typed composite rather than listing it) is now
+  stated once, in `ground-rules.md` → "Flag representation (INV-268)", which every module reads
+  first. Before this, only Module 7 step 2 stated it, so in Data processing step 21 the guide
+  listed `SzFlag.SZ_ENTITY_INCLUDE_ALL_RELATIONS` among enum constants and `javac` failed.
+  - **The move.** The whole block (the rule, the `topic='parameters'` call, the two binding
+    shapes, its `MCP-NEGATIVE` comment, the "`topic='flags'` cannot answer this" warning, the
+    Java worked example, the plural-class ⛔ and the "sits directly on the path" ⚠️) moved
+    verbatim into a new bullet immediately before "Response structures (INV-115)", indented as a
+    list item. It names binding shapes, with Java as the worked illustration only (INV-002). It
+    held no relative links, so none needed fixing. A three-line head says the bullet is the
+    canonical statement and cites INV-300.
+  - **The pointers.** Module 7 step 2 carries a pointer in the block's place. Module 6 step 21
+    (`review_entities`), Module 6 "Match-key audit" (beside the composite-availability warning)
+    and Module 3b "API Endpoints" (after the export flag-set discussion) each gained one. Each
+    names `../bootcamp-onboarding/ground-rules.md` → "Flag representation (INV-268)" and cites
+    INV-268 and INV-300, and none holds a copy of the rule.
+  - **Kept in Module 7.** The `RECORD_DATA` flag→field paragraph ("And the flag→field mapping
+    that makes the consequence exact") is a separate search/network rule and stays in step 2.
+  - **Tests.** `tests/test_module07_step2_rules_beside_action.py` expects the pointer in place of
+    the INV-268 entry in `FLAG_GUIDANCE`, also expects the `RECORD_DATA` paragraph, reads the
+    sub-section whitespace-collapsed, and asserts step 2 holds no copy of the rule. Its order
+    checks pass unchanged. `tests/test_flag_representation_is_stated_once.py` asserts the
+    opening line appears once in `source/` (wrap-aware), in `ground-rules.md`; the bullet sits
+    immediately before "Response structures (INV-115)" and holds every part of the moved block;
+    the `MCP-NEGATIVE` comment exists once, in the owner; the four sites carry the pointer and no
+    copy; and every pointer sentence cites INV-300. Negative controls plant a second copy (plain
+    and wrapped), plant a copy inside a site, and remove each of the four pointers in turn.
+  - **Coverage limit.** The guard cannot see a copy reworded so its opening line differs, a new
+    flag-composing site with no pointer, or whether a pointer sits before the flag set it governs.
+  - **Not touched.** The worked steer (INV-352, #99) and the second compile failure from the
+    same feedback entry.
+- **Establishes no new invariant** (INV-309), and proposes a change to one in force. The register
+  is not edited here (INV-365). The block below records where INV-268 is now stated and that each
+  flag-composing module points there (INV-300). The maintainer should run `/review-invariants`.
+
+- **PROPOSED AMENDMENT to INV-268 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **(INV-268) Confirm a composite's *representation* for the chosen binding before composing a flag set — a composite is not always the same kind of thing as the flags it contains.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+    - ⛔ **(INV-268) Do not reach for the plural class to escape this.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
+
+  INV-268 says what the guide must do but not where the rule is stated. It was stated only in
+  Module 7 step 2, which loads after Data processing, so the guide composed a Java flag set in
+  Data processing step 21 without having read it (#95). The rule now lives in the ground rules
+  and four sites point there. Without a dated note, a later edit can move the rule back into one
+  module, or copy it into another, and contradict no registered rule; only the test would hold
+  the single statement. On applying it, `tests/test_invariant_enforcer_citations.py`'s pinned
+  pair count gains one, because the note names an enforcer that cites INV-268 back.
+
+  Drafted wording follows, under the registered id. A new rule's id would be
+  written as NNN deliberately; for the next free one, read it off `INVARIANTS.md`.
+
+  **INV-268** — (⚠️ **Dated note, 2026-12-01 (#95): stated once, in the ground rules.** The rule is stated once, in `source/skills/bootcamp-onboarding/ground-rules.md` → "Flag representation (INV-268)", which every module reads before its own steps, so the guide has read it before the first flag set it composes in any module. Every site that composes a flag set points there and carries no second copy (INV-300): Module 3b's "API Endpoints" in `visualization-api-reference.md`, Module 6 step 21 and "Match-key audit" in `phaseD-validation.md`, and Module 7 step 2 in `phase1-query-visualize.md`. The flag→field mapping for search and network calls is a separate rule and stays in Module 7 step 2. Enforced by `tests/test_flag_representation_is_stated_once.py`, which asserts the rule's opening line appears exactly once in `source/`, in `ground-rules.md`, and that the four sites carry the pointer and no copy of that line. It **cannot** see a copy reworded so its opening line differs, or a new flag-composing site that carries no pointer.)
+- **Commit:** committed (hash not recorded)
