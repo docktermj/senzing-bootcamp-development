@@ -369,85 +369,91 @@ the answer and which result is checked, and points here.
 
 ## Worked steers
 
-In each Act 2 hands-on module, when the AI's first attempt fails, the guide shows the Bootcamper
-how it was steered back: what went wrong, what gave it away, and what the AI was asked to change.
-For this rule the Act 2 hands-on modules are Data collection; Data Quality, Mapping, and
-Transformation; Data processing; and Query, Visualize and Discover. Act 1, up to and including
-Truth Set visualization, keeps its first impressions guarded and shows none. This section is the
-one statement of how every worked steer works; each of those modules points here and holds no
-copy (INV-300).
+In each Act 2 hands-on module, when code the AI generated fails or the AI withdraws one of its own
+decisions, the guide first works out what caused it. The Bootcamper is told only when something
+they specified caused it, and is then asked how to change that choice; a failure of the AI's own
+making is fixed silently. For this rule the Act 2 hands-on modules are Data collection; Data
+Quality, Mapping, and Transformation; Data processing; and Query, Visualize and Discover. Act 1,
+up to and including Truth Set visualization, keeps its first impressions guarded and shows none.
+This section is the one statement of how every such failure is handled, by its cause; each of
+those modules points here and holds no copy (INV-300). It keeps the name "Worked steers" and its
+anchor, so every pointer to it still resolves, but what it shows is no longer a lesson in steering
+the AI: it is a notice, and only a Bootcamper-caused failure gets one.
 
-- ⛔ **(INV-352) The trigger is a named condition, not a disposition.** A worked steer fires only on one of
-  these, and on nothing else:
+- ⛔ **(INV-352) The trigger is a named condition, not a disposition.** This section governs these two,
+  and nothing else:
   1. **Code the AI generated fails when it runs:** a non-zero exit, an exception, or an `EMPTY`
      line, which is a line in its output that names a result it expected and did not get.
   2. **An audit of the engine's own output withdraws a decision the AI made:** any of the three
      triggers under "Reversed decisions: file them when they happen (silent)" below.
 
-  A failure the guide does not fix is not a steer: where a site says to report a failure in one
-  line and continue (for example "Showing one resolved entity as text" item 5), it shows that line
-  and no steer.
-- **At most one per module, and only the first.** The first trigger to fire in the module is its
-  steer; every later failure in the module is fixed as before, without a steer. "At most one"
-  allows zero: a module with no failure shows nothing.
-  ⛔ **(INV-352) Never stage a failure to have one to show.**
-- **The trigger record.** A fired trigger is recorded in `config/bootcamp_progress.json` under
+  A failure the guide does not fix is outside this section: where a site says to report a failure
+  in one line and continue (for example "Showing one resolved entity as text" item 5), it shows
+  that line and nothing more.
+  ⛔ **(INV-352) Never stage a failure.**
+- ⛔ **(INV-352) Classify the cause first, before showing anything.** Each trigger has one of two causes:
+  - **Bootcamper-caused**, only when the failure's own evidence (the error text, the `EMPTY` line
+    or the audit finding, quoted from the tool's or the engine's own output) names something the
+    Bootcamper specified: their source data, a mapping or other choice they made, or a value or
+    requirement they gave. The guide is classifying its own mistakes, so that link is quoted from
+    the evidence, never inferred from the guide's reasoning (INV-080).
+  - **Internal**, everything else: the AI's own choice of code, library, path, name or approach,
+    and every failure whose evidence does not name such an input. A reversal (trigger 2) is the AI
+    withdrawing its own decision, so it is always internal.
+
+  ⛔ **(INV-352) When unsure, the failure is internal.**
+- **Bootcamper-caused: tell, then ask.** In any of the four modules, before fixing it, show these
+  two lines:
+
+  ```text
+  What went wrong: {what failed, in plain words} — given away by {the evidence, quoted from the output: the exit code, the exception's first line, the EMPTY line or the audit finding}.
+  Caused by your choice: {the choice of theirs that the evidence names}.
+  ```
+
+  Then end the turn on this question, pinned here (INV-247) and the turn's only 👉 (INV-251):
+
+  `👉 **How do you want to change that choice? Say it in your own words.**`
+
+  ⛔ **(INV-352) The Bootcamper answers in words; the guide writes every line of code**, from the MCP tools
+  as everywhere else (INV-080). On the next turn, fix it as they directed and show one line:
+  `What the AI changed: {the change}, as you asked.`
+  - **Not sure** ("not sure", "you pick", "I don't know", or the same in other words): make the
+    smallest change to that choice that fixes the failure, and say what changed in one line:
+    `What the AI changed: {the change}.` Ask no second question.
+  - ⛔ **Never ask twice for the same failure** (INV-006). A fix that fails again is fixed without a
+    second question.
+  - **A question already due.** When the failure surfaces on a turn that would end on another 👉
+    question, this question takes that turn and the other question moves to the next turn,
+    unchanged. A step its module says "asks nothing" can therefore carry this one 👉: the question
+    comes from the trigger, not from the step, and is the only one it adds.
+  - **At every verbosity.** The notice ends on a 👉, and 👉 questions are required output, so it
+    appears at every verbosity. Under **minimal** its two lines merge onto one line, joined with
+    `; ` (INV-214).
+- ⛔ **(INV-352) Internal: fix it silently.** Show no notice, no question and no narration of the fix: do not
+  quote the error, say what went wrong, say that something was fixed, or apologize (INV-012). The
+  only trace is the trigger record below.
+- **The trigger record.** Every trigger in an Act 2 hands-on module, and every reversal in any
+  module, is recorded in `config/bootcamp_progress.json` under
   `steer_triggers.<module name token>`, a list of entries shaped
-  `{"kind": "failure|reversal", "evidence": "<one line, quoted from the tool's or engine's own output>", "filed": true|false}`.
-  `kind` is `failure` for trigger 1 and `reversal` for trigger 2. `filed` is on reversal entries
-  only: `false` when the entry is written, and set to `true` once the silent filing lands
-  (`feedback.md` → "Silent in-run append"). Write the entry in the write at the step boundary
-  where the trigger fired (INV-012). What is recorded: in an Act 2 hands-on module, the module's
-  first trigger, whatever its kind; in any module, every reversal, because each one needs its own
-  filing. The record lives only in the progress file, never in the checkpoint, so the recap
-  keepsake never shows a silent filing (INV-012). Module completion reads it, in
-  `module-completion.md` Step 0b, to show a steer that was due and never shown and to file a
-  reversal that was never filed.
+  `{"kind": "failure|reversal", "cause": "bootcamper|internal", "evidence": "<one line, quoted from the tool's or engine's own output>", "filed": true|false, "asked": true|false}`.
+  `kind` is `failure` for trigger 1 and `reversal` for trigger 2. `cause` is the classification
+  above and is required; an entry without one, written before it existed, reads as `internal`.
+  `filed` is on reversal entries only: `false` when the entry is written, and set to `true` once
+  the silent filing lands (`feedback.md` → "Silent in-run append"). `asked` is on
+  Bootcamper-caused entries only: `false` when the entry is written, and set to `true` in the
+  write at the step boundary where its 👉 is asked. Write the entry in the write at the step
+  boundary where the trigger fired (INV-012). The record lives only in the progress file, never in
+  the checkpoint, so the recap keepsake never shows a silent filing or an internal failure
+  (INV-012). Module completion reads it, in `module-completion.md` Step 0b, to tell the Bootcamper
+  about a Bootcamper-caused failure that was never asked about and to file a reversal that was
+  never filed.
   A trigger 1 failure the guide repairs without recording it is caught when it happens and again
   at the module's transition, whether or not a hook backs it on this assistant (`host-rules.md`
   says which safeguards you carry out yourself). Where a hook runs it, `failed-run-net.py` is
   what catches it.
-- **Two lines, after the fix.** The steer is shown once the fix has run (from Data processing on,
-  its first line comes before the fix: see below), in this shape:
-
-  ```text
-  What went wrong: {what failed, in plain words} — given away by {the evidence, quoted from the output: the exit code, the exception's first line, the EMPTY line or the audit finding}.
-  What the AI was asked to change: {the request that fixed it}.
-  ```
-
-  The evidence comes from the tool's or the engine's own output, never from the guide's reasoning
-  (INV-080). The steer itself asks nothing, so it is non-yielding (INV-225) and goes in the same
-  turn as the next 👉.
-- **Before Data processing** (Data collection; Data Quality, Mapping, and Transformation), the
-  steer is that statement and nothing more. It adds no 👉 question.
-- **From Data processing on** (Data processing; Query, Visualize and Discover), ask first. Before
-  fixing the failure, present the steer's first line, then end the turn on this question, pinned
-  here (INV-247) and the turn's only 👉 (INV-251):
-
-  `👉 **What would you ask the AI to change to fix this? Say it in your own words.**`
-
-  ⛔ **(INV-352) The Bootcamper answers in words; the guide writes every line of code**, from the MCP tools
-  as everywhere else (INV-080). On the next turn, fix the failure and show the second line:
-  - **Their request would work:** the AI makes that change, and the steer's second line says so:
-    `What the AI was asked to change: {their request}, as you asked.`
-  - **It would not, or they are not sure** ("not sure", "you pick", "I don't know", or the same in
-    other words): the guide fixes the failure anyway, and the second line ends with one clause on
-    how its request differed from theirs: `… — that differs from yours in {one clause}.` A request
-    that would not work is a finding, not a grade: never say who was right.
-  - ⛔ **Never ask twice for the same failure** (INV-006). A fix that fails again is fixed as
-    before, without a second question and without a second steer.
-- **A question already due.** When the failure surfaces on a turn that would end on another 👉
-  question, the ask-first question takes that turn and the other question moves to the next turn,
-  unchanged. A step its module says "asks nothing" can therefore carry this one 👉: the question
-  comes from the trigger, not from the step, and is the only one it adds.
-- **Required output, at every verbosity.** The steer is never dropped as explanatory output. Under
-  **minimal** its two lines merge onto one line, joined with `; ` (INV-214).
-- **Recorded in the checkpoint.** In the write at the step boundary where the steer was shown, add
-  one line to `docs/progress/recap_checkpoint.md`'s **Actions Taken**:
-  `- Worked steer shown: {the steer, merged onto one line}`. The ask-first 👉 and its answer are an
-  ordinary Questions & Responses line (`module-completion.md`).
-  ⛔ **(INV-352) On a resumed session, a checkpoint that already carries a `Worked steer shown:` line for this
-  module means the steer was shown: show no second one.**
+- ⛔ **(INV-352) On a resumed session, a Bootcamper-caused entry with `asked: true` is never asked about again.**
+  Its 👉 and the answer are an ordinary Questions & Responses line (`module-completion.md`); no
+  other checkpoint line is written for it.
 
 ## Mandatory gates and step order
 
@@ -1431,8 +1437,6 @@ written when it fires, as "Worked steers" above defines it.
   does, under its **Constraints**; do not restate it here (INV-300).
 - **Once.** Set the entry's `filed` to `true` once the append lands, so neither module completion
   nor graduation's retrospective files it again.
-- **The same reversal can also be the module's worked steer** (see "Worked steers" above): the
-  filing stays silent, and the steer is shown.
 
 ## Verbosity
 

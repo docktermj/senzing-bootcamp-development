@@ -4,7 +4,8 @@ Graduation (`graduation/SKILL.md`) and `module-completion.md` both point to
 `docs/examples/bootcamp_recap.example.md` as the shape to follow, and graduation suggests showing
 its PDF to the Bootcamper (INV-065). The #465 sub-issues each changed a producing step and left
 the example behind, so it showed one of their elements (the headline entity) and none of the
-others. This guard reads the example and fails, naming the element, unless it carries all five:
+others. This guard reads the example and fails, naming the element, unless it carries all four,
+and the one element #99 retired is absent:
 
 1. **The headline entity** (INV-355): a `**Headline entity:**` block in Query, Visualize and
    Discover's Information Shared.
@@ -17,12 +18,15 @@ others. This guard reads the example and fails, naming the element, unless it ca
 4. **The handover** (INV-358, INV-258): exactly one well-formed `BOOTCAMP-HANDOVER` fence, after
    the notes fence, with the four `###` subsections `Decisions you made`, `How you got it built`,
    `Your takeaway` and `Next time`.
-5. **A worked steer** (INV-352): a `- Worked steer shown:` line in the Actions Taken of an Act 2
-   module (Data collection through Query, Visualize and Discover), at most one per module and none
-   anywhere else.
+5. **No worked steer line** (INV-352's 2026-12-01 note, #99): the `- Worked steer shown:` line is
+   retired. The checkpoint no longer writes it: a Bootcamper-caused failure's 👉 and its answer
+   are an ordinary Questions & Responses line, and an internal failure leaves no trace in the
+   recap. **Changed by #99**, because it asserted the superseded rule: this item used to require
+   one such line in an Act 2 module's Actions Taken. It now fails on any such line, anywhere.
 
 Every check is negative-controlled: each element is removed from a copy of the example, and the
-guard must name that element.
+guard must name that element; the retired line is put back into a copy, and the guard must name
+it.
 
 This module enforces INV-065's 2026-10-12 note (#518, applied 2026-10-13). It reads the shipped
 example only: it does not establish that a recap a live run writes carries these elements, which
@@ -32,7 +36,7 @@ Line-scoped by design (#518): every element is a recap line whose shape is fixed
 step, a `**Label:**` line, a bullet, a `###` heading or a fence marker, each written on one line,
 so the guard reads lines rather than wrapped phrases.
 
-Source issue: #518.
+Source issues: #518; #99 (the worked steer line retired).
 
 Stdlib only; nothing under ``source/`` is imported (INV-108).
 
@@ -62,7 +66,7 @@ WORKED_STEER = "- Worked steer shown:"
 HEADLINE = "the headline entity"
 PREDICTION = "a prediction line"
 HANDOVER = "the BOOTCAMP-HANDOVER block"
-STEER = "a Worked steer shown line"
+STEER = "the retired Worked steer shown line"
 
 
 def directed(module):
@@ -137,22 +141,10 @@ def missing_elements(text):
 
     problems.extend(_handover_problems(text))
 
-    in_act_2 = 0
     for module, subsections in parsed.items():
         for name, lines in subsections.items():
-            steers = sum(1 for line in lines if line.startswith(WORKED_STEER))
-            if not steers:
-                continue
-            if module not in ACT_2_MODULES or name != "Actions Taken":
-                problems.append(f"{STEER}: found in {module} → {name}, which is not an Act 2 "
-                                "module's Actions Taken")
-            elif steers > 1:
-                problems.append(f"{STEER}: {module} carries {steers}; a module shows at most one")
-            else:
-                in_act_2 += 1
-    if not in_act_2:
-        problems.append(f"{STEER}: none in the Actions Taken of an Act 2 module "
-                        f"({', '.join(ACT_2_MODULES)})")
+            if any(line.startswith(WORKED_STEER) for line in lines):
+                problems.append(f"{STEER}: found in {module} → {name}; #99 retired it")
     return problems
 
 
@@ -234,16 +226,22 @@ class EachRemovalIsNamed(unittest.TestCase):
         moved = EXAMPLE.replace(block, "").replace(NOTES_START, block + "\n\n" + NOTES_START)
         self.assertNamed(moved, HANDOVER)
 
-    def test_the_worked_steer(self):
-        self.assertNamed(_drop_lines(EXAMPLE, lambda l: l.startswith(WORKED_STEER)), STEER)
+    def test_the_example_carries_no_worked_steer_line(self):
+        self.assertNotIn(WORKED_STEER, EXAMPLE)
 
-    def test_a_worked_steer_outside_act_2(self):
-        steer = next(l for l in EXAMPLE.split("\n") if l.startswith(WORKED_STEER))
+    def test_the_retired_line_put_back_in_act_2(self):
+        steer = ("- Worked steer shown: What went wrong: the first search program found no "
+                 "entity — given away by `EMPTY: nothing matched`.")
+        anchor = "### Actions Taken\n\n"
+        index = EXAMPLE.rindex(anchor) + len(anchor)
+        self.assertNamed(EXAMPLE[:index] + steer + "\n" + EXAMPLE[index:], STEER)
+
+    def test_the_retired_line_put_back_outside_act_2(self):
         moved = EXAMPLE.replace(
             "- No project files are created by this preamble module.",
-            "- No project files are created by this preamble module.\n" + steer)
+            "- No project files are created by this preamble module.\n- Worked steer shown: x")
+        self.assertNotEqual(moved, EXAMPLE)
         self.assertNamed(moved, STEER)
-
 
 if __name__ == "__main__":
     unittest.main()

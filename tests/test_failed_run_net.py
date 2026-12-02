@@ -11,8 +11,15 @@ now catch it while the bootcamp runs:
 - `scripts/checkpoint-tick.py` names, at the module's transition, an observation whose
   module's `steer_triggers` is still empty.
 
-What a failed program run is lives in one place, `scripts/failed_run.py`, which
-`transcript_lint` reads too (INV-300); `TheDefinitionIsShared` fails on a second copy.
+Since #99 (INV-352's 2026-12-01 note) the reminder no longer asks for a worked steer: it tells
+the guide to classify the failure first, fix an internal one silently, tell the Bootcamper only
+when their own choice caused it, and record the entry with its `cause`; the transition repair
+adds `cause`, internal when unsure, and still shows nothing late
+(`TheReminderFollowsTheCause`, with negative controls). **Changed by #99**, because it asserted
+the superseded rule: nothing here asserted the steer itself, so no assertion was removed.
+
+What a failed program run is, and its evidence line, live in one place, `scripts/failed_run.py`,
+which `transcript_lint` reads too (INV-300); `TheDefinitionIsShared` fails on a second copy.
 
 Each hook runs as a subprocess in a scratch project, the way Claude Code invokes it, and
 nothing under `source/` is imported here (INV-108). Every silent case has a twin that speaks,
@@ -21,7 +28,8 @@ transition case removed, and requires a case to fail on each.
 
 Enforces INV-352's dated note of 2026-11-11 (#910), registered 2026-11-11, from the ledger entry
 (`a-failed-program-run-at-data-processing-step-21-was-repaired-with-no-worked-steer-and-no-steer-triggers-record`).
-It cannot establish that a live guide shows the steer after the reminder; only a live walk
+It cannot establish that a live guide classifies the failure, stays silent about an internal
+one or tells the Bootcamper about one their choice caused, after the reminder; only a live walk
 (`auto-test` or `dry-run` phase 3) observes that.
 
 Run:  python3 -m unittest discover -s tests
@@ -242,6 +250,61 @@ class TheNetIsSilentElsewhere(NetCase):
         self.reminded(project, failure_payload(), "a malformed observation file reads empty")
 
 
+class TheReminderFollowsTheCause(NetCase):
+    """#99: the reminder classifies first, and the transition repair records the cause."""
+
+    def test_the_reminder_classifies_first(self):
+        text = self.reminded(Project(self, progress()), failure_payload())
+        for phrase in ("classify the failure first, before showing anything",
+                       "Bootcamper-caused only when the failure's own output names something "
+                       "the bootcamper specified",
+                       "whenever you are unsure, it is internal",
+                       "Fix an internal failure silently: no notice, no question and no "
+                       "narration of the fix",
+                       "with its cause"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
+    def test_the_reminder_no_longer_asks_for_a_steer(self):
+        text = self.reminded(Project(self, progress()), failure_payload())
+        self.assertNotIn("worked steer", text.lower().replace('"worked steers"', ""),
+                         "only the section's name may remain")
+        self.assertNotIn("show the module's", text)
+
+    def test_the_transition_repair_records_the_cause(self):
+        project = Project(self, progress())
+        project.net(failure_payload())
+        project.write_progress(progress(
+            current_module="query_visualize_discover", current_step=None,
+            modules_completed=["data_collection", "data_quality_mapping", "data_processing"]))
+        code, out, err = project.tick()
+        self.assertNotIn("Traceback", err)
+        text = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn('\"cause\": <bootcamper or internal>', text)
+        self.assertIn("internal otherwise and whenever unsure", text)
+        self.assertIn("show nothing late", text)
+        self.assertNotIn("steer late", text)
+
+    def test_negative_control_a_reminder_that_shows_every_failure(self):
+        scripts = NegativeControls.mutant(
+            self, NET, "Fix an internal failure silently: no notice, \"\n        \"no question "
+            "and no narration of the fix.", "Show every failure to the bootcamper.")
+        _, out, _ = Project(self, progress(), scripts).net(failure_payload())
+        self.assertNotIn("Fix an internal failure silently", out)
+
+    def test_negative_control_a_repair_without_the_cause(self):
+        scripts = NegativeControls.mutant(
+            self, TICK, '"\\"cause\\": <bootcamper or internal>, ', '"')
+        project = Project(self, progress(), scripts)
+        project.net(failure_payload())
+        project.write_progress(progress(current_module="query_visualize_discover",
+                                        current_step=None))
+        _, out, _ = project.tick()
+        text = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("steer_triggers.data_processing has no entry", text)
+        self.assertNotIn('"cause": <bootcamper or internal>', text)
+
+
 class TheTransitionNamesAnUnrecordedFailure(unittest.TestCase):
 
     def tick(self, project):
@@ -317,8 +380,15 @@ class TheDefinitionIsShared(unittest.TestCase):
             self.assertNotIn(pattern, lint, "a second copy of the definition (INV-300)")
 
     def test_the_net_uses_it(self):
-        self.assertIn("failed_run.failed_program_run(",
-                      (SCRIPTS / NET).read_text(encoding="utf-8"))
+        net = (SCRIPTS / NET).read_text(encoding="utf-8")
+        self.assertIn("failed_run.failed_program_run(", net)
+        self.assertIn("failed_run.evidence_line(", net)
+        self.assertNotIn("def evidence_line", net, "a second copy of the evidence line (INV-300)")
+
+    def test_the_lint_reads_the_same_evidence_line(self):
+        lint = LINT.read_text(encoding="utf-8")
+        self.assertIn("failed_run.evidence_line(", lint)
+        self.assertNotIn("def evidence_line", lint, "a second copy of the evidence line (INV-300)")
 
 
 class TheNetIsRegisteredAndDocumented(unittest.TestCase):

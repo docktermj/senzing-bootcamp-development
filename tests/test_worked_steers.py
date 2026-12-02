@@ -1,44 +1,56 @@
-"""Each Act 2 hands-on module shows one worked steer when the AI's first attempt fails (#484).
+"""In each Act 2 hands-on module a failure is classified by its cause before anything is shown (#99).
 
-Before #484 a Bootcamper never saw the AI go wrong and get steered back: when the AI's first
-attempt failed, the guide fixed it out of sight, and INV-012's suppression of output that is not
-important to the Bootcamper pushed the same way. So they could not learn how to steer it. #484
-adds a worked steer: at most one per module, in two lines (what went wrong and what gave it away,
-then what the AI was asked to change), fired only by a named trigger. From Data processing on,
-the guide first asks the Bootcamper what they would ask the AI to change.
+#484 made the first failure of each Act 2 hands-on module a worked steer, whoever caused it, and
+from Data processing on it asked the Bootcamper how to fix code they did not write. A Bootcamper
+hit two compile failures that were the guide's own slips (#95, #96): "Compile failures slow me
+down and erode trust." INV-352's dated note of 2026-12-01 (#99) replaced that rule: the guide
+classifies each trigger first, tells the Bootcamper and asks how to change their choice only when
+the failure's own evidence names something they specified, and fixes every other failure in
+silence. When unsure, a failure is internal. This file pins the rule as #99 restates it.
 
 **One shared rule, cited (INV-300).** The rule is stated once, in `ground-rules.md` → "Worked
-steers". Each of the four Act 2 hands-on modules (Data collection; Data Quality, Mapping, and
+steers" (the section keeps that name and its `worked-steers` anchor, so every pointer still
+resolves). Each of the four Act 2 hands-on modules (Data collection; Data Quality, Mapping, and
 Transformation; Data processing; Query, Visualize and Discover) points there from its `SKILL.md`
-and holds no copy. Act 1 (up to and including Truth Set visualization) does not cite it.
+in a sentence that states the rule, and holds no copy. Act 1 (up to and including Truth Set
+visualization) does not cite it.
 
 So the clauses are checked where they live:
 
-- **In the shared section** (`rule_problems`): the triggers, at most one per module, never
-  staged, the two-line shape, the evidence source, the statement form before Data processing, the
-  pinned ask-first 👉 and the handling of its answer, the question already due, minimal verbosity
-  (INV-214) and the checkpoint note.
-- **Per module** (`citation_problems`): the pointer with INV-300 and INV-352, the form that
-  module uses (statement, or ask first), and no copy of a rule-only clause.
+- **In the shared section** (`rule_problems`): the triggers, never staged, the classification
+  (Bootcamper-caused only on quoted evidence, internal otherwise, internal when unsure, a reversal
+  always internal), the Bootcamper-caused notice (its two lines, naming the cause), the pinned 👉,
+  the guide writing the code, the "not sure" answer, never asking twice, the question already due,
+  minimal verbosity (INV-214), the silent internal fix, the record with `cause` and `asked`, a
+  missing `cause` reading as internal, and the resume guard on `asked`.
+- **The superseded clauses** (`retired_problems`): "at most one per module, only the first",
+  "never dropped", the ask-first 👉, the statement-only form before Data processing, the
+  `Worked steer shown:` checkpoint line and the "cannot learn to steer it" rationale. Each is
+  reported if it comes back, anywhere in the skill files.
+- **Per module** (`citation_problems`): the pointer with INV-300 and INV-352, a sentence stating
+  the rule by cause, the names of what it defers to, and no copy of a rule-only clause.
 - **At every pointer, derived** (`pointer_citation_problems`, #519): every shipped sentence that
-  points at "Worked steers", found by scan rather than from `ACT2` (INV-246), cites INV-352, so a
-  reader at the pointer can name the rule as well as the single-statement discipline.
+  points at "Worked steers", found by scan rather than from `ACT2` (INV-246), cites INV-352.
 - **Act 1** (`act1_problems`): no mention of the rule and no copy of its question.
-- **The silent-filing section** (`cross_reference_problems`): the one-line cross-reference, which
-  keeps the filing silent and shows the steer.
-- **The trigger record (#856)** (`rule_problems`, `filing_mark_problems`): a fired trigger is
-  recorded in `config/bootcamp_progress.json` as `steer_triggers.<module name token>`, defined
-  once in the shared section (its shape, what is recorded, written at the trigger's step boundary,
-  never in the checkpoint). The silent-filing section and `feedback.md` → "Silent in-run append"
-  step 4 set a reversal's `filed` to `true` once the append lands, where both used to say only
-  "note that you filed it"; graduation's Step 0 treats `filed: true` as already filed and files a
-  `filed: false` one. `definition_once_problems` fails a copy of the entry's shape in any other
-  skill file. Module completion's Step 0b, which reads the record, is pinned in
-  `tests/test_module_completion_step_0.py`.
+- **The silent-filing section** (`cross_reference_problems`): #99 deleted its cross-reference
+  that made a reversal the module's worked steer, because a reversal is always internal now; the
+  filing stays silent.
+- **The trigger record (#856)** (`rule_problems`, `filing_mark_problems`): defined once in the
+  shared section; the silent-filing section, `feedback.md` → "Silent in-run append" step 4 and
+  graduation's Step 0 handle a reversal's `filed` mark. `definition_once_problems` fails a copy
+  of the entry's shape in any other skill file. Module completion's Step 0b, which reads the
+  record, is pinned in `tests/test_module_completion_step_0.py`.
 
 The checks are pure functions over a file's text, so each also runs on a mutated copy as its
 negative control (`TheChecksCatchARegression`). Each mutation must make the check report the
-problem it targets, not merely some problem.
+problem it targets, not merely some problem. Among them, the two #99 names: an internal failure
+that shows a notice, and a Bootcamper-caused notice that does not name its cause.
+
+**Changed by #99, because they asserted the superseded rule:** every `RULE_REQUIRED` clause on
+"at most one", "never dropped", the ask-first 👉 and its answer handling, the statement form, and
+the `Worked steer shown:` checkpoint note; `FORM` and the per-module statement and ask-first
+checks; `POINTER_NAMES`; and `cross_reference_problems`, which required the cross-reference #99
+deletes and now requires its absence. Nothing else was relaxed.
 
 ⚠️ **What the derived scan cannot see** (`tests/_pointer_sites.py` says how it reads): a pointer
 that names the section in other words, with neither the quoted name "Worked steers" nor the
@@ -48,17 +60,20 @@ the right invariant for what the sentence says; and a sentence cut early at an a
 
 ⚠️ **The 👉 counts read single lines on purpose (INV-346).** The pinned question sits on its own
 line inside backticks; counting lines that contain the full question keeps prose that mentions
-"the ask-first 👉" from being counted. Phrase checks use `_wrapped_text.match_lines`, which matches
-across a wrap.
+"its 👉" from being counted. Phrase checks use `_wrapped_text.match_lines`, which matches across a
+wrap.
 
-⛔ **What this cannot establish:** that a live guide shows the steer, asks first, or writes the
-checkpoint line. INV-352 names this file as its enforcer; the three ⛔ patterns above require its
-citation, and passing them is no evidence that a live run obeys it. Those are properties of a
-conversation; only `dry-run` phase 3 observes them. This pins that the skill files STATE them.
+⛔ **What this cannot establish:** that a live guide classifies a failure correctly, stays silent
+about an internal one, names the cause of a Bootcamper-caused one or asks its question. INV-352
+names this file as its enforcer, and passing it is no evidence that a live run obeys it. Those
+are properties of a conversation; `auto-test`'s `check_worked_steers` sees only whether a turn
+narrated a failure without ending on a 👉, and only `dry-run` phase 3 observes the rest. This pins
+that the skill files STATE them.
 
 Stdlib only; shipped markdown read as text (INV-108).
 
-Source issue: #484 (part of #465); the citation at every pointer, #519.
+Source issues: #484 (part of #465); the citation at every pointer, #519; the trigger record,
+#856; classification by cause, #99.
 
 Run:  python3 -m unittest discover -s tests
 """
@@ -76,40 +91,55 @@ GROUND_RULES = SKILLS / "bootcamp-onboarding" / "ground-rules.md"
 RULE_HEADING = "## Worked steers"
 SILENT_HEADING = "## Reversed decisions: file them when they happen (silent)"
 
-#: The pinned ask-first question (INV-247), stated once in the shared rule.
-QUESTION = "👉 **What would you ask the AI to change to fix this? Say it in your own words.**"
+#: The pinned question for a Bootcamper-caused failure (INV-247), stated once in the shared rule.
+QUESTION = "👉 **How do you want to change that choice? Say it in your own words.**"
 
-#: Act 2 hands-on modules, each with the form its steer takes.
-STATEMENT, ASK_FIRST = "statement", "ask first"
-ACT2 = {
-    "module-04-data-collection": STATEMENT,
-    "module-05-data-quality-mapping": STATEMENT,
-    "module-06-data-processing": ASK_FIRST,
-    "module-07-query-visualize-discover": ASK_FIRST,
-}
+#: The Act 2 hands-on modules.
+ACT2 = ("module-04-data-collection", "module-05-data-quality-mapping",
+        "module-06-data-processing", "module-07-query-visualize-discover")
 #: Act 1: up to and including Truth Set visualization.
 ACT1 = ("module-00-entity-resolution-concepts", "module-01-business-problem",
         "module-02-sdk-setup", "module-03-system-verification",
         "module-03b-truthset-visualization")
 
 #: The pointer every Act 2 module carries instead of a copy (INV-300), citing the rule (INV-352).
-CITATION = (r'stated once in\s+`\.\./bootcamp-onboarding/ground-rules\.md` → "Worked steers"; '
-            r'follow them there rather than a copy\s+here \(INV-300, INV-352\)')
+CITATION = (r'stated once in `\.\./bootcamp-onboarding/ground-rules\.md` → "Worked steers"; '
+            r'follow them there rather than a copy here \(INV-300, INV-352\)')
 #: The section every pointer names, its anchor, and the invariant each pointer cites (#519).
 SECTION, ANCHOR, INVARIANT = "Worked steers", "worked-steers", "INV-352"
+#: The pointer's label (#99 retired "**Worked steer.**").
+POINTER_LABEL = "**Failures, by cause.**"
 #: What that pointer must name, so a module cannot quietly drop a clause it defers to.
-POINTER_NAMES = ("What fires it", "its two lines", "at most one per module", "minimal verbosity",
-                 "the checkpoint note")
-FORM = {
-    STATEMENT: r"Before Data processing it is a statement and adds no 👉",
-    ASK_FIRST: r"ask first: the pinned ask-first 👉 comes before the fix, and it may end a turn "
-               r"in a step\s+this module says asks nothing",
+POINTER_NAMES = ("How to classify", "the notice and its 👉", "the record", "the resume rule")
+#: The rule, stated in the pointer's own sentence (#99's acceptance criterion).
+POINTER_STATES = {
+    "classify first": r"classify the cause before showing anything",
+    "tell and ask only on the Bootcamper's own input":
+        r"only when the failure's own evidence names something the Bootcamper specified, tell "
+        r"them and ask how they want to change that choice",
+    "fix the rest silently": r"fix every other failure silently",
+    "unsure is internal": r"when unsure, it is internal",
+    "its 👉 may end an asks-nothing step": r"That 👉 may end a turn in a step this module says "
+                                         r"asks nothing",
 }
 
 #: Phrases only the shared rule may carry; a module that holds one has forked it (INV-300).
-RULE_ONLY = (r"What went wrong: \{", r"What the AI was asked to change: \{",
-             r"Worked steer shown:", r"never stage a failure", r"The trigger is a named condition",
+RULE_ONLY = (r"What went wrong: \{", r"Caused by your choice: \{", r"What the AI changed: \{",
+             r"never stage a failure", r"The trigger is a named condition",
              re.escape(QUESTION[len("👉 **"):-2]))
+
+#: Clauses #99 superseded. Each is reported if it comes back in any skill file.
+RETIRED = {
+    "at most one per module, only the first": r"(?i)at most one per module, and only the first",
+    "the steer is never dropped": r"(?i)the steer is never dropped",
+    "the ask-first 👉": r"What would you ask the AI to change to fix this\?",
+    "the statement form before Data processing": r"(?i)the steer is that statement and nothing "
+                                                 r"more",
+    "the steer's old second line": r"What the AI was asked to change: \{",
+    "the Worked steer shown checkpoint line": r"Worked steer shown:",
+    "the 'cannot learn to steer it' rationale": r"(?i)cannot learn to steer it",
+    "the module's one worked steer": r"(?i)the module's one worked steer",
+}
 
 RULE_REQUIRED = {
     "the Act 2 hands-on modules are named":
@@ -117,9 +147,13 @@ RULE_REQUIRED = {
         r"Transformation; Data processing; and Query, Visualize and Discover",
     "Act 1 shows none": r"Act 1, up to and including Truth Set visualization, keeps its first "
                         r"impressions guarded and shows none",
-    "it is the one statement (INV-300)": r"This section is the one statement of how every worked "
-                                         r"steer works; each of those modules points here and "
-                                         r"holds no copy \(INV-300\)",
+    "it is the one statement (INV-300)": r"This section is the one statement of how every such "
+                                         r"failure is handled, by its cause; each of those "
+                                         r"modules points here and holds no copy \(INV-300\)",
+    "the name and anchor are kept so pointers resolve":
+        r"It keeps the name \"Worked steers\" and its anchor, so every pointer to it still "
+        r"resolves",
+    "only a Bootcamper-caused failure gets a notice": r"only a Bootcamper-caused failure gets one",
     "the trigger is a named condition": r"⛔ \*\*\(INV-352\) The trigger is a named condition, not a "
                                         r"disposition\.\*\*",
     "trigger 1: generated code fails when run": r"\*\*Code the AI generated fails when it runs:\*\* "
@@ -128,75 +162,86 @@ RULE_REQUIRED = {
     "trigger 2: an engine-output audit withdraws a decision":
         r"\*\*An audit of the engine's own output withdraws a decision the AI made:\*\* any of "
         r"the three triggers under \"Reversed decisions: file them when they happen \(silent\)\"",
-    "an unfixed failure is no steer": r"A failure the guide does not fix is not a steer",
-    "at most one, only the first": r"\*\*At most one per module, and only the first\.\*\*",
-    "later failures are fixed as before": r"every later failure in the module is fixed as before, "
-                                          r"without a steer",
-    "zero is allowed": r"\"At most one\" allows zero: a module with no failure shows nothing",
-    "a failure is never staged": r"⛔ \*\*\(INV-352\) Never stage a failure to have one to show\.\*\*",
-    "two lines": r"\*\*Two lines, after the fix\.\*\*",
+    "an unfixed failure is outside the rule": r"A failure the guide does not fix is outside this "
+                                              r"section",
+    "a failure is never staged": r"⛔ \*\*\(INV-352\) Never stage a failure\.\*\*",
+    # The classification.
+    "the cause is classified first": r"⛔ \*\*\(INV-352\) Classify the cause first, before showing "
+                                     r"anything\.\*\*",
+    "Bootcamper-caused needs the evidence to name their input":
+        r"\*\*Bootcamper-caused\*\*, only when the failure's own evidence \(the error text, the "
+        r"`EMPTY` line or the audit finding, quoted from the tool's or the engine's own output\) "
+        r"names something the Bootcamper specified: their source data, a mapping or other choice "
+        r"they made, or a value or requirement they gave",
+    "the link is quoted, never inferred (INV-080)":
+        r"that link is quoted from the evidence, never inferred from the guide's reasoning "
+        r"\(INV-080\)",
+    "everything else is internal": r"\*\*Internal\*\*, everything else",
+    "a reversal is always internal": r"A reversal \(trigger 2\) is the AI withdrawing its own "
+                                     r"decision, so it is always internal",
+    "unsure is internal": r"⛔ \*\*\(INV-352\) When unsure, the failure is internal\.\*\*",
+    # Bootcamper-caused.
+    "Bootcamper-caused: tell, then ask": r"\*\*Bootcamper-caused: tell, then ask\.\*\* In any of "
+                                         r"the four modules, before fixing it, show these two "
+                                         r"lines",
     "the first line's shape": r"What went wrong: \{what failed, in plain words\} — given away by "
                               r"\{the evidence, quoted from the output",
-    "the second line's shape": r"What the AI was asked to change: \{the request that fixed it\}\.",
-    "the evidence is the tool's or engine's output (INV-080)":
-        r"The evidence comes from the tool's or the engine's own output, never from the guide's "
-        r"reasoning \(INV-080\)",
-    "the steer is non-yielding (INV-225)": r"so it is non-yielding \(INV-225\)",
-    "before Data processing it is a statement": r"\*\*Before Data processing\*\* \(Data "
-                                                r"collection; Data Quality, Mapping, and "
-                                                r"Transformation\), the steer is that statement "
-                                                r"and nothing more\. It adds no 👉 question",
-    "from Data processing on, ask first": r"\*\*From Data processing on\*\* \(Data processing; "
-                                          r"Query, Visualize and Discover\), ask first\. Before "
-                                          r"fixing the failure",
+    "the second line names the cause": r"Caused by your choice: \{the choice of theirs that the "
+                                       r"evidence names\}\.",
     "the question is pinned and the only 👉 (INV-247, INV-251)":
         r"pinned here \(INV-247\) and the turn's only 👉 \(INV-251\)",
-    "the guide writes the code": r"⛔ \*\*\(INV-352\) The Bootcamper answers in words; the guide writes every "
-                                 r"line of code\*\*",
-    "a request that works is used": r"\*\*Their request would work:\*\* the AI makes that change, "
-                                    r"and the steer's second line says so",
-    "the used-request form": r"\{their request\}, as you asked\.",
-    "otherwise the guide fixes it anyway": r"\*\*It would not, or they are not sure\*\*",
-    "not sure is named": r"\(\"not sure\", \"you pick\", \"I don't know\"",
-    "the differs clause": r"one clause on\s+how its request differed from theirs: `… — that "
-                          r"differs from yours in \{one clause\}\.`",
-    "never graded": r"A request that would not work is a finding, not a grade",
+    "the guide writes the code": r"⛔ \*\*\(INV-352\) The Bootcamper answers in words; the guide "
+                                 r"writes every line of code\*\*",
+    "the fix is shown as they asked": r"`What the AI changed: \{the change\}, as you asked\.`",
+    "not sure is named": r"\*\*Not sure\*\* \(\"not sure\", \"you pick\", \"I don't know\"",
+    "not sure makes the smallest change, in one line":
+        r"make the smallest change to that choice that fixes the failure, and say what changed "
+        r"in one line",
+    "not sure asks no second question": r"Ask no second question",
     "never asked twice (INV-006)": r"⛔ \*\*Never ask twice for the same failure\*\* \(INV-006\)",
     "the question already due": r"\*\*A question already due\.\*\* When the failure surfaces on a "
-                                r"turn that would end on another 👉 question, the ask-first "
-                                r"question takes that turn and the other question moves to the "
-                                r"next turn",
+                                r"turn that would end on another 👉 question, this question "
+                                r"takes that turn and the other question moves to the next turn",
     "an asks-nothing step may carry it": r"A step its module says \"asks nothing\" can therefore "
                                          r"carry this one 👉",
-    "required output at every verbosity": r"\*\*Required output, at every verbosity\.\*\* The "
-                                          r"steer is never dropped",
-    "minimal merges with '; ' (INV-214)": r"Under\s+\*\*minimal\*\* its two lines merge onto one "
+    "at every verbosity, because it ends on a 👉":
+        r"The notice ends on a 👉, and 👉 questions are required output, so it appears at every "
+        r"verbosity",
+    "minimal merges with '; ' (INV-214)": r"Under \*\*minimal\*\* its two lines merge onto one "
                                           r"line, joined with `; ` \(INV-214\)",
-    "the checkpoint note": r"one line to `docs/progress/recap_checkpoint\.md`'s \*\*Actions "
-                           r"Taken\*\*:\s+`- Worked steer shown: \{the steer, merged onto one "
-                           r"line\}`",
-    "a resume shows no second steer": r"checkpoint that already carries a `Worked steer shown:` "
-                                      r"line for this\s+module means the steer was shown: show no "
-                                      r"second one",
-    # #856: the trigger record, defined once here.
-    "a fired trigger is recorded as steer_triggers": r"\*\*The trigger record\.\*\* A fired "
-                                                     r"trigger is recorded in "
-                                                     r"`config/bootcamp_progress\.json` under "
-                                                     r"`steer_triggers\.<module name token>`",
-    "the entry's shape": r"`\{\"kind\": \"failure\|reversal\", \"evidence\": \"<one line, quoted "
-                         r"from the tool's or engine's own output>\", \"filed\": true\|false\}`",
-    "filed is on reversal entries only": r"`filed` is on reversal entries\s+only",
+    # Internal.
+    "internal is fixed silently": r"⛔ \*\*\(INV-352\) Internal: fix it silently\.\*\* Show no "
+                                  r"notice, no question and no narration of the fix",
+    "internal names what silence means (INV-012)":
+        r"do not quote the error, say what went wrong, say that something was fixed, or "
+        r"apologize \(INV-012\)",
+    # The record (#856, extended by #99).
+    "the triggers are recorded as steer_triggers":
+        r"\*\*The trigger record\.\*\* Every trigger in an Act 2 hands-on module, and every "
+        r"reversal in any module, is recorded in `config/bootcamp_progress\.json` under "
+        r"`steer_triggers\.<module name token>`",
+    "the entry's shape": r"`\{\"kind\": \"failure\|reversal\", \"cause\": \"bootcamper\|internal\", "
+                         r"\"evidence\": \"<one line, quoted from the tool's or engine's own "
+                         r"output>\", \"filed\": true\|false, \"asked\": true\|false\}`",
+    "cause is required": r"`cause` is the classification above and is required",
+    "a missing cause reads as internal": r"an entry without one, written before it existed, reads "
+                                         r"as `internal`",
+    "filed is on reversal entries only": r"`filed` is on reversal entries only",
     "filed turns true once the filing lands": r"set to `true` once the silent filing lands",
+    "asked is on Bootcamper-caused entries only": r"`asked` is on Bootcamper-caused entries only",
+    "asked turns true where the 👉 is asked": r"set to `true` in the write at the step boundary "
+                                              r"where its 👉 is asked",
     "it is written at the trigger's step boundary (INV-012)":
-        r"Write the entry in the write at the step boundary\s+where the trigger fired "
+        r"Write the entry in the write at the step boundary where the trigger fired "
         r"\(INV-012\)",
-    "Act 2 records the first trigger": r"in an Act 2 hands-on module, the module's\s+first "
-                                       r"trigger, whatever its kind",
-    "every reversal is recorded": r"in any module, every reversal, because each one needs its "
-                                  r"own\s+filing",
-    "it never reaches the keepsake": r"never in the checkpoint, so the recap\s+keepsake never "
-                                     r"shows a silent filing \(INV-012\)",
+    "it never reaches the keepsake": r"never in the checkpoint, so the recap keepsake never shows "
+                                     r"a silent filing or an internal failure \(INV-012\)",
     "module completion reads it": r"`module-completion\.md` Step 0b",
+    # Resume.
+    "a resume never asks again": r"⛔ \*\*\(INV-352\) On a resumed session, a Bootcamper-caused "
+                                 r"entry with `asked: true` is never asked about again\.\*\*",
+    "the 👉 is an ordinary Q&R line": r"Its 👉 and the answer are an ordinary Questions & "
+                                      r"Responses line",
 }
 
 #: The entry's shape, which only the shared rule may carry (INV-300, #856).
@@ -257,14 +302,32 @@ def rule_problems(ground_rules):
         if not match_lines(rule, pattern):
             problems.append("the rule does not state that %s" % what)
     if len(question_lines(rule)) != 1:
-        problems.append("the rule does not pin the ask-first 👉 exactly once (%d)"
+        problems.append("the rule does not pin its 👉 exactly once (%d)"
                         % len(question_lines(rule)))
     body = QUESTION[len("👉 **"):]
     if re.search(r"\bor\b", body):
-        problems.append("the ask-first 👉 joins choices with 'or' (INV-051)")
+        problems.append("the 👉 joins choices with 'or' (INV-051)")
     fence = section(rule, "```text\n", ("\n  ```\n",))
-    if len([line for line in fence.splitlines()[1:] if line.strip()]) != 2:
-        problems.append("the steer's template is not two lines")
+    lines = [line.strip() for line in fence.splitlines()[1:] if line.strip()]
+    if len(lines) != 2:
+        problems.append("the notice's template is not two lines")
+    elif not lines[1].startswith("Caused by your choice:"):
+        problems.append("the notice's template does not name the Bootcamper's choice that "
+                        "caused it")
+    internal = section(rule, "Internal: fix it silently.", ("\n- **",))
+    if re.search(r"What went wrong:|👉|Caused by your choice:", internal):
+        problems.append("the internal case shows part of the notice")
+    return problems
+
+
+def retired_problems(texts):
+    """No skill file carries a clause #99 superseded."""
+    problems = []
+    for path, text in texts.items():
+        for what, pattern in RETIRED.items():
+            for line in match_lines(text, pattern):
+                problems.append("%s:%d brings back %s, which #99 superseded"
+                                % (path.relative_to(SKILLS), line, what))
     return problems
 
 
@@ -275,7 +338,7 @@ def question_once_problems(texts):
         if path.name == "ground-rules.md":
             continue
         if question_lines(text):
-            problems.append("%s carries a copy of the ask-first 👉" % path.relative_to(SKILLS))
+            problems.append("%s carries a copy of the 👉" % path.relative_to(SKILLS))
     return problems
 
 
@@ -283,23 +346,26 @@ def question_once_problems(texts):
 # The Act 2 citations and Act 1's absence
 # --------------------------------------------------------------------------------------------
 
-def citation_problems(skill, where, form):
-    """A module points at the shared rule, names what it defers to, and carries no copy."""
+def citation_problems(skill, where):
+    """A module points at the shared rule, states it by cause, names what it defers to, and
+    carries no copy."""
     problems = []
     if not match_lines(skill, CITATION):
         problems.append("%s does not point at the shared rule with INV-300 and %s"
                         % (where, INVARIANT))
     flat = squash(skill)
-    start = flat.find("**Worked steer.**")
+    start = flat.find(POINTER_LABEL)
+    if start < 0:
+        problems.append("%s has no %s pointer" % (where, POINTER_LABEL))
     pointer = flat[start:flat.find("(INV-300", start)] if start >= 0 else ""
     for phrase in POINTER_NAMES:
         if phrase not in pointer:
             problems.append("%s's pointer does not name %s" % (where, phrase))
-    if not match_lines(skill, FORM[form]):
-        problems.append("%s does not state its %s form" % (where, form))
-    other = ASK_FIRST if form == STATEMENT else STATEMENT
-    if match_lines(skill, FORM[other]):
-        problems.append("%s states the %s form, which is not its own" % (where, other))
+    for what, pattern in POINTER_STATES.items():
+        if not re.search(pattern, pointer):
+            problems.append("%s's pointer does not state that %s" % (where, what))
+    if "**Worked steer.**" in flat:
+        problems.append("%s still carries the retired **Worked steer.** pointer" % where)
     return problems
 
 
@@ -310,10 +376,10 @@ def copy_problems(text, where):
 
 def act1_problems(text, where):
     problems = []
-    if re.search(r"(?i)worked steer", text):
-        problems.append("%s mentions the worked steer, which Act 1 does not show" % where)
+    if re.search(r"(?i)worked steer", text) or POINTER_LABEL in text:
+        problems.append("%s mentions the rule, which Act 1 does not apply" % where)
     if question_lines(text):
-        problems.append("%s carries the ask-first 👉" % where)
+        problems.append("%s carries the 👉" % where)
     return problems
 
 
@@ -334,7 +400,7 @@ def pointer_citation_problems(texts):
 
 
 # --------------------------------------------------------------------------------------------
-# The silent-filing cross-reference
+# The silent-filing section
 # --------------------------------------------------------------------------------------------
 
 def cross_reference_problems(ground_rules):
@@ -342,10 +408,9 @@ def cross_reference_problems(ground_rules):
     if not silent:
         return ["the ground rules have no silent-filing section"]
     problems = []
-    if not match_lines(silent, r"\*\*The same reversal can also be the module's worked steer\*\* "
-                               r"\(see \"Worked steers\" above\): the filing stays silent, and "
-                               r"the steer is shown\."):
-        problems.append("the silent-filing section has no cross-reference to the worked steer")
+    if match_lines(silent, r"(?i)worked steer\b"):
+        problems.append("the silent-filing section still makes a reversal a worked steer, which "
+                        "#99 deleted: a reversal is always internal")
     if not match_lines(silent, r"\*\*Silent\.\*\* No banners, no 👉 question, no announcement "
                                r"\(INV-012\)"):
         problems.append("the silent-filing section no longer keeps the filing silent")
@@ -427,12 +492,21 @@ class TheSharedRuleIsStatedOnce(unittest.TestCase):
         self.assertEqual([], problems)
 
 
+class TheSupersededClausesAreGone(unittest.TestCase):
+    def test_no_skill_file_carries_a_superseded_clause(self):
+        self.assertEqual([], retired_problems(all_skill_texts()))
+
+    def test_the_example_recap_has_no_worked_steer_line(self):
+        example = REPO_ROOT / "source" / "docs" / "examples" / "bootcamp_recap.example.md"
+        self.assertNotIn("Worked steer shown:", read(example))
+
+
 class EachAct2ModuleCitesIt(unittest.TestCase):
     def test_each_act2_module_skill_cites_the_rule(self):
-        for module, form in ACT2.items():
+        for module in ACT2:
             with self.subTest(module=module):
                 skill = read(SKILLS / module / "SKILL.md")
-                self.assertEqual([], citation_problems(skill, module, form))
+                self.assertEqual([], citation_problems(skill, module))
 
     def test_each_act2_module_cites_it_once(self):
         for module in ACT2:
@@ -473,8 +547,8 @@ class Act1KeepsItsBehavior(unittest.TestCase):
         self.assertEqual(modules, set(ACT1) | set(ACT2))
 
 
-class TheSilentFilingSectionCrossReferences(unittest.TestCase):
-    def test_the_cross_reference(self):
+class TheSilentFilingSectionStaysSilent(unittest.TestCase):
+    def test_the_cross_reference_is_gone_and_the_filing_silent(self):
         self.assertEqual([], cross_reference_problems(read(GROUND_RULES)))
 
 
@@ -501,42 +575,139 @@ class TheChecksCatchARegression(unittest.TestCase):
         self.assertTrue(any(needle in p for p in problems),
                         "expected a problem containing %r, got %r" % (needle, problems))
 
-    # --- the shared rule ---------------------------------------------------------------------
+    def mutated(self, old, new, path=GROUND_RULES):
+        """``path``'s text with ``old`` replaced once, matching any wrap of it (INV-346)."""
+        pattern = r"\s+".join(re.escape(word) for word in old.split())
+        text = read(path)
+        out = re.sub(pattern, lambda _: new, text, count=1)
+        self.assertNotEqual(out, text, "the mutation no longer applies: %r" % old)
+        return out
+
+    # --- #99's two named controls ------------------------------------------------------------
+
+    def test_an_internal_failure_that_shows_a_steer(self):
+        text = self.mutated(
+            "Internal: fix it silently.** Show no notice, no question and no narration of the "
+            "fix", "Internal: fix it silently.** Show the notice's first line, `What went wrong: "
+            "{…}`, then the fix")
+        problems = rule_problems(text)
+        self.assertReports(problems, "internal is fixed silently")
+        self.assertReports(problems, "the internal case shows part of the notice")
+
+    def test_an_internal_failure_that_asks(self):
+        text = self.mutated("Internal: fix it silently.** Show no notice,",
+                            "Internal: fix it silently.** Ask 👉 first, show no notice,")
+        self.assertReports(rule_problems(text), "the internal case shows part of the notice")
+
+    def test_a_bootcamper_caused_notice_without_its_cause(self):
+        text = self.mutated("Caused by your choice: {the choice of theirs that the evidence "
+                            "names}.", "What the AI changed: {the change}.")
+        problems = rule_problems(text)
+        self.assertReports(problems, "the second line names the cause")
+        self.assertReports(problems, "does not name the Bootcamper's choice that caused it")
+
+    def test_a_bootcamper_caused_notice_with_its_cause_dropped(self):
+        text = read(GROUND_RULES).replace(
+            "  Caused by your choice: {the choice of theirs that the evidence names}.\n", "")
+        self.assertNotEqual(text, read(GROUND_RULES))
+        self.assertReports(rule_problems(text), "not two lines")
+
+    # --- the classification ------------------------------------------------------------------
+
+    def test_classification_by_inference(self):
+        text = self.mutated("never inferred from the guide's reasoning (INV-080)",
+                            "or inferred from the guide's reasoning")
+        self.assertReports(rule_problems(text), "the link is quoted, never inferred")
+
+    def test_unsure_counted_as_bootcamper_caused(self):
+        text = self.mutated("When unsure, the failure is internal.",
+                            "When unsure, the failure is Bootcamper-caused.")
+        self.assertReports(rule_problems(text), "unsure is internal")
+
+    def test_a_reversal_told_to_the_bootcamper(self):
+        text = self.mutated("so it is always internal", "so it is shown")
+        self.assertReports(rule_problems(text), "a reversal is always internal")
+
+    def test_classification_after_the_notice(self):
+        text = self.mutated("Classify the cause first, before showing anything.",
+                            "Classify the cause after the fix.")
+        self.assertReports(rule_problems(text), "the cause is classified first")
+
+    # --- the record --------------------------------------------------------------------------
+
+    def test_the_record_without_cause(self):
+        text = read(GROUND_RULES).replace('"cause": "bootcamper|internal", ', "")
+        self.assertNotEqual(text, read(GROUND_RULES))
+        self.assertReports(rule_problems(text), "the entry's shape")
+
+    def test_a_missing_cause_read_as_bootcamper_caused(self):
+        text = self.mutated("reads as `internal`", "reads as `bootcamper`")
+        self.assertReports(rule_problems(text), "a missing cause reads as internal")
+
+    def test_asked_never_set(self):
+        text = self.mutated("set to `true` in the write at the step boundary where its 👉 is "
+                            "asked", "left `false`")
+        self.assertReports(rule_problems(text), "asked turns true where the 👉 is asked")
+
+    def test_resume_asks_again(self):
+        text = self.mutated("is never asked about again.", "is asked again.")
+        self.assertReports(rule_problems(text), "a resume never asks again")
+
+    def test_rule_without_the_trigger_record(self):
+        text = self.mutated("- **The trigger record.** Every trigger",
+                            "- **The trigger.** Every trigger")
+        self.assertReports(rule_problems(text), "the triggers are recorded as steer_triggers")
+
+    def test_rule_records_only_the_first_trigger(self):
+        text = self.mutated("Every trigger in an Act 2 hands-on module, and every reversal",
+                            "The first trigger in an Act 2 hands-on module, and every reversal")
+        self.assertReports(rule_problems(text), "the triggers are recorded as steer_triggers")
+
+    def test_rule_puts_the_record_in_the_checkpoint(self):
+        text = self.mutated("never in the checkpoint, so the recap keepsake never shows a silent "
+                            "filing", "and in the checkpoint")
+        self.assertReports(rule_problems(text), "it never reaches the keepsake")
+
+    def test_rule_writes_the_record_at_completion(self):
+        text = self.mutated("Write the entry in the write at the step boundary where the "
+                            "trigger fired", "Write the entry at module completion")
+        self.assertReports(rule_problems(text), "written at the trigger's step boundary")
+
+    # --- the Bootcamper-caused flow ----------------------------------------------------------
 
     def test_rule_with_a_disposition_trigger(self):
-        text = read(GROUND_RULES).replace("The trigger is a named condition, not a disposition.",
-                                          "Show a steer whenever something seems off.")
+        text = self.mutated("The trigger is a named condition, not a disposition.",
+                            "Show a notice whenever something seems off.")
         self.assertReports(rule_problems(text), "the trigger is a named condition")
 
     def test_rule_that_stages_a_failure(self):
-        text = read(GROUND_RULES).replace("Never stage a failure to have one to show.",
-                                          "Stage one if none arises.")
+        text = self.mutated("Never stage a failure.", "Stage one if none arises.")
         self.assertReports(rule_problems(text), "a failure is never staged")
 
     def test_rule_dropped_under_minimal(self):
-        text = read(GROUND_RULES).replace("The steer is never dropped as explanatory output.",
-                                          "Under minimal the steer is dropped.")
-        self.assertReports(rule_problems(text), "required output at every verbosity")
-
-    def test_rule_without_the_checkpoint_note(self):
-        text = read(GROUND_RULES).replace("`- Worked steer shown: {the steer, merged onto one "
-                                          "line}`", "a note")
-        self.assertReports(rule_problems(text), "the checkpoint note")
+        text = self.mutated("The notice ends on a 👉, and 👉 questions are required output, so "
+                            "it appears at every verbosity.", "Under minimal it is dropped.")
+        self.assertReports(rule_problems(text), "at every verbosity, because it ends on a 👉")
 
     def test_rule_asks_twice(self):
-        text = read(GROUND_RULES).replace("Never ask twice for the same failure",
-                                          "Ask again for the same failure")
+        text = self.mutated("Never ask twice for the same failure",
+                            "Ask again for the same failure")
         self.assertReports(rule_problems(text), "never asked twice")
 
+    def test_not_sure_asks_again(self):
+        text = self.mutated("Ask no second question.", "Ask which change they prefer.")
+        self.assertReports(rule_problems(text), "not sure asks no second question")
+
     def test_rule_without_the_question_already_due(self):
-        text = read(GROUND_RULES).replace("the ask-first question takes that turn",
-                                          "both questions take that turn")
+        text = self.mutated("this question takes that turn", "both questions take that turn")
         self.assertReports(rule_problems(text), "the question already due")
 
     def test_rule_with_a_three_line_template(self):
         text = read(GROUND_RULES).replace(
-            "  What the AI was asked to change: {the request that fixed it}.\n",
-            "  What the AI was asked to change: {the request that fixed it}.\n  Lesson: {…}.\n")
+            "  Caused by your choice: {the choice of theirs that the evidence names}.\n",
+            "  Caused by your choice: {the choice of theirs that the evidence names}.\n"
+            "  Lesson: {…}.\n")
+        self.assertNotEqual(text, read(GROUND_RULES))
         self.assertReports(rule_problems(text), "not two lines")
 
     def test_rule_moved_after_the_gates(self):
@@ -549,7 +720,7 @@ class TheChecksCatchARegression(unittest.TestCase):
         global QUESTION
         saved = QUESTION
         try:
-            QUESTION = saved.replace("to fix this?", "to fix this or skip it?")
+            QUESTION = saved.replace("change that choice?", "change that choice or keep it?")
             text = read(GROUND_RULES).replace(saved, QUESTION)
             self.assertReports(rule_problems(text), "joins choices with 'or'")
         finally:
@@ -559,22 +730,71 @@ class TheChecksCatchARegression(unittest.TestCase):
         texts = all_skill_texts()
         target = SKILLS / "module-06-data-processing" / "SKILL.md"
         texts[target] = texts[target] + "\n" + QUESTION + "\n"
-        self.assertReports(question_once_problems(texts), "carries a copy of the ask-first 👉")
+        self.assertReports(question_once_problems(texts), "carries a copy of the 👉")
+
+    # --- the superseded clauses --------------------------------------------------------------
+
+    def test_each_superseded_clause_put_back(self):
+        samples = {
+            "at most one per module, only the first": "At most one per module, and only the first.",
+            "the steer is never dropped": "The steer is never dropped as explanatory output.",
+            "the ask-first 👉": "👉 **What would you ask the AI to change to fix this? Say it.**",
+            "the statement form before Data processing": "the steer is that statement and nothing "
+                                                         "more.",
+            "the steer's old second line": "What the AI was asked to change: {the request}.",
+            "the Worked steer shown checkpoint line": "- Worked steer shown: {the steer}",
+            "the 'cannot learn to steer it' rationale": "Otherwise they cannot learn to steer it.",
+            "the module's one worked steer": "show the module's one worked steer.",
+        }
+        self.assertEqual(set(RETIRED), set(samples), "a superseded clause has no control")
+        for what, sample in samples.items():
+            with self.subTest(what=what):
+                texts = {GROUND_RULES: read(GROUND_RULES) + "\n\n" + sample + "\n"}
+                self.assertReports(retired_problems(texts), "brings back %s" % what)
 
     # --- the Act 2 citations -----------------------------------------------------------------
 
     def test_module_pointer_dropped(self):
-        skill = read(SKILLS / "module-04-data-collection" / "SKILL.md").replace(
-            "here (INV-300, INV-352).\n\n⚠️ **On the generated",
-            "here.\n\n⚠️ **On the generated")
-        self.assertReports(citation_problems(skill, "m4", STATEMENT),
-                           "does not point at the shared rule")
+        skill = self.mutated("there rather than a copy here (INV-300, INV-352).",
+                             "there.", SKILLS / "module-04-data-collection" / "SKILL.md")
+        self.assertReports(citation_problems(skill, "m4"), "does not point at the shared rule")
 
     def test_module_pointer_without_inv_352(self):
         skill = read(SKILLS / "module-04-data-collection" / "SKILL.md").replace(
             "(INV-300, INV-352)", "(INV-300)")
-        self.assertReports(citation_problems(skill, "m4", STATEMENT),
-                           "does not point at the shared rule")
+        self.assertReports(citation_problems(skill, "m4"), "does not point at the shared rule")
+
+    def test_module_pointer_tells_every_failure(self):
+        skill = self.mutated("fix every other failure silently", "tell them about every other "
+                             "failure too", SKILLS / "module-05-data-quality-mapping" / "SKILL.md")
+        self.assertReports(citation_problems(skill, "m5"), "fix the rest silently")
+
+    def test_module_pointer_without_the_unsure_default(self):
+        skill = self.mutated("and when unsure, it is internal.", "",
+                             SKILLS / "module-06-data-processing" / "SKILL.md")
+        self.assertReports(citation_problems(skill, "m6"), "unsure is internal")
+
+    def test_module_pointer_names_less(self):
+        skill = self.mutated("the record and the resume rule", "and the rest",
+                             SKILLS / "module-05-data-quality-mapping" / "SKILL.md")
+        self.assertReports(citation_problems(skill, "m5"), "does not name the record")
+
+    def test_module_back_to_the_retired_label(self):
+        skill = self.mutated("**Failures, by cause.**", "**Worked steer.**",
+                             SKILLS / "module-07-query-visualize-discover" / "SKILL.md")
+        problems = citation_problems(skill, "m7")
+        self.assertReports(problems, "has no **Failures, by cause.** pointer")
+        self.assertReports(problems, "still carries the retired")
+
+    def test_module_restates_the_rule(self):
+        skill = read(SKILLS / "module-07-query-visualize-discover" / "SKILL.md") + (
+            "\nNever stage a failure to have one to show.\n")
+        self.assertReports(copy_problems(skill, "m7"), "restates the shared rule")
+
+    def test_module_copies_the_notice(self):
+        skill = read(SKILLS / "module-04-data-collection" / "SKILL.md") + (
+            "\nCaused by your choice: {the choice}.\n")
+        self.assertReports(copy_problems(skill, "m4"), "restates the shared rule")
 
     # --- the derived pointer sites (#519) ----------------------------------------------------
 
@@ -599,7 +819,7 @@ class TheChecksCatchARegression(unittest.TestCase):
 
     def test_a_new_pointer_by_anchor_without_the_citation(self):
         texts = {SKILLS / "graduation" / "new-step.md":
-                 "See [the steer](../bootcamp-onboarding/ground-rules.md#worked-steers) "
+                 "See [the rule](../bootcamp-onboarding/ground-rules.md#worked-steers) "
                  "(INV-300).\n"}
         self.assertReports(pointer_citation_problems(texts), "without citing INV-352")
 
@@ -612,72 +832,38 @@ class TheChecksCatchARegression(unittest.TestCase):
 
     def test_a_citation_in_another_sentence_does_not_count(self):
         texts = {SKILLS / "graduation" / "new-step.md":
-                 "This is the steer (INV-352). It is stated once in `ground-rules.md` → "
+                 "This is the rule (INV-352). It is stated once in `ground-rules.md` → "
                  "\"Worked steers\" (INV-300).\n"}
         self.assertReports(pointer_citation_problems(texts), "without citing INV-352")
 
-    def test_module_pointer_names_less(self):
-        skill = read(SKILLS / "module-05-data-quality-mapping" / "SKILL.md").replace(
-            "minimal verbosity and the checkpoint note", "and the rest")
-        self.assertReports(citation_problems(skill, "m5", STATEMENT), "does not name minimal")
-
-    def test_module_with_the_wrong_form(self):
-        skill = read(SKILLS / "module-06-data-processing" / "SKILL.md").replace(
-            "and ask first: the pinned ask-first 👉 comes before the fix, and it may end a turn "
-            "in a step\nthis module says asks nothing.",
-            "Before Data processing it is a statement and adds no 👉.")
-        problems = citation_problems(skill, "m6", ASK_FIRST)
-        self.assertReports(problems, "does not state its ask first form")
-        self.assertReports(problems, "states the statement form")
-
-    def test_module_restates_the_rule(self):
-        skill = read(SKILLS / "module-07-query-visualize-discover" / "SKILL.md") + (
-            "\nNever stage a failure to have one to show.\n")
-        self.assertReports(copy_problems(skill, "m7"), "restates the shared rule")
-
-    # --- Act 1 and the cross-reference -------------------------------------------------------
+    # --- Act 1 and the silent-filing section -------------------------------------------------
 
     def test_act1_module_citing_the_rule(self):
         text = read(SKILLS / "module-03-system-verification" / "SKILL.md") + (
-            "\n**Worked steer.** See the ground rules.\n")
-        self.assertReports(act1_problems(text, "m3"), "Act 1 does not show")
+            "\n**Failures, by cause.** See the ground rules.\n")
+        self.assertReports(act1_problems(text, "m3"), "Act 1 does not apply")
 
-    def test_cross_reference_dropped(self):
-        text = read(GROUND_RULES).replace("- **The same reversal can also be the module's worked "
-                                          "steer**", "- **The same reversal**")
-        self.assertReports(cross_reference_problems(text), "no cross-reference")
-
-    def test_rule_without_the_trigger_record(self):
-        text = read(GROUND_RULES).replace("- **The trigger record.** A fired trigger",
-                                          "- **The trigger.** A fired trigger")
-        self.assertReports(rule_problems(text), "a fired trigger is recorded as steer_triggers")
-
-    def test_rule_records_only_the_first_reversal(self):
-        text = read(GROUND_RULES).replace("in any module, every reversal, because each one needs "
-                                          "its own\n  filing", "nothing else")
+    def test_the_deleted_cross_reference_put_back(self):
+        text = read(GROUND_RULES).replace(
+            "- **Once.** Set the entry's `filed`",
+            "- **The same reversal can also be the module's worked steer** (see \"Worked "
+            "steers\" above): the filing stays silent, and the steer is shown.\n"
+            "- **Once.** Set the entry's `filed`")
         self.assertNotEqual(text, read(GROUND_RULES))
-        self.assertReports(rule_problems(text), "every reversal is recorded")
+        self.assertReports(cross_reference_problems(text), "still makes a reversal a worked "
+                                                           "steer")
 
-    def test_rule_puts_the_record_in_the_checkpoint(self):
-        text = read(GROUND_RULES).replace("never in the checkpoint, so the recap\n  keepsake never "
-                                          "shows a silent filing", "and in the checkpoint")
-        self.assertNotEqual(text, read(GROUND_RULES))
-        self.assertReports(rule_problems(text), "it never reaches the keepsake")
-
-    def test_rule_writes_the_record_at_completion(self):
-        text = read(GROUND_RULES).replace("Write the entry in the write at the step boundary\n  "
-                                          "where the trigger fired", "Write the entry at module "
-                                          "completion")
-        self.assertNotEqual(text, read(GROUND_RULES))
-        self.assertReports(rule_problems(text), "written at the trigger's step boundary")
+    def test_filing_made_visible(self):
+        text = read(GROUND_RULES).replace("- **Silent.** No banners, no 👉 question, no "
+                                          "announcement", "- **Shown.** A banner")
+        self.assertReports(cross_reference_problems(text), "no longer keeps the filing silent")
 
     def test_silent_section_back_to_noting_it(self):
-        text = read(GROUND_RULES).replace(
+        text = self.mutated(
             "- **Once.** Set the entry's `filed` to `true` once the append lands, so neither "
-            "module completion\n  nor graduation's retrospective files it again.",
+            "module completion nor graduation's retrospective files it again.",
             "- **Once.** Note that you filed it, so graduation's retrospective does not file it "
             "again.")
-        self.assertNotEqual(text, read(GROUND_RULES))
         problems = filing_mark_problems(text, read(FEEDBACK), read(GRADUATION))
         self.assertReports(problems, "once means filed: true")
         self.assertReports(problems, "still says only to note the filing")
@@ -703,11 +889,6 @@ class TheChecksCatchARegression(unittest.TestCase):
         path = SKILLS / "bootcamp-onboarding" / "module-completion.md"
         texts[path] += '\nEach entry is `{"kind": "failure|reversal", "evidence": "…"}`.\n'
         self.assertReports(definition_once_problems(texts), "module-completion.md copies")
-
-    def test_filing_made_visible(self):
-        text = read(GROUND_RULES).replace("- **Silent.** No banners, no 👉 question, no "
-                                          "announcement", "- **Shown.** A banner")
-        self.assertReports(cross_reference_problems(text), "no longer keeps the filing silent")
 
 
 if __name__ == "__main__":
