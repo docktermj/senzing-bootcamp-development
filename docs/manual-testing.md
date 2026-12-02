@@ -138,6 +138,8 @@ with these changes:
 
 1. Click **Add Custom Power** and import from the local folder
    `$DEV/dist/plugins/kiro/senzing-bootcamp`. Do not choose **Import power from a repository URL**.
+1. In lower Agentic chat, select **Auto**, **Default**, and **Approve for me**.
+1. **CTRL-Shift-P**, then enter **Developer: Reload Window** to activate changes
 1. Go to [Each run](#each-run).
 
 Kiro installs a copy of the Power, so after each rebuild remove the Power and add it again.
