@@ -34,8 +34,8 @@ The rule has no host marker, so reading `source/` holds for every assistant.
 ⚠️ It reads the shipped prose; it **cannot** establish that a live guide searches the kept copy,
 or that any host keeps one.
 
-A `PROPOSED AMENDMENT to INV-115` in `specs/IMPLEMENTED.md` → `oversized-response-schemas-reply-is-searched-not-skipped`
-awaits the maintainer's sign-off; until then only this guard holds the rule.
+INV-115's dated note of 2026-12-01 (#98), registered by the maintainer on 2026-12-02,
+states this rule; this guard enforces it.
 
 Stdlib only; shipped files are read as text, never imported (INV-108).
 

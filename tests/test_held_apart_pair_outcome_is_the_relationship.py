@@ -34,7 +34,7 @@ Each check is a pure function over the shipped text, so each runs on a mutated c
 control and must report the clause it targets. Phrases are matched with `_wrapped_text`
 (INV-346), so a re-flow cannot turn the guard red and a wrapped regression cannot turn it green.
 
-⚠️ It reads the shipped prose; it **cannot** establish that a live guide follows it, reads the
+Enforces INV-458 (registered 2026-12-02). ⚠️ It reads the shipped prose; it **cannot** establish that a live guide follows it, reads the
 relationship before the why result, or words an ambiguous pair as written. That is a dry-run
 observation.
 

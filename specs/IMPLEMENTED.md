@@ -88,7 +88,7 @@ line and holds no copy of it, so changing the line changes the range.
   queued as an amendment and not as a new rule (INV-309). Until the maintainer applies or holds
   it, only the guard holds the rule.
 
-- **PROPOSED AMENDMENT to INV-115 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-115 — applied 2026-12-02 by the maintainer.**
     - ⛔ **When a `response_schemas` reply is too large to show in full and is kept elsewhere, as a saved file or as a cut-short view of a fuller copy, search that kept copy for the paths the code needs** — in `skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **Never skip the lookup and never guess a field name because the reply did not fit.** — in `skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **When the reply was cut short and no copy of it is kept, dump one raw response and read the field paths from it** — in `skills/bootcamp-onboarding/ground-rules.md`
@@ -176,7 +176,7 @@ line and holds no copy of it, so changing the line changes the range.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of
   `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was
   not run locally; no workflow file changed.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A pair the engine
+- **DEFERRED INVARIANT (resolved INV-458, registered by the maintainer 2026-12-02).** A pair the engine
   holds apart takes its stated outcome from the stored relationship, never from a why result.
   The rule already shipping, quoted:
     - ⛔ **The near-miss's outcome comes from the stored relationship, never from the why result.** — in `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md` — **cite INV-NNN**
@@ -6048,7 +6048,7 @@ already decided each needs no invariant of its own. -->
   - **Tests.** `tests/test_derived_program_leftover_names.py`, 19 tests, stdlib only, reading `source/` (so it holds for every assistant). `rule_problems` checks the bullet is in the section's "Every language" list, once, with each clause, no fenced block and no code span beyond `<dir>`, `<name>` and the two example names. `stated_once_problems` checks no other shipped Markdown file carries the rule's clauses. `pointer_problems` checks step 3c's pointer follows the save, names the check, cites the section and INV-300, says Python included, and restates nothing. Each has negative controls on mutated text: the bullet removed, moved out of the list, doubled, Python dropped, a shell command allowed, letter case dropped, the keep clause dropped, the Bootcamper told, a `grep` span, a fenced command, a copy in Module 7, the pointer or its citation dropped, and a restatement in step 3c.
   - ⚠️ **What the guard cannot establish:** that a live guide runs the search, recognizes a leftover name, or renames it correctly. That needs a real derived program, which is `dry-run` phase 3's to exercise.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A program the guide derives from another is searched for the other's names before its first build. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-459, registered by the maintainer 2026-12-02).** A program the guide derives from another is searched for the other's names before its first build. The rule already shipping, quoted:
     - ⛔ **A derived program is checked for leftover names before its first build.** — in `source/skills/bootcamp-onboarding/ground-rules.md` — **cite INV-NNN**
 
   **Every site a citation must reach:** the bullet above, in "Building and running a program" → "Every language"; and Module 7 step 3c's pointer in `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md` ("The results server is a derived program"), which cites INV-300 today. **Checked, not a site:** Module 3b's non-Python server step (`phase1-visualization.md`) already cites the section, so the rule reaches it there; the issue scopes a second pointer out.
@@ -6077,7 +6077,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** `python3 -m tools.bootcamp_build check` and `python3 -m unittest discover -s tests` were run with `HOME` set to an empty directory under `.claude/worktrees/` and `PYTHONUSERBASE` at the real user base (fpdf2 present); their verdict lines are in the run's report. `.claude/skills/auto-test/transcript_lint.py --selftest` passes. Not run on a real assistant: whether a live guide classifies a failure correctly, stays silent about an internal one and asks about a Bootcamper-caused one is `dry-run` phase 3's to observe.
 - **Invariant answer:** this work implements INV-352's applied 2026-12-01 note (#99) and establishes no new invariant. It does change what two registered invariants still state, so it queues two amendments for `/review-invariants` (INV-365). The issue asked for a "`DEFERRED INVARIANT` block"; a change to an invariant already in force takes the `PROPOSED AMENDMENT` shape (`review-invariants` → "Writing one"), so that is what is written. Each block also says why it carries no NNN id, as `tests/test_deferrals_do_not_name_a_literal_next_id.py` requires of every pending block that drafts wording.
 
-- **PROPOSED AMENDMENT to INV-352 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-352 — applied 2026-12-02 by the maintainer.**
     - ⛔ **(INV-352) Classify the cause first, before showing anything.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **(INV-352) When unsure, the failure is internal.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **(INV-352) Internal: fix it silently.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
@@ -6092,7 +6092,7 @@ already decided each needs no invariant of its own. -->
   **INV-352** — (⚠️ **Dated note, 2026-12-01 (#99, implementation): the `Worked steer shown:` resume clause above is withdrawn, replaced by the trigger record's `asked` field, and the #856, #857 and #910 notes are restated for classification by cause; the 2026-12-01 note's rule is unchanged.** Each `steer_triggers` entry is `{"kind": "failure|reversal", "cause": "bootcamper|internal", "evidence": "<one line>", "filed": true|false, "asked": true|false}`. Every trigger in an Act 2 hands-on module, and every reversal in any module, MUST be recorded; `cause` is required, and an entry without it reads as `internal`; `asked` is on Bootcamper-caused entries only, `false` when written and `true` in the write at the step boundary where its 👉 is asked. On a resumed session an entry with `asked: true` MUST NOT be asked about again, and no `Worked steer shown:` line is written or read. At module completion (`module-completion.md` Step 0b), each Bootcamper-caused entry with `asked: false` MUST be shown late as one line, built from its evidence, naming what failed, which choice caused it and what was changed, with no question, and then marked `asked: true`; an internal or cause-less entry MUST show nothing. `failed-run-net.py` fires as the #910 note says, and its reminder tells the guide to classify the failure first and record its `cause`; `checkpoint-tick.py`'s repair adds `cause`, internal when unsure, and shows nothing late. `check_worked_steers` now reports at WATCH, in each Act 2 hands-on module the walk finished, any turn from a failed program run through the module's end that has no 👉 and either quotes the failure's evidence line (`failed_run.evidence_line`, the one definition the hook also reads) or carries `What went wrong:`; it no longer reports a failure that no notice follows. It sees whether a fix was narrated, not whether a cause was classified correctly; only `dry-run` phase 3 observes that. Enforced by `tests/test_worked_steers.py`, `tests/test_module_completion_step_0.py`, `tests/test_failed_run_net.py` and `tests/test_transcript_lint_reports_a_skipped_step.py`, which cannot establish that a live guide classifies, stays silent or asks.)
   *(No id is written as NNN deliberately here: this amends INV-352, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-065 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-065 — applied 2026-12-02 by the maintainer.**
     - ⛔ **No worked steer line** — in `tests/test_example_recap_shows_every_recap_element.py`
 
   INV-065's 2026-10-12 note (#518) requires the example recap to carry a `Worked steer shown:`
@@ -6167,7 +6167,7 @@ already decided each needs no invariant of its own. -->
   is not edited here (INV-365). The block below records where INV-268 is now stated and that each
   flag-composing module points there (INV-300). The maintainer should run `/review-invariants`.
 
-- **PROPOSED AMENDMENT to INV-268 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-268 — applied 2026-12-02 by the maintainer.**
     - ⛔ **(INV-268) Confirm a composite's *representation* for the chosen binding before composing a flag set — a composite is not always the same kind of thing as the flags it contains.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
     - ⛔ **(INV-268) Do not reach for the plural class to escape this.** — in `source/skills/bootcamp-onboarding/ground-rules.md`
 
@@ -6184,3 +6184,15 @@ already decided each needs no invariant of its own. -->
 
   **INV-268** — (⚠️ **Dated note, 2026-12-01 (#95): stated once, in the ground rules.** The rule is stated once, in `source/skills/bootcamp-onboarding/ground-rules.md` → "Flag representation (INV-268)", which every module reads before its own steps, so the guide has read it before the first flag set it composes in any module. Every site that composes a flag set points there and carries no second copy (INV-300): Module 3b's "API Endpoints" in `visualization-api-reference.md`, Module 6 step 21 and "Match-key audit" in `phaseD-validation.md`, and Module 7 step 2 in `phase1-query-visualize.md`. The flag→field mapping for search and network calls is a separate rule and stays in Module 7 step 2. Enforced by `tests/test_flag_representation_is_stated_once.py`, which asserts the rule's opening line appears exactly once in `source/`, in `ground-rules.md`, and that the four sites carry the pointer and no copy of that line. It **cannot** see a copy reworded so its opening line differs, or a new flag-composing site that carries no pointer.)
 - **Commit:** committed (hash not recorded)
+
+## invariant-review-2026-12-02
+
+**Not a spec.** Review session record.
+
+- **Applied:** the PROPOSED AMENDMENTs to INV-115 (#98: an oversized `response_schemas` reply is searched where the host kept it), INV-352 (#99, implementation: the `asked` field replaces the `Worked steer shown:` resume line; the #856, #857 and #910 notes restated by cause), INV-065 (#99: the example recap's `Worked steer shown:` element withdrawn) and INV-268 (#95: the rule stated once, in the ground rules), each as drafted.
+- **Registered:** INV-458 (#97: a held-apart pair's outcome comes from the stored relationship, never from the why result) and INV-459 (#96: a derived program is checked for leftover names before its first build), each as drafted.
+- `EXPECTED_PAIRS` re-derived by running the extractor: 395 -> 399, each new pair present by name.
+- **Held:** none new; the four held blocks were not revisited (no revisit condition met).
+- **Remaining:** pending 0.
+- Establishes no invariant of its own.
+- **Commit:** uncommitted
