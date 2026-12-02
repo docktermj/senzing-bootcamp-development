@@ -6184,3 +6184,15 @@ already decided each needs no invariant of its own. -->
 
   **INV-268** — (⚠️ **Dated note, 2026-12-01 (#95): stated once, in the ground rules.** The rule is stated once, in `source/skills/bootcamp-onboarding/ground-rules.md` → "Flag representation (INV-268)", which every module reads before its own steps, so the guide has read it before the first flag set it composes in any module. Every site that composes a flag set points there and carries no second copy (INV-300): Module 3b's "API Endpoints" in `visualization-api-reference.md`, Module 6 step 21 and "Match-key audit" in `phaseD-validation.md`, and Module 7 step 2 in `phase1-query-visualize.md`. The flag→field mapping for search and network calls is a separate rule and stays in Module 7 step 2. Enforced by `tests/test_flag_representation_is_stated_once.py`, which asserts the rule's opening line appears exactly once in `source/`, in `ground-rules.md`, and that the four sites carry the pointer and no copy of that line. It **cannot** see a copy reworded so its opening line differs, or a new flag-composing site that carries no pointer.)
 - **Commit:** committed (hash not recorded)
+
+## invariant-review-2026-12-02
+
+**Not a spec.** Review session record.
+
+- **Applied:** the PROPOSED AMENDMENTs to INV-115 (#98: an oversized `response_schemas` reply is searched where the host kept it), INV-352 (#99, implementation: the `asked` field replaces the `Worked steer shown:` resume line; the #856, #857 and #910 notes restated by cause), INV-065 (#99: the example recap's `Worked steer shown:` element withdrawn) and INV-268 (#95: the rule stated once, in the ground rules), each as drafted.
+- **Registered:** INV-458 (#97: a held-apart pair's outcome comes from the stored relationship, never from the why result) and INV-459 (#96: a derived program is checked for leftover names before its first build), each as drafted.
+- `EXPECTED_PAIRS` re-derived by running the extractor: 395 -> 399, each new pair present by name.
+- **Held:** none new; the four held blocks were not revisited (no revisit condition met).
+- **Remaining:** pending 0.
+- Establishes no invariant of its own.
+- **Commit:** uncommitted
