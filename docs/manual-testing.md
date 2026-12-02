@@ -133,15 +133,11 @@ with these changes:
     kiro --remote-debugging-port=9000 .
     ```
 
-1. In the left-hand icon bar, click **Powers**. Under **Installed**, remove any
-   `senzing-bootcamp` Power. Then check that `~/.kiro/powers/installed/` holds no copy of it:
-
-    ```console
-    ls ~/.kiro/powers/installed/
-    ```
+1. In the left-hand icon bar, click **Kiro Settings**. Under **Powers**, remove any
+   `senzing-bootcamp` Power.
 
 1. Click **Add Custom Power** and import from the local folder
-   `$DEV/dist/plugins/kiro/senzing-bootcamp`. Do not choose **Import power from GitHub**.
+   `$DEV/dist/plugins/kiro/senzing-bootcamp`. Do not choose **Import power from a repository URL**.
 1. Go to [Each run](#each-run).
 
 Kiro installs a copy of the Power, so after each rebuild remove the Power and add it again.
