@@ -1051,6 +1051,11 @@ of the Truth Set. Save it as the program `results_server` in `src/server`, at th
 project that `../bootcamp-onboarding/ground-rules.md` → "Building and running a program" gives, in
 every language, Python included, and build and run it with that section's commands.
 
+The results server is a derived program, modeled on another, so before its first build it gets
+the leftover-name check that
+`../bootcamp-onboarding/ground-rules.md` → "Building and running a program" states (INV-300), in
+every language, Python included, against whichever program it was derived from.
+
 ⛔ **On SDK setup's container route, start it inside the SDK container (INV-260).** A server started
 on the host, or bound to the container's loopback, does not reach the Bootcamper's browser.
 `../module-03b-truthset-visualization/visualization-api-reference.md` → "Serving from the SDK

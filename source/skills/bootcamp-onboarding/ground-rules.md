@@ -1076,6 +1076,21 @@ For example, System verification's `verify_pipeline` is `<dir>` = `src/system_ve
   that names a file is a project-relative path with forward slashes, so it runs unchanged in both
   shells like the commands above. On native Windows and on the `docker` route, the Run command and
   its arguments together are the `<command>` the calls above carry.
+- ⛔ **A derived program is checked for leftover names before its first build.** A program is
+  derived when the guide writes it by copying or adapting another program, whether the guide made
+  the copy by hand or a script wrote the copy for the guide to adapt. The check applies in every
+  language, Python included, because the build is no reliable catch: a Python build never reports
+  an unresolved name, and a leftover name that still resolves, such as one naming the source
+  program's own build output in the same `<dir>`, builds cleanly. So once the derived file is
+  written and adapted, and before its first build, search it with the guide's own file-search
+  tool, never a shell command, for the source program's `<name>` and its top-level class, type or
+  module name, each matched in any letter case (for example `truthset_server` and
+  `TruthsetServer`). Search for nothing else: a name meant to carry over, such as a method or a
+  helper function, is not a leftover. Rename each hit to the new program's name, or leave it only
+  when it is meant to stay, such as a comment naming the program the new one was modeled on. With
+  no hits, go on to the build. Say nothing to the Bootcamper about the check or its renames:
+  nothing failed, so there is no error to steer on. A program written fresh, derived from no
+  other, is not checked.
 - **Every build has a 120-second timeout, dependency resolution included.** A build that does not
   finish in time is terminated and fails with the timeout Fix_Instruction of the step that ran it.
   A program's run timeout belongs to that step.
