@@ -45,7 +45,9 @@ line and holds no copy of it, so changing the line changes the range.
   gains the anchored `#held-apart-outcome` passage),
   `source/skills/module-07-query-visualize-discover/phase2-discover.md` (the `why_entities` bullet
   of the SDK method introduction),
-  `tests/test_held_apart_pair_outcome_is_the_relationship.py` (new), `specs/IMPLEMENTED.md` (this
+  `tests/test_held_apart_pair_outcome_is_the_relationship.py` (new),
+  `tests/test_prescribed_search_queries.py` (a `VERIFIED_QUERIES` record for the `search_docs`
+  query the new `MCP-NEGATIVE` marker names as evidence, INV-291), `specs/IMPLEMENTED.md` (this
   entry)
 - **MCP re-check:** server 1.47.2 (`get_capabilities`), 2026-12-01, still reproduces.
   `get_sdk_reference(topic='response_schemas', filter='why_entities', language='java')` still lists

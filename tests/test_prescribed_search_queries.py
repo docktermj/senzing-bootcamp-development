@@ -135,6 +135,26 @@ DOCS_INDEX_FORMAT = "%Y-%m-%d %H:%M UTC"
 #: guard exists to stop.
 VERIFIED_QUERIES = {
     # ---------------------------------------------------------------------------------
+    # Executed 2026-12-01 on server 1.47.2 (docs index 2026-12-01 22:38 UTC), at max_results=5,
+    # for #97, as the evidence slot of the MCP-NEGATIVE marker beside Module 7's
+    # held-apart-outcome passage, which carries the same stamp. The claim it supports is a
+    # NEGATIVE: the prose route for the why document states no meaning for a why result's
+    # MATCH_LEVEL_CODE on two entities held apart. ⚠️ Record the PROPERTY, not ranks or scores.
+    ("search_docs", "why_entities MATCH_LEVEL_CODE POSSIBLY_SAME WHY_KEY", None): {
+        "band": "EMPTY OF THE FIELD'S MEANING",
+        "sections": (),
+        "returned":
+            "EMPTY OF THE FIELD'S MEANING, WHICH IS THE POINT. The set is two FAQ answers (how "
+            "to tell Senzing POSSIBLY_SAME records are the same; why email-only matches resolve "
+            "as POSSIBLY_RELATED), the flags_why page's SZ_WHY_ENTITIES_DEFAULT_FLAGS section, "
+            "whose example response is a why on two separate entities reading MATCH_LEVEL_CODE "
+            "POSSIBLY_SAME with WHY_KEY +NAME+ADDRESS-DOB, then a search_by_attributes flags "
+            "example and a Rust why_entities snippet. No hit states what a why result's "
+            "MATCH_LEVEL_CODE means for a pair held apart, or whether it matches the stored "
+            "relationship",
+        "server": "1.47.2", "docs_index": "2026-12-01 22:38 UTC", "measured": "2026-12-01",
+    },
+    # ---------------------------------------------------------------------------------
     # Executed 2026-11-10 on server 1.46.0 (docs index 2026-11-09 17:24 UTC), at the default
     # max_results, for #904, graduation Step 4's Database item: the documented wording that
     # recommends PostgreSQL beyond evaluation. ⚠️ Record the PROPERTY, not ranks or scores.
