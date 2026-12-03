@@ -2200,7 +2200,7 @@ def _main(argv=None) -> int:
             "the layout advances ~5 of the ~300 ticks it needs regardless of the "
             "virtual-time budget, because the simulation is driven by requestAnimationFrame "
             "and headless virtual time does not advance it "
-            "(specs/graph-capture-budget-does-not-converge-at-truth-set-density.md).\n"
+            "(INV-298, INV-299).\n"
             % ", ".join(unsettled)
         )
     unknown = sorted(t for t, s in _SETTLE_BY_TAB.items() if s == SETTLED_UNKNOWN)

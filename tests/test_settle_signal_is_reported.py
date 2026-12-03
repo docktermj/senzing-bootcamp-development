@@ -20,8 +20,7 @@ every virtual-time budget from 5s to 300s, because d3's timer is driven by
 ``requestAnimationFrame`` and headless virtual time does not advance it. So today this reports
 ``unsettled`` on every real graph capture -- correctly. The image is still written, because
 capture is best-effort by contract (INV-122) and an unfinished layout is still the best available
-view; what changed is that it no longer ships silently
-(``specs/graph-capture-budget-does-not-converge-at-truth-set-density.md``).
+view; what changed is that it no longer ships silently (``specs/INVARIANTS.md`` INV-298).
 
 Stdlib only; the script is run as a subprocess and never imported from ``source/`` (INV-108).
 
