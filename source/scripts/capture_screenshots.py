@@ -592,7 +592,7 @@ def _capture_playwright(url: str, out: Path) -> bool:
         return False
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = p.chromium.launch(args=_chrome_platform_args())
             page = browser.new_page(viewport={"width": _WINDOW[0], "height": _WINDOW[1]})
             # A self-contained file:// page produces no network events, so
             # "networkidle" can hang or fire inconsistently; wait for "load"
@@ -654,7 +654,8 @@ def _capture_selenium(url: str, out: Path) -> bool:
     profile = contextlib.ExitStack()
     try:
         opts = Options()
-        for arg in ("--headless=new", "--no-sandbox", *profile.enter_context(_chrome_profile_args())):
+        for arg in ("--headless=new", "--no-sandbox", *_chrome_platform_args(),
+                    *profile.enter_context(_chrome_profile_args())):
             opts.add_argument(arg)
         driver = webdriver.Chrome(options=opts)
     except Exception:
@@ -823,6 +824,21 @@ def _chrome_exe():
         elif shutil.which(cand):
             return cand
     return None
+
+
+# ⛔ **On macOS every Chrome launch passes `--use-mock-keychain` (#132).**
+# Headless Chrome on macOS can block on the login keychain, most visibly when `HOME` is an
+# empty or test directory: a full-suite run under an empty `HOME` hung with a half-built
+# profile left in `data/temp/` (#128). The flag makes Chrome use an in-memory keychain, which
+# a disposable capture profile never needs to persist. Other platforms get nothing.
+#
+# ⚠️ Every launch site takes this helper's arguments, Playwright's `launch(args=...)`
+# included, rather than trusting a library default, and
+# `tests/test_chrome_uses_a_mock_keychain_on_macos.py` scans this file for launch sites, so a
+# launch that skips it fails a test.
+def _chrome_platform_args() -> list:
+    """`["--use-mock-keychain"]` on macOS, `[]` elsewhere."""
+    return ["--use-mock-keychain"] if sys.platform == "darwin" else []
 
 
 # ⛔ **Every headless Chrome run uses a disposable profile of its own.**
@@ -1039,6 +1055,7 @@ def _measure_chrome_cli(exe: str, url: str):
                     "--no-sandbox",
                     "--disable-gpu",
                     "--hide-scrollbars",
+                    *_chrome_platform_args(),
                     *profile_args,
                     f"--window-size={_WINDOW[0]},{_WINDOW[1]}",
                     f"--virtual-time-budget={_virtual_time_ms(_CURRENT_TAB)}",
@@ -1098,6 +1115,7 @@ def _capture_chrome_cli(url: str, out: Path) -> bool:
                     "--no-sandbox",
                     "--disable-gpu",
                     "--hide-scrollbars",
+                    *_chrome_platform_args(),
                     *profile_args,
                     f"--window-size={_WINDOW[0]},{height}",
                     f"--virtual-time-budget={_virtual_time_ms(_CURRENT_TAB)}",
@@ -1721,6 +1739,7 @@ def _scale_dom(exe: str, page: Path) -> str:
                     "--no-sandbox",
                     "--disable-gpu",
                     "--hide-scrollbars",
+                    *_chrome_platform_args(),
                     *profile_args,
                     "--window-size=1280,900",
                     f"--virtual-time-budget={_SCALE_VIRTUAL_TIME_MS}",
