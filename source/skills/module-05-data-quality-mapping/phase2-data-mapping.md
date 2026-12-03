@@ -479,6 +479,96 @@ each step and explain what I find."
 > specification markdown (`docs/mapping/{source_name}_mapper.md`). Mapper code may be shared
 > across sources if schemas are identical, but mapping documentation is always per-source.
 
+**Download the workflow's resources.** The `start` response lists the workflow's scripts and
+reference documents under `resources`. Each carries a `fetch` command (a `curl` line that writes
+the file to its `dest`), a `hash` and an `on_failure`. Use them exactly as
+the response gives them: never a command or a file list remembered from an earlier run (INV-080).
+
+<!-- host:except kiro -->
+Run each resource's `fetch` command. If the host refuses one, follow "When the host refuses a
+`fetch` command" below.
+<!-- host:end -->
+<!-- host:only kiro -->
+Do not run the `fetch` commands yourself. This assistant's command guard refused the guide's
+`curl` downloads at this step, and a typed approval from the bootcamper did not lift it
+(observed 2026-12-02). So the refusal is expected here, and the bootcamper runs the commands
+instead. Hand them over in this one pinned step (INV-056), then end the turn and wait (INV-007):
+
+👉 **Please run these commands in your own terminal, from the project folder, and tell me when they have finished.**
+
+```text
+<every resource's fetch command, exactly as the start response gave it>
+```
+
+Show every `fetch` command in the block, one per line, as the response gave it. On Windows
+PowerShell, write `curl.exe` in place of `curl`, as the server's own step-1 instructions say.
+When the bootcamper reports back, check each file as "When the host refuses a `fetch` command"
+below says. Offer its `inline` route only for a file whose command could not reach the server,
+and only after their run: never instead of it.
+<!-- host:end -->
+
+#### ⛔ When the host refuses a `fetch` command
+
+A **host refusal** is the assistant itself declining to run the command: a command guard, or a
+denied permission to run shell commands. It is not a network failure, and it is not a write the
+plugin's write-gate blocked where it runs (both are below). Treat it as a failed fetch. The server
+sanctions its `inline` route only after a fetch has failed: `download_resource`'s declared
+`inline` parameter says "NEVER the first call: run the resource's `fetch` command first, and set
+inline=true only if that command could not reach the server" (server 1.47.2, 2026-12-02). A
+command the host refused could not reach the server, so the route is open.
+
+- **Do not run the refused command again**, and do not ask the bootcamper to type an approval: a
+  typed reply does not lift a host's command guard, and asking costs a turn for nothing.
+- **Recover only the files that are missing.** Files whose `fetch` already ran are left as they
+  are.
+
+<!-- host:except kiro -->
+Ask this pinned question (INV-051, INV-056) and end the turn on it:
+
+👉 **The download of the mapping workflow's files was refused here. How would you like to get them? Reply with a number:**
+
+1. **I fetch them through the Senzing MCP server** — nothing runs in your terminal.
+2. **You run the download commands in your own terminal** — I give you the exact commands.
+
+*(Internal: end the turn on this question and wait — INV-007.)*
+
+**Handling each answer (INV-284).**
+
+- **1, "I fetch them through the Senzing MCP server":** take the `inline` route below.
+- **2, "You run the download commands in your own terminal":** show the missing files' `fetch`
+  commands in one block, exactly as the response gave them, and say that on Windows PowerShell
+  `curl.exe` replaces `curl`. Ask them to run the block from the project folder and tell you when
+  it has finished, then end the turn. Offer the `inline` route afterwards only for a file whose
+  command could not reach the server.
+<!-- host:end -->
+
+**The `inline` route.** Call
+`download_resource(filenames=[…], inline=true, workspace_dir='data/mapping')`, naming only the
+missing files, so each `dest` matches the workflow's paths. Write each file's `content` to its
+`dest`. The reply arrives in bounded chunks: assemble each file by the chunked-reply procedure that
+`../bootcamp-onboarding/ground-rules.md` → "Three tools answer with a listing instead of content,
+and exactly one of them accepts `inline`" states once (INV-234, INV-300), and do not restate it here.
+
+**Check every recovered file before it runs.** Every file that either recovery route brought in
+must match its resource's `hash`, which is the file's SHA-256. Compute the digest with
+`sha256sum <dest>` on Linux, `shasum -a 256 <dest>` on macOS, or
+`Get-FileHash -Algorithm SHA256 <dest>` in Windows PowerShell. PowerShell prints the digest in
+uppercase, so compare without regard to case. Nothing is run or read for mapping until its file
+matches. A file the guide fetched itself is not checked here; that is a separate change.
+
+- **Hash mismatch:** delete the file and do not run it. Try the other recovery route once, for that
+  file only. If it still does not match, stop and tell the bootcamper which file failed and what
+  was tried.
+- **If the plugin write-gate blocked the `fetch`:** a `fetch` whose `dest` is in a temp directory or
+  outside the project is the write-gate's case, not a host refusal, so this branch does not open.
+  Restart with the project-local `workspace_dir`, as rule 1 of the call contract above says.
+- **The bootcamper declines both routes:** this source cannot be mapped without the workflow's
+  scripts. Say so in one line and offer step 11's skip-source route (item 8, INV-363), which sets
+  the source's `mapping_status` to `skipped`
+  ([what `skipped` means](../module-04-data-collection/SKILL.md#mapping-status-values)).
+- **The network is unreachable, with no refusal:** the resource's own `on_failure` route applies,
+  unchanged.
+
 After `mapping_workflow(action='start')` finishes downloading its workflow resources, and
 before any further mapping work (profiling, planning, mapping), place the just-downloaded
 reusable resources at their policy-correct locations per the file-placement guidance above.
