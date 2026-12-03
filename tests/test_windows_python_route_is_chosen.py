@@ -11,8 +11,9 @@ Rule 1 now states the procedure, in order:
 
 1. a route already recorded under step 2 in `config/bootcamp_progress.json` is taken, with no
    probe and no question (INV-006);
-2. otherwise the guide checks what is present: a container runtime that answers `docker version`
-   or `podman version`, and a distribution running under WSL version 2;
+2. otherwise the guide checks what is present: a container runtime that the shared
+   container-runtime probe (`#container-runtime-probe`, #110) finds answering or installed but
+   stopped, and a distribution running under WSL version 2;
 3. exactly one present: take it, say so in one line, ask nothing;
 4. both or neither: say what was found and ask one pinned question (INV-056, INV-051), with a
    handling entry for each option (INV-284).
@@ -107,7 +108,9 @@ def rule_one_problems(text):
         ("a recorded route is taken first",
          "records a `route` of `container` or `wsl2`, take that route"),
         ("a recorded route probes and asks nothing", "Probe nothing and ask nothing (INV-006)"),
-        ("what makes a container present", "`docker version` or `podman version` answers"),
+        ("what makes a container present",
+         "A container is present when [the container-runtime probe](#container-runtime-probe) in "
+         "Step 3 finds a runtime answering or installed but stopped"),
         ("what makes WSL2 present", "`wsl --list --verbose` lists at least one distribution whose "
                                     "VERSION is 2"),
         ("WSL 1 does not count", "a WSL 1 distribution does not count"),
@@ -128,7 +131,7 @@ def rule_one_problems(text):
     if "Which Linux environment" not in rule:
         problems.append("rule 1's both-or-neither branch does not name the route question")
     if "On macOS nothing is chosen" not in rule:
-        problems.append("rule 1 no longer says macOS has no choice, probe or question")
+        problems.append("rule 1 no longer says macOS has no route choice")
     return problems
 
 
