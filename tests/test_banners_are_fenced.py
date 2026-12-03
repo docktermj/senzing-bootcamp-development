@@ -36,6 +36,9 @@ Named exemptions, each with its reason:
 - **A `text` fence that does not open and close on a border** holds a ``━`` line but is not a
   banner: Data Quality, Mapping, and Transformation's assessment block uses ``━`` as rules
   inside an output template. It is still checked for being in a `text` fence.
+- **The terminal banner is named in the rule by its role**, "the terminal banner that ends the
+  bootcamp", not by its title: `test_graduation_ending_surfaces.py` treats every file holding
+  the title as a surface describing graduation's ending (INV-057), and the rule describes none.
 - **The ``─`` rule** of the completion line and of Bootcamp preparation's recap is not matched:
   the completion line is bold and must stay unfenced.
 
@@ -83,6 +86,11 @@ BANNERS = {
     ("NOTE SAVED — BACK TO THE BOOTCAMP", "bootcamp-onboarding/notes.md"),
 }
 TITLES = sorted({title for title, _ in BANNERS}, key=len, reverse=True)
+
+#: How the rule names a banner, where that is not its title. The terminal banner is named by
+#: its role: `test_graduation_ending_surfaces.py` treats every file holding its literal title
+#: as a surface describing graduation's ending (INV-057), and the rule describes no ending.
+RULE_NAMES = {"END OF SENZING BOOTCAMP": "the terminal banner that ends the bootcamp"}
 
 #: What the rule must say, beyond naming each banner.
 RULE_ELEMENTS = (
@@ -209,7 +217,8 @@ def rule_problems(text):
     found = flat(rule(text))
     if not found:
         return ["the rule is missing from \"Module start banners and transitions\""]
-    problems = ["the rule does not name %s" % title for title in TITLES if title not in found]
+    problems = ["the rule does not name %s" % title for title in TITLES
+                if RULE_NAMES.get(title, title) not in found]
     problems += ["the rule does not state %s" % label
                  for label, pattern in RULE_ELEMENTS if not pattern.search(found)]
     return problems
@@ -325,8 +334,9 @@ class TestTheRuleIsStatedOnce(unittest.TestCase):
                          rule_problems(self.text.replace(RULE_LEAD, "- Banners.")))
         for title in TITLES:
             with self.subTest(title=title):
+                name = RULE_NAMES.get(title, title)
                 mutant = self.text.replace(rule(self.text),
-                                           rule(self.text).replace(title, "SOMETHING ELSE"))
+                                           rule(self.text).replace(name, "SOMETHING ELSE"))
                 self.assertIn("the rule does not name %s" % title, rule_problems(mutant))
         for label, pattern in RULE_ELEMENTS:
             with self.subTest(element=label):
