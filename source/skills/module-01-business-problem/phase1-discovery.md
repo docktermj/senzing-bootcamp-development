@@ -241,7 +241,7 @@ generated scenario is a results presentation, and a results presentation is not 
   scenario's *shape* — category, sources, mapping divergence, quality variation — and nothing
   validates its *size*, so an unbounded scenario is the default rather than a choice. The cost is
   not paid here: it is paid in **Data collection**, **Data processing** and
-  **Query, Visualize and Discover**, where the data is collected, loaded, redo-drained and
+  **Query, Visualize, and Discover**, where the data is collected, loaded, redo-drained and
   queried, by which point the decision is many steps behind and expensive to reverse.
   - **When they ask for more, state it in one line and then generate what they asked for** — e.g.
     *"That will make Data collection and Data processing take noticeably longer."* ⛔ **This is a

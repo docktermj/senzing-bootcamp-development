@@ -4,7 +4,7 @@ After graduation the progress file still said `current_module: query_visualize_d
 `current_step: null`, and completion was recorded only as `bootcamp_complete: true` in the
 preferences. `/start-bootcamp` and the session-start hook offer a resume whenever
 `current_module` is set, so a finished project was offered "Where you left off: Query,
-Visualize and Discover." Clearing `current_module` is no fix: a null one is a fresh bootcamp
+Visualize, and Discover." Clearing `current_module` is no fix: a null one is a fresh bootcamp
 and runs onboarding from the top (INV-227).
 
 What changed, and what this file asserts:

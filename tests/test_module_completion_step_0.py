@@ -136,7 +136,7 @@ FRAME = {
 
 ZERO_A = {
     "the three directing modules": r"Data Quality, Mapping, and Transformation, Data processing, "
-                                   r"or Query, Visualize and Discover",
+                                   r"or Query, Visualize, and Discover",
     "the unset condition": r"`directing_steps\.<module name token>` in "
                            r"`config/bootcamp_progress\.json` is still unset",
     "the pointer to its owner (INV-300, INV-354)":
@@ -407,7 +407,7 @@ class TheChecksCatchARegression(unittest.TestCase):
     def test_the_retired_0c_put_back(self):
         """Negative control: #856's 0c, reintroduced word for word in its heading, is reported."""
         old = ("### 0c. Discover's step 4a-pairs\n\n- **Condition.** The module is Query, "
-               "Visualize and Discover.\n- **Action.** Run step 4a-pairs now.\n- **Turn.** "
+               "Visualize, and Discover.\n- **Action.** Run step 4a-pairs now.\n- **Turn.** "
                "Each pair's 👉 ends its turn.\n\n")
         self.assertReports(read().replace("## Step 1: Update progress state",
                                           old + "## Step 1: Update progress state", 1),

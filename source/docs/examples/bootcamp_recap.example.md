@@ -66,7 +66,7 @@
 - Data privacy reminder before working with any data.
 - A pattern gallery: Customer 360, Fraud Detection, Compliance/KYC, and Vendor/MDM, each with problem, goal, sources, and business value (via Senzing docs).
 - The generated Customer 360 scenario: Enformion and Equifax (real Senzing CORD data) as the two data sources, and how Senzing's principle-based matching resolves records across them without hand-written rules.
-- How the module maps onto the rest of the bootcamp (SDK setup -> Data collection -> Data Quality, Mapping, and Transformation -> Data processing -> Query, Visualize and Discover).
+- How the module maps onto the rest of the bootcamp (SDK setup -> Data collection -> Data Quality, Mapping, and Transformation -> Data processing -> Query, Visualize, and Discover).
 
 ### Questions & Responses
 
@@ -459,7 +459,7 @@
 
 ---
 
-## Query, Visualize and Discover — 2026-07-30T16:18:05Z
+## Query, Visualize, and Discover — 2026-07-30T16:18:05Z
 
 ### Information Shared
 
@@ -572,7 +572,7 @@ FOODS ambiguity without touching anything else.
 ### Question: does whyEntities need a flag I have not set?
 
 **Captured:** 2026-07-15T15:08:00-05:00
-**Module:** Query, Visualize and Discover
+**Module:** Query, Visualize, and Discover
 **Type:** question
 
 The why output does not show record-level detail. Am I missing a flag, or is that
@@ -583,7 +583,7 @@ detail simply not in this response?
 ### Reminder: check the counts against the source system before trusting them
 
 **Captured:** 2026-07-15T16:20:00-05:00
-**Module:** Query, Visualize and Discover
+**Module:** Query, Visualize, and Discover
 **Type:** reminder
 
 4,971 entities from 5,000 records is a plausible number, not a verified one. Reconcile
@@ -608,14 +608,14 @@ against the source system's own customer count before quoting it to anyone.
 - Data Quality, Mapping, and Transformation: a visual of the quality assessment.
 - Data processing: a medium production volume (more than 500,000 up to 10,000,000 records) for the loader.
 - Data processing: proceed on SQLite at this volume.
-- Query, Visualize and Discover: find out which customers show up in both Enformion and Equifax, and what one customer's whole record looks like across the two.
-- Query, Visualize and Discover: keep all five query requirements.
-- Query, Visualize and Discover: search a company as a business name, not a person's name.
-- Query, Visualize and Discover: proceed to visualization and the Discover phase on marginal quality indicators.
-- Query, Visualize and Discover: an interactive visualization of your resolved data.
-- Query, Visualize and Discover: explore the Discover capabilities on your own data.
-- Query, Visualize and Discover: continue to How Analysis, then to the relationship networks.
-- Query, Visualize and Discover: no export of your results for another system.
+- Query, Visualize, and Discover: find out which customers show up in both Enformion and Equifax, and what one customer's whole record looks like across the two.
+- Query, Visualize, and Discover: keep all five query requirements.
+- Query, Visualize, and Discover: search a company as a business name, not a person's name.
+- Query, Visualize, and Discover: proceed to visualization and the Discover phase on marginal quality indicators.
+- Query, Visualize, and Discover: an interactive visualization of your resolved data.
+- Query, Visualize, and Discover: explore the Discover capabilities on your own data.
+- Query, Visualize, and Discover: continue to How Analysis, then to the relationship networks.
+- Query, Visualize, and Discover: no export of your results for another system.
 
 ### How you got it built
 
@@ -627,7 +627,7 @@ against the source system's own customer count before quoting it to anyone.
 - **Data collection:** you asked for 5,000 records and an evaluation license; the AI built 2,500-record samples per source with all 98 matched pairs kept whole, and sent the license request, with the Senzing MCP server.
 - **Data Quality, Mapping, and Transformation:** you asked to skip mapping and for a quality visual; the AI built the readiness check, the per-record-type quality scores, the fast-path lineage and the quality visualization with the Senzing MCP server.
 - **Data processing:** you asked for a loader sized for medium production on SQLite, and left the review sample to the AI; the AI built the threaded loader, the redo drain and the match-key audit with the Senzing MCP server.
-- **Query, Visualize and Discover:** you asked which customers show up in both sources and what one customer's whole record looks like, and how to search a company; the AI built five query programs, the interactive visualization and the Discover demonstrations with the Senzing MCP server.
+- **Query, Visualize, and Discover:** you asked which customers show up in both sources and what one customer's whole record looks like, and how to search a company; the AI built five query programs, the interactive visualization and the Discover demonstrations with the Senzing MCP server.
 
 ### Your takeaway
 

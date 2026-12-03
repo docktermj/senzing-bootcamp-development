@@ -3,7 +3,7 @@
 Filed by the graduation retrospective (`Source: self-observed (assistant retrospective)`):
 a generated Customer 360 scenario promised households and related parties in its success
 criteria, and nothing connected those criteria to what Data collection generated. The data held
-no different people related through shared features, so Query, Visualize and Discover's step 4d
+no different people related through shared features, so Query, Visualize, and Discover's step 4d
 fell back to "no 2+ degree pair" and reported it as a property of the Bootcamper's data.
 
 The fix, as a conditional entry in Module 4 Step 2's existing list of what a synthesized

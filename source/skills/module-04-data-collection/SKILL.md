@@ -498,7 +498,7 @@ source you re-derived, or says that you are returning to Module 1 Step 4b to cho
       optionally also a home landline, each with a distinct first name and date of birth;
     - **chains:** a person who belongs to one household and also shares a phone with a member of a
       second household, so the two households connect only through that person: their other
-      members are 2 degrees apart, the path Query, Visualize and Discover's step 4d looks for.
+      members are 2 degrees apart, the path Query, Visualize, and Discover's step 4d looks for.
 
     Generate **at least 100 households and at least 5 chains** on the default ~10,000-record
     scenario (INV-277), in proportion for a scenario sized smaller, never below one chain. **Declare
@@ -542,7 +542,7 @@ source you re-derived, or says that you are returning to Module 1 Step 4b to cho
 
   ⛔ **Keep name sharing inside one budget (INV-239).** Count the distinct invented entities that
   share a normalized name with at least one other distinct entity, deliberate and chance together:
-  they stay **below 5% of all invented entities**, which is Query, Visualize and Discover's
+  they stay **below 5% of all invented entities**, which is Query, Visualize, and Discover's
   **Acceptable** possible-match threshold. Size the name pool to the population to stay there —
   enough first and last names, or a long-tailed surname distribution. The deliberate hard negatives
   are a declared **minimum of at least one pair** inside that budget, so the shared names the
@@ -573,7 +573,7 @@ source you re-derived, or says that you are returning to Module 1 Step 4b to cho
   ⚠️ **The anti-pattern to avoid:** a name pool sized for a demo, not for the population. Observed
   2026-10-05: about 5,500 people drawn from 129 first names and 135 last names left only 76.5% of
   full names unique, and after loading 32.7% of entities had a possible match, every one on `+NAME`
-  alone. Resolution was clean (precision 100%, no false merges), yet Query, Visualize and Discover's
+  alone. Resolution was clean (precision 100%, no false merges), yet Query, Visualize, and Discover's
   step 3b showed the **Poor** band, by construction of the data.
 
   **Record the intended band per source** in `config/data_sources.yaml`, as `quality_intent` beside

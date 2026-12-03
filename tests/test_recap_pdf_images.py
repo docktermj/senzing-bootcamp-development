@@ -64,7 +64,7 @@ def _recap_markdown(image_lines):
 
 **Bootcamper:** Ada Lovelace
 
-## Query, Visualize and Discover
+## Query, Visualize, and Discover
 
 ### Information Shared
 

@@ -119,11 +119,11 @@ BUDGET = {
     "Data collection": 10,
     "Data Quality, Mapping, and Transformation": 10,
     "Data processing": 5,
-    "Query, Visualize and Discover": 30,
+    "Query, Visualize, and Discover": 30,
     "You graduated!": 4,
 }
 ALWAYS_COUNTED = ("Intro", "Bootcamp preparation", "You graduated!")
-REMAINDER_MODULE = "Query, Visualize and Discover"
+REMAINDER_MODULE = "Query, Visualize, and Discover"
 OPTIONAL = ("Entity Resolution Concepts", "System verification", "Truth Set visualization")
 
 #: #347: the Intro scene, restated from the issue as the spec Step 1c is checked against.
@@ -142,7 +142,7 @@ ANIMATED = {
     "Data collection": "counter",
     "Data Quality, Mapping, and Transformation": "mapping",
     "Data processing": "loading",
-    "Query, Visualize and Discover": "entity_merge",
+    "Query, Visualize, and Discover": "entity_merge",
 }
 
 
@@ -410,7 +410,7 @@ class TheTimeBudget(unittest.TestCase):
         text = squash(step_1c())
         self.assertIn("The planned length is **2:00**", text)
         self.assertIn("`seconds = 120 × share ÷ (sum of the shares that count)`", text)
-        self.assertIn("give any rounding remainder to Query, Visualize and Discover so the "
+        self.assertIn("give any rounding remainder to Query, Visualize, and Discover so the "
                       "total is exactly 120", text)
         self.assertIn("Intro, Bootcamp preparation and You graduated! always count, whichever "
                       "optional modules were skipped", text)

@@ -4,7 +4,7 @@ The Entity Specification says `RECORD_TYPE` "prevents records of different types
 resolving". A CORD ICIJ download typed its `NODE_TYPE: OFFICER` records `PERSON` regardless of
 name: 26 of 31 PERSON-typed records in one sample ended `LLP`, `LP`, `PLC` or `LIMITED`, and that
 one conflict held apart 17 of 50 cross-source possible-match pairs. Every per-type guard in
-the quality assessment trusted the type, so nothing saw it until Query, Visualize and Discover
+the quality assessment trusted the type, so nothing saw it until Query, Visualize, and Discover
 explained a near-miss (2026-09-25).
 
 What this pins:

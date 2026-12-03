@@ -31,7 +31,7 @@ it. With a single source there is no choice: say nothing and record nothing.
 
 <a id="receiving-a-quality-iteration"></a>
 
-## Receiving a `quality_iteration` (from Query, Visualize and Discover, or Phase D)
+## Receiving a `quality_iteration` (from Query, Visualize, and Discover, or Phase D)
 
 ⛔ **(INV-366) Check for it before anything else in this module, Phase A included.** When
 `config/bootcamp_progress.json` carries a `quality_iteration` whose `stage` is `reload`, the

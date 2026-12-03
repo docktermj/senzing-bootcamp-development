@@ -666,7 +666,7 @@ class TheRetiredDiscoverSites(unittest.TestCase):
                                   % marker)
 
     def test_a_retired_row_put_back_in_the_site_table(self):
-        row = ("| Query, Visualize and Discover, `phase2-discover.md` Step 4a-pairs | For each "
+        row = ("| Query, Visualize, and Discover, `phase2-discover.md` Step 4a-pairs | For each "
                "record pair: same entity or not? | Whether step 4a found the two records in one "
                "entity |\n")
         text = read(GROUND_RULES)

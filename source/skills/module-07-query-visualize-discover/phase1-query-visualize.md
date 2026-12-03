@@ -286,7 +286,7 @@ to Senzing that matches a record already loaded, the new record replaces the cur
 and doesn't contribute to the DSR count"* ("Data Source Records (DSRs) Explained" → *Uniquely
 Identifying Records in Senzing*: the `search_docs` route to it is stated once, in
 `../module-06-data-processing/phaseB-load-first-source.md` → "Receiving a `quality_iteration`
-(from Query, Visualize and Discover, or Phase D)", INV-300; signature via
+(from Query, Visualize, and Discover, or Phase D)", INV-300; signature via
 `get_sdk_reference(topic='parameters', filter='add_record', language='python')`).
 
 So a mapped file may legitimately hold **more rows than distinct keys** — that is the normal
@@ -1435,7 +1435,7 @@ lines that each start and end with `|`, so keep each row on one line and put no 
 - **Where in this document:** the heading of the section that carries the evidence, such as
   `Review queue`; `none` for a requirement that is not answered.
 - **No requirement confirmed** (the saved list is empty): no table. Write one line instead:
-  `No query requirements were confirmed in Query, Visualize and Discover step 1.`
+  `No query requirements were confirmed in Query, Visualize, and Discover step 1.`
 - **No saved list** (a Module 7 checkpointed at step 1 before the list was saved): write the rows
   from the requirements in the conversation, or else from `docs/business_problem.md`.
 - **A question raised after step 1** may be added as a further row after the saved ones; the gate

@@ -34,7 +34,7 @@ A guided sequence of hands-on modules takes you from zero to working entity reso
 - ***Data collection:*** identify and collect your data sources
 - ***Data Quality, Mapping, and Transformation:*** make your data "Senzing-ready"
 - ***Data processing:*** ingest your Senzing-ready data
-- ***Query, Visualize and Discover:*** see what the Senzing SDK can do for you
+- ***Query, Visualize, and Discover:*** see what the Senzing SDK can do for you
 - ***Bootcamp graduation:*** wrap up your bootcamp with a bow
 
 ## Requirements

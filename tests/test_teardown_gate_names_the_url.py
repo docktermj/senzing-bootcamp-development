@@ -1,6 +1,6 @@
 """The visualization teardown gate names the URL the bootcamper was given at start (#87).
 
-At the end of Query, Visualize and Discover the guide asked "👉 Ready for me to stop the
+At the end of Query, Visualize, and Discover the guide asked "👉 Ready for me to stop the
 visualization server?" without repeating the server's URL. The guide had last given it at step 3c,
 before the whole Discover walkthrough, and the bootcamper stopped to report it: they cannot decide
 whether to keep a server running that they cannot find. Neither the shared teardown contract nor

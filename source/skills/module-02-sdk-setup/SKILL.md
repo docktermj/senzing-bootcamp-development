@@ -851,7 +851,7 @@ For the `docker` path (Intel Mac, Python on macOS/Windows, or Windows without Sc
   query programs, so it lives with the cross-cutting execution rules and is linked from the step
   that creates the condition.
 - **Publish the visualization port when you create the container (INV-260).** A port cannot be
-  published on a container that already exists, and Truth Set visualization and Query, Visualize
+  published on a container that already exists, and Truth Set visualization and Query, Visualize,
   and Discover both serve a browser page from this container. Create it with
   `-p 127.0.0.1:<host_port>:8080`, taking `<host_port>` from `free-port 8080`, and record it as
   `host_port`, as [the visualization-port rule](#visualization-port) below states.
@@ -956,7 +956,7 @@ project's close-out would stop, and its session start would report, the other's 
 **Publishing the visualization port on the SDK container.** This is the canonical statement of
 how the SDK container publishes the visualization port and how a container without one is
 recreated; the container route above, and the launch steps in Truth Set visualization and Query,
-Visualize and Discover, link here rather than restating it (INV-300). Inside the container a
+Visualize, and Discover, link here rather than restating it (INV-300). Inside the container a
 visualization server listens on port `8080`, bound to the container's own interface address
 (`../module-03b-truthset-visualization/visualization-api-reference.md` → "Binding the port"). The
 host reaches it only through a port published to host loopback.

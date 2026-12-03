@@ -4,7 +4,7 @@
 no rate. Observed on a 2026-10-05 run (plugin 0.6.0): about 5,500 people drawn from 129 first
 names and 135 last names left 76.5% of full names unique, and after loading 32.7% of entities
 had a possible match, every one on `+NAME` alone. Resolution was clean (precision 100%, no false
-merges), yet Query, Visualize and Discover's step 3b showed the Poor band (> 15%) by
+merges), yet Query, Visualize, and Discover's step 3b showed the Poor band (> 15%) by
 construction of the data, and every current rule was met.
 
 The fix is a sibling of #343's identifier rule in Module 4 Step 2's `provenance: synthesized`

@@ -494,7 +494,7 @@ class TheExampleRecapModelsIt(unittest.TestCase):
     def module_7(self):
         gen = load_generator()
         recap = gen.parse_recap(self.TEXT)
-        found = [m for m in recap.modules if m.title.startswith("Query, Visualize and Discover")]
+        found = [m for m in recap.modules if m.title.startswith("Query, Visualize, and Discover")]
         self.assertEqual(1, len(found))
         return found[0]
 
@@ -506,7 +506,7 @@ class TheExampleRecapModelsIt(unittest.TestCase):
         self.assertIn("**Why they resolved together:**", block)
 
     def test_module_7_screenshots_keep_the_tab_order(self):
-        section_text = section(self.TEXT, "## Query, Visualize and Discover", ("\n## ",))
+        section_text = section(self.TEXT, "## Query, Visualize, and Discover", ("\n## ",))
         found = re.findall(r"results_visualization-([a-z-]+)\.png\)", section_text)
         order = tab_slugs_in_order()
         self.assertEqual(6, len(order))

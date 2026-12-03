@@ -65,7 +65,7 @@ DISPLAY_NAMES = {
     "data_collection": "Data collection",
     "data_quality_mapping": "Data Quality, Mapping, and Transformation",
     "data_processing": "Data processing",
-    "query_visualize_discover": "Query, Visualize and Discover",
+    "query_visualize_discover": "Query, Visualize, and Discover",
     "graduation": "Bootcamp graduation",
 }
 

@@ -42,7 +42,7 @@ def resume(name, step=11):
 
 
 TRANSITION_TO_6 = "%s **Are you ready to move on to the next module: Data processing?**" % POINTER
-TRANSITION_TO_7 = ("%s **Are you ready to move on to the next module: Query, Visualize and "
+TRANSITION_TO_7 = ("%s **Are you ready to move on to the next module: Query, Visualize, and "
                    "Discover?**" % POINTER)
 
 #: The 2026-11-10 walk's shape: resume into Module 5, finish it, then Modules 6 and 7.
