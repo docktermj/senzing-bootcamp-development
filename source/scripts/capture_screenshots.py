@@ -59,7 +59,10 @@ Usage::
 
 On success it prints one ``<png path>\\t<tab label>`` line per capture and exits 0.
 Exit codes: 0 = wrote at least one PNG; 2 = no headless capability available
-(caller should skip screenshots); 1 = bad arguments.
+(caller should skip screenshots); 1 = bad arguments. Every headless Chrome run, the Selenium
+one included, uses a disposable ``--user-data-dir`` made under ``data/temp/`` in the current
+directory and removed when the run ends, never the user's own Chrome profile; when a Chrome run
+writes no image, the failure message quotes the browser's own reason.
 
 ``--html <snapshot> --verify-scale`` captures nothing: it checks the snapshot's interactive
 Entity Graph at a 480px pane when the graph is capped (#883) and prints one
@@ -71,6 +74,7 @@ the graph is not capped), 1 = a check failed, 2 = skipped (no headless Chrome/Ch
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -79,6 +83,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import urlparse, urlencode
 
@@ -645,18 +650,19 @@ def _capture_selenium(url: str, out: Path) -> bool:
         from selenium.webdriver.chrome.options import Options  # type: ignore
     except Exception:
         return False
+    # The profile is held until the driver quits: Chrome must not lose it mid-run.
+    profile = contextlib.ExitStack()
     try:
         opts = Options()
-        opts.add_argument("--headless=new")
-        opts.add_argument("--no-sandbox")
+        for arg in ("--headless=new", "--no-sandbox", *profile.enter_context(_chrome_profile_args())):
+            opts.add_argument(arg)
         driver = webdriver.Chrome(options=opts)
     except Exception:
+        profile.close()
         return False
     try:
         driver.set_window_size(*_WINDOW)
         driver.get(url)
-        import time
-
         # (INV-298) Poll the layout's own signal instead of trusting elapsed time. The
         # 2.5s sleep stays as the fallback for a page that reports none — a static tab, or
         # an implementation that does not emit it yet.
@@ -726,6 +732,7 @@ def _capture_selenium(url: str, out: Path) -> bool:
             driver.quit()
         except Exception:
             pass
+        profile.close()
 
 
 # Where Windows installers put Chrome and Edge, relative to an environment variable.
@@ -818,6 +825,167 @@ def _chrome_exe():
     return None
 
 
+# ⛔ **Every headless Chrome run uses a disposable profile of its own.**
+# Never the bootcamper's real Chrome profile: without `--user-data-dir` Chrome resolves the user's
+# default profile directory, and on one macOS arm64 machine every headless capture then failed
+# with a `path_service.cc` error while the helper said only that it had failed (#112). So one
+# folder is made per helper run with `tempfile.mkdtemp` under `data/temp/` in the current
+# directory (the project root, as `--out-dir`'s default assumes; packaging already excludes
+# `data/temp`), shared by every Chrome CLI launch (measure, capture, `--verify-scale`) and the
+# Selenium options, and removed when the run ends. A launch made outside a `main()` run gets a
+# folder for that launch alone, removed after it. If `data/temp/` cannot be made the run goes on
+# without `--user-data-dir` and says so, because capture is best-effort (INV-122).
+#
+# ⚠️ Every launch site takes its arguments from `_chrome_profile_args()`, and
+# `tests/test_chrome_runs_on_a_disposable_profile.py` finds the sites by scanning this file
+# for `--headless` arguments, so a fifth launch that forgets the profile fails a test.
+_PROFILE_PARENT = ("data", "temp")
+_PROFILE_PREFIX = "chrome-profile-"
+_PROFILE_REMOVE_ATTEMPTS = 3
+_PROFILE_REMOVE_PAUSE_S = 0.5
+
+#: Whether a `main()` run is open: while it is, every launch shares one folder.
+_PROFILE_RUN_OPEN = False
+#: Whether this run has tried to make its folder, so a failure is reported once.
+_PROFILE_TRIED = False
+#: The run's profile folder, or None before it is made or when it could not be.
+_PROFILE_DIR = None
+#: Folders this run created on the way to the profile (`data/`, `data/temp/`), deepest first.
+#: Removed afterwards only if empty, so a project's own `data/temp/` is never touched.
+_PROFILE_MADE_PARENTS = []
+
+
+def _profile_args() -> list:
+    """`--user-data-dir=<the run's folder>` and `--no-first-run`, making the folder if needed."""
+    global _PROFILE_TRIED, _PROFILE_DIR, _PROFILE_MADE_PARENTS
+    if not _PROFILE_TRIED:
+        _PROFILE_TRIED = True
+        parent = Path.cwd().joinpath(*_PROFILE_PARENT)
+        try:
+            missing = [d for d in (parent, parent.parent) if not d.exists()]
+            parent.mkdir(parents=True, exist_ok=True)
+            _PROFILE_MADE_PARENTS = missing
+            _PROFILE_DIR = Path(tempfile.mkdtemp(prefix=_PROFILE_PREFIX, dir=str(parent)))
+        except OSError as exc:
+            _PROFILE_DIR = None
+            sys.stderr.write(
+                "capture_screenshots: could not create a disposable browser profile under "
+                f"{parent} ({exc}); continuing without --user-data-dir, so the browser may "
+                "use its default profile.\n"
+            )
+    if _PROFILE_DIR is None:
+        return ["--no-first-run"]
+    return [f"--user-data-dir={_PROFILE_DIR}", "--no-first-run"]
+
+
+def _open_profile_run() -> None:
+    """Start a run: every launch until `_close_profile_run()` shares one profile folder."""
+    global _PROFILE_RUN_OPEN
+    _close_profile_run()
+    _PROFILE_RUN_OPEN = True
+
+
+def _close_profile_run() -> None:
+    """End the run: remove its profile folder, warning once on stderr if that fails.
+
+    A failed removal never changes the exit code: the images are the deliverable (INV-122).
+    """
+    global _PROFILE_RUN_OPEN, _PROFILE_TRIED, _PROFILE_DIR, _PROFILE_MADE_PARENTS
+    profile, made = _PROFILE_DIR, _PROFILE_MADE_PARENTS
+    _PROFILE_RUN_OPEN, _PROFILE_TRIED, _PROFILE_DIR, _PROFILE_MADE_PARENTS = False, False, None, []
+    if profile is not None:
+        error = None
+        for attempt in range(_PROFILE_REMOVE_ATTEMPTS):
+            try:
+                shutil.rmtree(profile)
+                error = None
+                break
+            except FileNotFoundError:
+                error = None
+                break
+            except OSError as exc:
+                # A Windows file lock can outlive the browser process for a moment.
+                error = exc
+                if attempt + 1 < _PROFILE_REMOVE_ATTEMPTS:
+                    time.sleep(_PROFILE_REMOVE_PAUSE_S)
+        if error is not None:
+            sys.stderr.write(
+                f"capture_screenshots: could not remove the temporary browser profile {profile} "
+                f"({error}); delete it by hand. The run's result is unaffected.\n"
+            )
+    for folder in made:
+        try:
+            folder.rmdir()
+        except OSError:
+            pass
+
+
+@contextlib.contextmanager
+def _chrome_profile_args():
+    """The profile arguments for one Chrome launch, held for as long as the launch runs.
+
+    Inside a `main()` run they name the run's shared folder; outside one, a folder made for
+    this launch alone and removed when the `with` block ends.
+    """
+    own = not _PROFILE_RUN_OPEN
+    if own:
+        _open_profile_run()
+    try:
+        yield _profile_args()
+    finally:
+        if own:
+            _close_profile_run()
+
+
+# ⛔ **A Chrome run that produces nothing reports Chrome's own reason.**
+# Its stderr was captured and thrown away (#112), so the helper reported a failure nobody could
+# diagnose, and its exit-2 message sent the reader to "the browser's own error output", which
+# they could not see. The reason now reaches the exit-2 message, the "no image for: …" line and
+# the `--verify-scale` error; the measure pass already degrades with an honest label and adds none.
+_CHROME_TIMEOUT_S = 90
+_SCALE_TIMEOUT_S = 600
+_REASON_MAX_CHARS = 300
+_REASON_LINE_RE = re.compile(r"ERROR|FATAL")
+
+
+def _chrome_reason(stderr) -> str:
+    """The line of Chrome's stderr that says why: the last `ERROR`/`FATAL` line, else the last
+    non-empty one, cut to about 300 characters. Empty stderr is said in words."""
+    if isinstance(stderr, (bytes, bytearray)):
+        stderr = stderr.decode("utf-8", "replace")
+    if not isinstance(stderr, str):
+        stderr = ""
+    lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    if not lines:
+        return "the browser printed no error output"
+    flagged = [line for line in lines if _REASON_LINE_RE.search(line)]
+    line = (flagged or lines)[-1]
+    if len(line) > _REASON_MAX_CHARS:
+        line = line[: _REASON_MAX_CHARS - 1].rstrip() + "…"
+    return line
+
+
+def _timeout_reason(seconds: int) -> str:
+    return f"timed out after {seconds} s"
+
+
+def _reasons_text(reasons: dict, tabs) -> str:
+    """`The browser's reason: …`, once per distinct reason, naming the tabs when they differ."""
+    by_reason = {}
+    for tab in tabs:
+        if reasons.get(tab):
+            by_reason.setdefault(reasons[tab], []).append(tab)
+    if not by_reason:
+        return ""
+    if len(by_reason) == 1:
+        text = f" The browser's reason: {next(iter(by_reason))}"
+    else:
+        text = " The browser's reasons: " + "; ".join(
+            f"{', '.join(named)}: {reason}" for reason, named in by_reason.items()
+        )
+    return text if text.endswith((".", "…")) else text + "."
+
+
 def _measure_chrome_cli(exe: str, url: str):
     """``(page_height, window_chrome_px)`` for a ``file://`` url, or ``(None, 0)``.
 
@@ -863,22 +1031,24 @@ def _measure_chrome_cli(exe: str, url: str):
         return None, 0
     try:
         temp.write_text(patched, encoding="utf-8", errors="surrogateescape")
-        done = subprocess.run(
-            [
-                exe,
-                "--headless=new",
-                "--no-sandbox",
-                "--disable-gpu",
-                "--hide-scrollbars",
-                f"--window-size={_WINDOW[0]},{_WINDOW[1]}",
-                f"--virtual-time-budget={_virtual_time_ms(_CURRENT_TAB)}",
-                "--dump-dom",
-                _to_url(str(temp)),
-            ],
-            check=False,
-            capture_output=True,
-            timeout=90,
-        )
+        with _chrome_profile_args() as profile_args:
+            done = subprocess.run(
+                [
+                    exe,
+                    "--headless=new",
+                    "--no-sandbox",
+                    "--disable-gpu",
+                    "--hide-scrollbars",
+                    *profile_args,
+                    f"--window-size={_WINDOW[0]},{_WINDOW[1]}",
+                    f"--virtual-time-budget={_virtual_time_ms(_CURRENT_TAB)}",
+                    "--dump-dom",
+                    _to_url(str(temp)),
+                ],
+                check=False,
+                capture_output=True,
+                timeout=_CHROME_TIMEOUT_S,
+            )
         dom = done.stdout.decode("utf-8", "replace")
         found = _MEASURED_HEIGHT_RE.search(dom)
         if not found:
@@ -920,24 +1090,30 @@ def _capture_chrome_cli(url: str, out: Path) -> bool:
         # ⚠️ `--dump-dom` rides along with `--screenshot` in the SAME invocation — verified
         # 2026-09-03, both outputs are produced — so reading the settled signal (INV-298)
         # costs no extra browser run and cannot disagree with the image it describes.
-        done = subprocess.run(
-            [
-                exe,
-                "--headless=new",
-                "--no-sandbox",
-                "--disable-gpu",
-                "--hide-scrollbars",
-                f"--window-size={_WINDOW[0]},{height}",
-                f"--virtual-time-budget={_virtual_time_ms(_CURRENT_TAB)}",
-                f"--screenshot={out}",
-                "--dump-dom",
-                url,
-            ],
-            check=False,
-            capture_output=True,
-            timeout=90,
-        )
-    except Exception:
+        with _chrome_profile_args() as profile_args:
+            done = subprocess.run(
+                [
+                    exe,
+                    "--headless=new",
+                    "--no-sandbox",
+                    "--disable-gpu",
+                    "--hide-scrollbars",
+                    *profile_args,
+                    f"--window-size={_WINDOW[0]},{height}",
+                    f"--virtual-time-budget={_virtual_time_ms(_CURRENT_TAB)}",
+                    f"--screenshot={out}",
+                    "--dump-dom",
+                    url,
+                ],
+                check=False,
+                capture_output=True,
+                timeout=_CHROME_TIMEOUT_S,
+            )
+    except subprocess.TimeoutExpired:
+        _record_chrome_failure(_timeout_reason(_CHROME_TIMEOUT_S))
+        return False
+    except Exception as exc:
+        _record_chrome_failure(f"the browser could not be started ({exc})")
         return False
     if _settle_expected(_CURRENT_TAB):
         # ⚠️ Read defensively, and leave the state UNKNOWN when stdout is not readable —
@@ -950,7 +1126,10 @@ def _capture_chrome_cli(url: str, out: Path) -> bool:
             raw = raw.decode("utf-8", "replace")
         if isinstance(raw, str):
             _record_settled(SETTLED_YES if _SETTLED_RE.search(raw) else SETTLED_NO)
-    return out.is_file() and out.stat().st_size > 0
+    if out.is_file() and out.stat().st_size > 0:
+        return True
+    _record_chrome_failure(_chrome_reason(getattr(done, "stderr", None)))
+    return False
 
 
 def _capture_wkhtmltoimage(url: str, out: Path) -> bool:
@@ -1014,6 +1193,16 @@ _CAPTURE_IN_FLIGHT = False
 _FULL_PAGE_OUTCOME = FULL_PAGE_VIEWPORT
 _FULL_PAGE_HEIGHT = None
 _FULL_PAGE_CAPTURED = None
+
+# Chrome's reason when its CLI wrote no image for the capture in flight (#112). Reset per
+# capture by `_capture_one`; `capture()` keeps each failed tab's reason for `main()`'s messages.
+_CHROME_FAILURE = ""
+_CHROME_FAILURE_BY_TAB = {}
+
+
+def _record_chrome_failure(reason: str) -> None:
+    global _CHROME_FAILURE
+    _CHROME_FAILURE = reason
 
 
 def _single_page_mode() -> bool:
@@ -1080,12 +1269,13 @@ def _capture_one(url: str, out: Path, backend=None, tab: str = ""):
     re-walking the list — which would multiply the cost of every missing backend by
     the number of tabs.
     """
-    global _CURRENT_TAB, _CAPTURE_IN_FLIGHT
+    global _CURRENT_TAB, _CAPTURE_IN_FLIGHT, _CHROME_FAILURE
     global _FULL_PAGE_OUTCOME, _FULL_PAGE_HEIGHT, _FULL_PAGE_CAPTURED
     # Reset before every capture, so one page's outcome can never label the next one.
     _FULL_PAGE_OUTCOME, _FULL_PAGE_HEIGHT, _FULL_PAGE_CAPTURED = (
         FULL_PAGE_VIEWPORT, None, None,
     )
+    _CHROME_FAILURE = ""
     # (INV-298) Same reasoning for the settle record: one animated tab's `unsettled` must
     # never label the static tab captured after it. An animated tab starts at `unknown`,
     # not at `unsettled` — a backend that cannot read the DOM must not be reported as
@@ -1513,25 +1703,40 @@ def _parse_scale_report(dom: str):
         return None
 
 
+class _BrowserRunFailed(RuntimeError):
+    """Chrome produced no DOM at all; the message is its own reason (#112)."""
+
+
 def _scale_dom(exe: str, page: Path) -> str:
-    """Load ``page`` in headless Chrome and return the DOM after the virtual-time budget."""
-    done = subprocess.run(
-        [
-            exe,
-            "--headless=new",
-            "--no-sandbox",
-            "--disable-gpu",
-            "--hide-scrollbars",
-            "--window-size=1280,900",
-            f"--virtual-time-budget={_SCALE_VIRTUAL_TIME_MS}",
-            "--dump-dom",
-            _to_url(str(page)),
-        ],
-        check=False,
-        capture_output=True,
-        timeout=600,
-    )
-    return done.stdout.decode("utf-8", "replace")
+    """Load ``page`` in headless Chrome and return the DOM after the virtual-time budget.
+
+    Raises ``_BrowserRunFailed`` carrying Chrome's reason when it times out or prints no DOM.
+    """
+    try:
+        with _chrome_profile_args() as profile_args:
+            done = subprocess.run(
+                [
+                    exe,
+                    "--headless=new",
+                    "--no-sandbox",
+                    "--disable-gpu",
+                    "--hide-scrollbars",
+                    *profile_args,
+                    "--window-size=1280,900",
+                    f"--virtual-time-budget={_SCALE_VIRTUAL_TIME_MS}",
+                    "--dump-dom",
+                    _to_url(str(page)),
+                ],
+                check=False,
+                capture_output=True,
+                timeout=_SCALE_TIMEOUT_S,
+            )
+    except subprocess.TimeoutExpired:
+        raise _BrowserRunFailed(_timeout_reason(_SCALE_TIMEOUT_S)) from None
+    dom = done.stdout.decode("utf-8", "replace")
+    if not dom.strip():
+        raise _BrowserRunFailed(_chrome_reason(getattr(done, "stderr", None)))
+    return dom
 
 
 def run_scale_check(html: Path, exe=None, pane: int = SCALE_PANE_PX) -> dict:
@@ -1550,6 +1755,8 @@ def run_scale_check(html: Path, exe=None, pane: int = SCALE_PANE_PX) -> dict:
     try:
         temp.write_text(_scale_check_page(source, pane=pane), encoding="utf-8", errors="surrogateescape")
         report = _parse_scale_report(_scale_dom(exe, temp))
+    except _BrowserRunFailed as exc:
+        report = {"error": f"the browser run failed. The browser's reason: {exc}"}
     except Exception as exc:  # best-effort, INV-122: report, never crash the module
         report = {"error": f"the browser run failed: {exc}"}
     finally:
@@ -1663,8 +1870,9 @@ def capture(
     written = []
     # (INV-298) Reset per run, so a previous call's outcomes cannot be reported as this
     # one's. Tests run the CLI in a subprocess and would never see the leak.
-    global _SETTLE_BY_TAB
+    global _SETTLE_BY_TAB, _CHROME_FAILURE_BY_TAB
     _SETTLE_BY_TAB = {}
+    _CHROME_FAILURE_BY_TAB = {}
     working_backend = None
     for tab in tabs:
         out = _out_path(out_dir, name, tab)
@@ -1691,7 +1899,10 @@ def capture(
                 # holds one tab's outcome, so collecting it here is what makes the manifest
                 # per-tab rather than a report about whichever tab happened to be last.
                 _SETTLE_BY_TAB[tab] = _SETTLED_STATE
-            elif working_backend is None:
+                continue
+            if _CHROME_FAILURE:
+                _CHROME_FAILURE_BY_TAB[tab] = _CHROME_FAILURE
+            if working_backend is None:
                 # Nothing worked for the first tab: no headless capability at all,
                 # so stop rather than failing identically for every remaining tab.
                 break
@@ -1705,6 +1916,16 @@ def capture(
 
 
 def main(argv=None) -> int:
+    """Run the helper. One disposable browser profile serves the whole run and is removed
+    when it ends, whatever the outcome (#112); see `_chrome_profile_args`."""
+    _open_profile_run()
+    try:
+        return _main(argv)
+    finally:
+        _close_profile_run()
+
+
+def _main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description="Capture one PNG per tab of a local bootcamp visualization."
     )
@@ -1990,12 +2211,18 @@ def main(argv=None) -> int:
                 file=sys.stderr,
             )
         else:
+            # (#112) The browser's own reason, when its CLI said one: its stderr used to be
+            # thrown away while this message told the reader to go and read it.
+            reason = _reasons_text(_CHROME_FAILURE_BY_TAB, tabs)
+            look = (
+                "Re-run and check the browser's own error output; if the"
+                if not reason else "If the"
+            )
             print(
                 f"A browser was found ({browser}) but every capture attempt failed, so "
-                "no image was written. This is not a missing install — do not install "
-                "anything. Re-run and check the browser's own error output; if the "
-                "target is a live server, confirm it is still serving. Skipping "
-                "screenshots; keep the HTML link instead.",
+                f"no image was written.{reason} This is not a missing install — do not "
+                f"install anything. {look} target is a live server, confirm it is still "
+                "serving. Skipping screenshots; keep the HTML link instead.",
                 file=sys.stderr,
             )
         return 2
@@ -2004,7 +2231,8 @@ def main(argv=None) -> int:
     if missed:
         # Never a silent partial result: say which tabs produced nothing.
         print(
-            f"Captured {len(written)}/{len(tabs)} tabs; no image for: {', '.join(missed)}.",
+            f"Captured {len(written)}/{len(tabs)} tabs; no image for: {', '.join(missed)}."
+            + _reasons_text(_CHROME_FAILURE_BY_TAB, missed),
             file=sys.stderr,
         )
 
