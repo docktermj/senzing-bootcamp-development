@@ -1292,6 +1292,36 @@ no voice: "🎬 Your graduation video is at `docs/bootcamp_recap.mp4` (2:03), wi
 reason and any guidance for the closing announcement (below). Name any check that did not run, and
 continue to Step 2.
 
+#### When a word sounds wrong
+
+This applies when the bootcamper says a word in the video sounds wrong, and only when the render's
+`Voice:` line named Piper. With any other voice, say in one line that a pronunciation fix needs the
+Piper voice, and offer nothing more.
+
+With Piper:
+
+1. **Write a spoken form.** For each scene whose narration says the word, write a `speech` field:
+   the narration as Piper should say it, with the word respelled, or written as Piper phonemes in
+   `[[ … ]]` (a `;` inside the brackets adds a short pause). Leave `narration` and `caption` as they
+   are: the caption keeps the written text, and only Piper reads `speech`.
+2. **Sample each candidate.** Run the renderer with `--sample "<candidate>"` on each candidate, with
+   the interpreter that rendered the video, for example
+   `data/temp/recap-venv/bin/python "{{host.scripts_dir}}/generate_recap_video.py" --sample "<candidate>"`
+   (Windows: `data/temp/recap-venv/Scripts/python`). Each run writes the next
+   `data/temp/video-check/sample-<n>.wav` and prints `SAMPLE: <path> (<seconds> s, <voice>)`. Give
+   the bootcamper the clip paths to play, and end the turn on this question:
+
+   > 👉 **Which clip sounds right?** (Reply with its number, or none to hear other spellings.)
+
+   On none, write new candidates and sample them again, until one sounds right.
+3. **Re-render once.** Put the chosen form in those scenes' `speech`, run `--check`, and re-render
+   the full video once, after the bootcamper has chosen, never once per candidate. Verify the new
+   video as "Verify the video" above says.
+
+**Budget.** The `SAMPLE:` line gives the clip's length. When the seconds it adds over the line it
+replaces would push the video past `TARGET_SECONDS` + `TOLERANCE_SECONDS`, trim narration elsewhere
+before re-rendering. "Out of tolerance" above is unchanged.
+
 #### When the video has no voice
 
 Read the reason in the renderer's `Voice: none (…)` line (#339) and keep it, with the `Music:` line,
