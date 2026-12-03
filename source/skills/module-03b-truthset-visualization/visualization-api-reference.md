@@ -837,8 +837,8 @@ the artifact they keep.
 
 **So the server MUST accept the dataset wording as an argument** — in whatever form your language's
 CLI takes (the Python reference spells it `--dataset`; INV-090 leaves the spelling to you) — and the
-**caller MUST pass it**: Truth Set visualization passes "the Senzing Truth Set", Query, Visualize, and
-Discover passes wording describing the Bootcamper's own sources. Accepting it and defaulting to
+**caller MUST pass it** (INV-172): Truth Set visualization passes "the Senzing Truth Set", Query,
+Visualize, and Discover passes wording describing the Bootcamper's own sources. Accepting it and defaulting to
 neutral wording is only half the requirement; a snapshot that could have been labeled and was not
 is a vaguer keepsake than the data warranted.
 

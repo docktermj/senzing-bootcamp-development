@@ -173,6 +173,7 @@ class TheAliasPointsAtTheCurrentName(unittest.TestCase):
     """A later rename that forgets the alias, or retires a name still in use, fails here."""
 
     def table_names(self):
+        """Line-scoped by design (#109): a module-table row is one line."""
         names = []
         for line in PREP.read_text(encoding="utf-8").splitlines():
             m = re.match(r"^\|\s*\d+\s*\|\s*([^|]+?)\s*\|", line)

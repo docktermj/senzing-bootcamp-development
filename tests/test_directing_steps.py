@@ -306,7 +306,7 @@ RULE_REQUIRED = {
                                  r"condition can fail to hold:\*\*",
     "Module 5's step 11 is that site": r"Data Quality, Mapping, and Transformation's step 11 "
                                        r"alone",
-    "Modules 6 and 7 never write none": r"Data processing's step 21 and Query, Visualize and "
+    "Modules 6 and 7 never write none": r"Data processing's step 21 and Query, Visualize, and "
                                         r"Discover's step 1 always arise, so neither ever writes "
                                         r"`none`",
     "module completion never writes none": r"and module completion never writes it",
