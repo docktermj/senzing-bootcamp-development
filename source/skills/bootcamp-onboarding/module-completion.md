@@ -438,6 +438,11 @@ a short `{name}`):
      capture is dependency-optional by contract (INV-122), and a Windows machine that carried both
      Edge and Chrome was once told no capability was available, which sent the reader to install
      software they already had.
+     - **A fourth exit-2 reason: the server did not answer** (the message names the URL and the
+       failure, such as connection refused). It is the one exit-2 reason that does not skip
+       straight away: re-run the same capture against the standalone snapshot (the `--html` form
+       above, same `--name` and tab list). Skip screenshots only if that run also exits non-zero.
+       The live app had stopped, so its tabs were never captured, and the snapshot still shows them.
 
    ⚠️ **Why exit 1 is reachable from here and not from the other two capture sites.** Module 3b and
    Module 7 pass `--tabs all`, a keyword the helper resolves itself; this step names the six ids

@@ -58,8 +58,10 @@ Usage::
         --name results_visualization --tabs graph,stats,probe --query "Acme"
 
 On success it prints one ``<png path>\\t<tab label>`` line per capture and exits 0.
-Exit codes: 0 = wrote at least one PNG; 2 = no headless capability available
-(caller should skip screenshots); 1 = bad arguments. Every headless Chrome run, the Selenium
+Exit codes: 0 = wrote at least one PNG; 2 = no headless capability available, or nothing
+capturable, including a ``--url`` server that did not answer (caller should skip screenshots,
+or for a server that did not answer, capture the ``--html`` snapshot instead); 1 = bad
+arguments. Every headless Chrome run, the Selenium
 one included, uses a disposable ``--user-data-dir`` made under ``data/temp/`` in the current
 directory and removed when the run ends, never the user's own Chrome profile; when a Chrome run
 writes no image, the failure message quotes the browser's own reason.
@@ -451,6 +453,60 @@ def _page_source(target: str, is_url: bool) -> str:
         return Path(target).read_text(encoding="utf-8", errors="replace")
     except Exception:
         return ""
+
+
+#: How long a live server has to answer the reachability check, in seconds.
+_ANSWER_TIMEOUT_S = 5
+
+
+def _server_not_answering(url: str, timeout: float = _ANSWER_TIMEOUT_S) -> str:
+    """Why the server at ``url`` did not answer, or ``""`` when it did.
+
+    ⛔ **A `--url` capture of a server that does not answer writes no PNG and exits 2 (#127).**
+    Headless Chrome saves a PNG of its own error page when nothing is listening, and that
+    file was counted as a capture: six tab-named pictures of a browser error at exit 0.
+
+    Any HTTP response within ``timeout`` counts as answering, 4xx and 5xx included, because a
+    status says the server is up and the page decides what it shows. A redirect is a response
+    too, and it is never followed, so this one request goes nowhere but the local URL the
+    caller already checked (INV-091). Not answering: connection refused, reset or timed out,
+    or the connection closed without an HTTP response.
+    """
+    import http.client
+    import socket
+    import ssl
+
+    if not _is_local_target(url):  # never send anything to a remote host (INV-091)
+        raise ValueError(_NON_LOCAL_TARGET.format(target=url))
+    parsed = urlparse(url)
+    path = parsed.path or "/"
+    if parsed.query:
+        path += "?" + parsed.query
+    if parsed.scheme == "https":
+        # Local by the check above, so a self-signed certificate is no reason to report a
+        # running server as down.
+        conn = http.client.HTTPSConnection(
+            parsed.hostname, parsed.port, timeout=timeout,
+            context=ssl._create_unverified_context(),
+        )
+    else:
+        conn = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=timeout)
+    try:
+        conn.request("GET", path)
+        conn.getresponse()
+        return ""
+    except http.client.HTTPException:  # RemoteDisconnected included: no status line came
+        return "the connection closed without an HTTP response"
+    except ConnectionRefusedError:
+        return "connection refused"
+    except ConnectionResetError:
+        return "connection reset"
+    except (socket.timeout, TimeoutError):
+        return f"no answer within {timeout:g} seconds"
+    except (OSError, ssl.SSLError) as exc:
+        return str(exc) or type(exc).__name__
+    finally:
+        conn.close()
 
 
 def _page_stats(source: str, target: str, is_url: bool) -> dict:
@@ -2044,6 +2100,22 @@ def _main(argv=None) -> int:
     if not is_url and not Path(target).is_file():
         print(f"no such HTML file: {target}", file=sys.stderr)
         return 1
+    # Below the locality check, so a non-local URL is refused before this sends anything.
+    if is_url:
+        failure = _server_not_answering(target)
+        if failure:
+            print(
+                f"The server at {target} did not answer ({failure}). Nothing was captured: "
+                "a browser pointed at it would save its own error page under each tab's "
+                "name. Start the server and re-run, or capture the standalone snapshot "
+                "with --html instead.",
+                file=sys.stderr,
+            )
+            write_manifest(
+                Path(args.out_dir), args.name, tabs, [], [], tabs,
+                failed_reason=f"the server at {target} did not answer ({failure})",
+            )
+            return 2
 
     # Pre-flight: never capture a tab the page does not have (see _tabs_present), nor one
     # the app suppressed because its data does not exist (see _tabs_applicable).
