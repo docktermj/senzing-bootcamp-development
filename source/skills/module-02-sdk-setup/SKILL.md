@@ -953,8 +953,8 @@ Apple's `container`) is in one of three states:
 
    Any other stopped backend (a Linux daemon that needs `sudo`, OrbStack, Rancher Desktop, …) is
    not startable: say the daemon is not running and name what the Bootcamper should start (for
-   example, `sudo systemctl start docker`), and leave starting it to them. ⛔ The guide never runs
-   `sudo` and never installs a container runtime.
+   example, `sudo systemctl start docker`), and leave starting it to them.
+   ⛔ **The guide never runs `sudo` and never installs a container runtime.**
 2. **After a start, probe that runtime again.** When the start command fails, times out, or the
    runtime still does not answer afterwards, say so in one line. The runtime then counts as stopped
    and not startable, and the step that offered it carries on without the container option.

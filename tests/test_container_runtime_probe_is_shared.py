@@ -294,8 +294,8 @@ class EachCheckBites(unittest.TestCase):
         self.assertNotEqual([], probe_problems(mutant))
 
     def test_a_guide_that_runs_sudo_fails(self):
-        mutant = self.mutate("The guide never runs\n   `sudo` and never installs",
-                             "The guide may run\n   `sudo` and never installs")
+        mutant = self.mutate("The guide never runs `sudo` and never installs",
+                             "The guide may run `sudo` and never installs")
         self.assertNotEqual([], probe_problems(mutant))
 
     def test_a_changed_order_fails(self):
