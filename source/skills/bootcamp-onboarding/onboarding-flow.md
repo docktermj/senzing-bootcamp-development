@@ -129,7 +129,8 @@ If the Senzing SDK is not yet installed, note that SDK setup covers installation
 ## 3. Welcome and overview (preface item 1)
 
 State that setup is complete ("Administrative setup is complete. The bootcamp is starting."),
-then display the WELCOME banner:
+then display the WELCOME banner, in its `text` fence as `ground-rules.md` → "Module start banners
+and transitions" requires:
 
 ```text
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

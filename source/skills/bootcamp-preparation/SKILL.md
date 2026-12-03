@@ -29,7 +29,8 @@ journey map yet — it is the module that *produces* the selection that drives t
 the first content module onward. Do the administrative parts quietly (INV-012); ask the setup
 questions one 👉 at a time.
 
-Present the banner, then run the steps in order.
+Present the banner, in its `text` fence as `../bootcamp-onboarding/ground-rules.md` → "Module start
+banners and transitions" requires, then run the steps in order.
 
 ```text
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
