@@ -6588,3 +6588,31 @@ already decided each needs no invariant of its own. -->
 
   **INV-NNN** — The recap-video renderer's `PRONUNCIATIONS` table MUST hold an entry for every programming language the bootcamp offers (the set bootcamp-preparation reads from `get_capabilities`), for Node.js, and for Senzing and data. Each entry MUST be an override (a respelling, or Piper phonemes in balanced `[[ … ]]`) or the explicit `KEEP_ESPEAK_DEFAULT` marker, and a language added to the offered set MUST gain an entry in the same change. The table MUST apply through `piper_text` only, to whole words ignoring case, outside `[[ … ]]` spans, for every Piper voice and every bootcamp alike, and no entry MAY depend on the language the bootcamper chose. Enforced by `tests/test_recap_video.py` (`TheTableCoversTheTermsEveryBootcampSays`, `PiperTextAppliesTheTable`, `TheTableReachesOnlyPiper`, `TheTableNeverReachesAPlatformEngineOrACaption`).
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## chrome-uses-a-mock-keychain-on-macos
+
+- **Implemented:** 2026-12-03 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #132, spec revision 1; source: the maintainer, during #128's diagnosis)
+- **Commit:** uncommitted
+- **Files changed:** `source/scripts/capture_screenshots.py`, `tests/test_chrome_uses_a_mock_keychain_on_macos.py` (new), `specs/IMPLEMENTED.md`. `specs/INVARIANTS.md` is unchanged.
+- **MCP re-check:** n/a (no Senzing fact), 2026-12-03. Re-confirmed by reading the change: it adds one Chrome command-line flag on macOS and names no SDK method, attribute, flag, error code or server tool. The Senzing MCP server was not called, because its tools are not available in this session; with no Senzing fact in the change, nothing depends on it. No absence claim is made, so no `owner-checked:` is owed. Nothing is upstream-bound.
+- **Approach:** implemented directly (Phase 5a): one module, and an existing pattern to copy (`_chrome_profile_args()` and its launch-site scan).
+- **Summary:** on macOS every Chrome launch the screenshot helper makes passes `--use-mock-keychain`, so a keychain prompt cannot stall a capture.
+  - **The helper.** `_chrome_platform_args()` returns `["--use-mock-keychain"]` when `sys.platform == "darwin"` and `[]` otherwise.
+  - **The five launches.** The three Chrome CLI command lines (`_measure_chrome_cli`, `_capture_chrome_cli`, `_scale_dom`) and the Selenium options splice in `*_chrome_platform_args()`; Playwright launches with `p.chromium.launch(args=_chrome_platform_args())`, explicitly rather than through a library default.
+  - **Tests.** `tests/test_chrome_uses_a_mock_keychain_on_macos.py`, 8 tests, stdlib only, no browser launched. The helper returns the flag for `darwin` and nothing for `linux` or `win32`. An `ast` scan of every `source/scripts/*.py` finds each launch site (a list or tuple holding a `--headless` argument, a `.launch(` call, or a `ChromeOptions(` call), requires all five known ones, and fails on any that does not use the helper; negative controls drop the splice from one command line, revert Playwright to a bare `launch()`, and plant a new launch. Against the pre-change script the new tests fail (3 failures, 3 errors).
+  - **Not changed:** the Chrome launches in five test files (for example `tests/test_viz_tab_consolidation.py`), which the issue scopes out; wkhtmltoimage, which is not Chrome.
+  - ⚠️ **What the guard cannot establish:** that the flag cures the empty-`HOME` hang seen in #128. That hang did not recur after a reboot, so there was nothing left to reproduce against.
+- **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
+- **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
+
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** On macOS every Chrome launch the screenshot helper makes passes `--use-mock-keychain`. The rule already shipping, quoted:
+    - ⛔ **On macOS every Chrome launch passes `--use-mock-keychain` (#132).** — in `source/scripts/capture_screenshots.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the ⛔ comment line in `source/scripts/capture_screenshots.py`, `# ⛔ **On macOS every Chrome launch passes `--use-mock-keychain` (#132).**` beside `_chrome_platform_args()`. No shipped Markdown states the rule.
+
+  ⚠️ **Why a separate block and not a clause in #112's pending one.** The `headless-chrome-runs-on-a-disposable-profile` entry's DEFERRED INVARIANT is still unregistered, so there is nothing to amend yet. The two rules govern the same launches; the maintainer may fold this one into that draft at `/review-invariants` (it would then cover Playwright too, which that draft exempts). The wording below is written so either stands.
+
+  The drafted wording:
+
+  **INV-NNN** — On macOS (`sys.platform == "darwin"`), every Chrome, Chromium or Edge launch `capture_screenshots.py` makes, through its CLI (the measure pass, the capture and `--verify-scale`), Selenium or Playwright, MUST pass `--use-mock-keychain`, taken from the one helper `_chrome_platform_args()`; on every other platform the helper MUST return nothing. Playwright MUST receive it explicitly through `launch(args=...)`, never through a library default. Enforced by `tests/test_chrome_uses_a_mock_keychain_on_macos.py`, which finds the launch sites by scanning `source/scripts/*.py`, so a new launch that skips the helper fails it. It **cannot** establish that the flag prevents every keychain stall on a real Mac. (Source: GitHub issue #132.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
