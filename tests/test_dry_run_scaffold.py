@@ -303,6 +303,28 @@ class TestScaffoldGuardrails(unittest.TestCase):
         self.assertIn("INV-059", result.stdout, "the fixture map should cite invariants")
 
 
+class TestMacOSTempSpellingsAreRefused(unittest.TestCase):
+    """`/tmp` and `/var/tmp` resolve to `/private/...` on macOS, and are refused there too (#129).
+
+    Pure paths with the shipped prefixes, so it is pinned on every host.
+    """
+
+    def setUp(self):
+        self.scaffold = load(SCAFFOLD, "scaffold_project_macos_temp")
+
+    def test_private_tmp_is_refused(self):
+        for target in ("/private/tmp/dry-run/project", "/private/var/tmp/dry-run/project"):
+            with self.subTest(target=target):
+                message = self.scaffold.temp_refusal(Path(target))
+                self.assertIsNotNone(message)
+                self.assertIn("Refusing to build under /tmp", message)
+
+    def test_the_per_user_temp_directory_is_not_refused(self):
+        """Negative control: only the two system folders, not `/private/var/folders/...`."""
+        self.assertIsNone(
+            self.scaffold.temp_refusal(Path("/private/var/folders/ab/xyz/T/tmp1/project")))
+
+
 class TestTheRunRootIsScoped(unittest.TestCase):
     """`--run-root` vouches for one directory under the temp directory, and no more (#840).
 

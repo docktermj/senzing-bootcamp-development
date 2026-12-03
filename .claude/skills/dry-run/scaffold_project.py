@@ -535,10 +535,12 @@ def build(root: Path, fresh: bool, seeded: bool = False) -> None:
 
 
 #: The system-temp prefixes a project is refused under, matched against the resolved path as
-#: the refusal always was. On macOS ``/tmp`` resolves to ``/private/tmp`` and the temp
-#: directory to ``/private/var/folders/...``, and on Windows it is under the user profile,
-#: so none of those was ever refused, and the flag below changes nothing there (#840).
-TEMP_PREFIXES = ("/tmp/", "/var/tmp/")
+#: the refusal always was. On macOS ``/tmp`` and ``/var/tmp`` resolve to ``/private/tmp`` and
+#: ``/private/var/tmp``, so those spellings are listed too and the same two folders are refused
+#: there (#129). The macOS per-user temp directory (``/private/var/folders/...``) and the
+#: Windows one (under the user profile) are not refused, so the flag below changes nothing
+#: there (#840).
+TEMP_PREFIXES = ("/tmp/", "/var/tmp/", "/private/tmp/", "/private/var/tmp/")
 
 
 def temp_refusal(root: Path, run_root=None, prefixes=TEMP_PREFIXES):

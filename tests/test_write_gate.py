@@ -252,6 +252,35 @@ class LocationChecks(unittest.TestCase):
         self.assertEqual(run_gate(proj.upper() + "/config/x.yaml", cwd=proj)[0], ALLOW)
 
 
+@unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+class AProjectReachedThroughASymlink(unittest.TestCase):
+    """The project's own path spelled through a symlink is still the project (#129).
+
+    `os.getcwd()` comes back resolved, so on macOS, where `/var` and `/tmp` are symlinks to
+    `/private/...`, every in-project target spelled the usual way was blocked as outside.
+    Built here with a symlink of the test's own, so it holds on every POSIX host, not only
+    where the temp directory happens to be one.
+    """
+
+    def setUp(self):
+        self.base = os.path.realpath(tempfile.mkdtemp())
+        self.proj = os.path.join(self.base, "real", "proj")
+        os.makedirs(self.proj)
+        self.link = os.path.join(self.base, "link")
+        os.symlink(os.path.join(self.base, "real"), self.link)
+
+    def test_an_in_project_target_spelled_through_the_link_is_allowed(self):
+        target = os.path.join(self.link, "proj", "config", "x.yaml")
+        self.assertEqual(run_gate(target, cwd=self.proj)[0], ALLOW)
+
+    def test_a_target_the_link_leads_outside_the_project_is_blocked(self):
+        """Negative control: resolving both sides must not open the project's neighbours."""
+        target = os.path.join(self.link, "sibling", "x.yaml")
+        # Only the outcome: the fixture lives under the temp directory, so which of the two
+        # location messages it gets depends on the host.
+        self.assertEqual(run_gate(target, cwd=self.proj)[0], BLOCK)
+
+
 class SecretChecks(unittest.TestCase):
     def test_pem_private_key_blocked(self):
         self.assertEqual(
