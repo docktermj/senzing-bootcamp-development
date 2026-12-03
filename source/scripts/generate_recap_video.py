@@ -101,7 +101,9 @@ Fallbacks, each stated on stderr (INV-111)
   Otherwise stderr names the case (``piper`` not installed for this interpreter, the model
   missing, or its config missing) and the platform engine below is used. Piper speaks a
   scene's ``speech`` when it has one, else its narration, through ``piper_text``: numbers are
-  spelled out outside ``[[ ... ]]``; the captions keep the digits.
+  spelled out outside ``[[ ... ]]``, and the ``PRONUNCIATIONS`` table says the offered
+  languages, Node.js, Senzing and data as listeners expect; the captions keep the text as
+  written.
 * **Piper fails on any scene:** Piper is dropped for the whole video, and every scene is
   re-voiced with the platform engine, so the video never mixes two voices. stderr says so.
 * No speech engine (macOS ``say``, Windows SAPI through PowerShell ``System.Speech``, Linux
@@ -183,7 +185,7 @@ fails on it exits 3; neither writes a clip. It needs no storyboard, Pillow or ff
 that passes it, ``--check`` included, says so in a ``WARNING:`` line on stderr.
 ``--voice-model`` names a local Piper ``.onnx`` model whose ``.onnx.json`` config sits beside
 it (default: ``data/temp/piper-voices/en_US-ljspeech-high.onnx`` under ``--project-root``).
-Source issues: #299, #339, #341, #853, #854, #115.
+Source issues: #299, #339, #341, #853, #854, #115, #116.
 """
 
 from __future__ import annotations
@@ -1047,18 +1049,79 @@ def spell_numbers(text: str) -> str:
     return _NUMBER.sub(words, text)
 
 
+class _KeepEspeakDefault:
+    """The ``PRONUNCIATIONS`` marker for a term that was checked and needs no override."""
+
+    def __repr__(self) -> str:
+        return "KEEP_ESPEAK_DEFAULT"
+
+
+#: A ``PRONUNCIATIONS`` value: the term was checked, and espeak's own reading of it stands.
+KEEP_ESPEAK_DEFAULT = _KeepEspeakDefault()
+
+# ⛔ **Every language the bootcamp offers has an entry, whatever language was chosen.**
+#: How Piper says the terms every bootcamp says (#116): each language the bootcamp offers,
+#: Node.js (the bootcamp names it with TypeScript), Senzing and data. A value is a respelling,
+#: Piper phonemes in ``[[ ... ]]``, or ``KEEP_ESPEAK_DEFAULT``. Every entry applies to every
+#: bootcamp and every Piper voice, whichever language the bootcamper chose. A bootcamper's own
+#: fix belongs in their storyboard's ``speech``, not here.
+PRONUNCIATIONS: Dict[str, object] = {
+    "Python": KEEP_ESPEAK_DEFAULT,
+    "Java": "[[ dʒˈɒvʌ ]]",
+    "C#": "C sharp",          # espeak-ng reads "C#" as "C hash"
+    "Rust": KEEP_ESPEAK_DEFAULT,
+    "TypeScript": KEEP_ESPEAK_DEFAULT,
+    "Node.js": "Node J S",    # espeak-ng reads "Node.js" as "node dot J S"
+    "Senzing": KEEP_ESPEAK_DEFAULT,
+    "data": KEEP_ESPEAK_DEFAULT,
+}
+
+_PRONUNCIATION_BY_TERM = {term.lower(): value for term, value in PRONUNCIATIONS.items()}
+
+#: A table term as a whole word, ignoring case: no letter or digit may touch it on either side.
+#: A possessive ``'s`` or ``’s`` is part of the match, and the boundary then follows the ``s``.
+_PRONUNCIATION_TERM = re.compile(
+    r"(?<![^\W_])(?P<term>"
+    + "|".join(re.escape(t) for t in sorted(PRONUNCIATIONS, key=len, reverse=True))
+    + r")(?P<possessive>['’]s)?(?![^\W_])",
+    re.IGNORECASE)
+
+
+def pronounce(text: str) -> str:
+    """`text` with each ``PRONUNCIATIONS`` term replaced by its override, for Piper only.
+
+    A ``KEEP_ESPEAK_DEFAULT`` term is left as written. A possessive keeps its ``'s`` after a
+    respelling (``C#'s`` -> ``C sharp's``) and becomes a ``z`` inside a phoneme override's
+    brackets (``Java's`` -> ``[[ dʒˈɒvʌz ]]``), so no bare ``'s`` follows a ``]]``. Callers pass
+    text outside ``[[ ... ]]`` spans only; ``piper_text`` does.
+    """
+    def swap(match: "re.Match") -> str:
+        value = _PRONUNCIATION_BY_TERM[match.group("term").lower()]
+        if value is KEEP_ESPEAK_DEFAULT:
+            return match.group(0)
+        spoken = str(value)
+        possessive = match.group("possessive") or ""
+        if possessive and spoken.startswith("[[") and spoken.endswith("]]"):
+            return spoken[:-2].rstrip() + "z ]]"
+        return spoken + possessive
+
+    return _PRONUNCIATION_TERM.sub(swap, text)
+
+
 _PHONEME_SPAN = re.compile(r"(\[\[.*?\]\])", re.S)
 
 
 def piper_text(text: str) -> str:
     """The text Piper is given for `text`: every Piper-only transform, in one place.
 
-    Numbers are spelled out (``spell_numbers``), but only outside ``[[ ... ]]`` phoneme spans,
-    which reach Piper exactly as written. The render and ``--sample`` both speak through it;
-    the captions and the platform engines never see its output.
+    Outside ``[[ ... ]]`` phoneme spans, which reach Piper exactly as written, numbers are
+    spelled out (``spell_numbers``) and then the ``PRONUNCIATIONS`` table is applied
+    (``pronounce``). The render and ``--sample`` both speak through it; the captions and the
+    platform engines never see its output.
     """
     parts = _PHONEME_SPAN.split(text)
-    return "".join(part if i % 2 else spell_numbers(part) for i, part in enumerate(parts))
+    return "".join(part if i % 2 else pronounce(spell_numbers(part))
+                   for i, part in enumerate(parts))
 
 
 def piper_config_path(model: Path) -> Path:

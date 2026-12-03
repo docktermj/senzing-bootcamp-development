@@ -37,6 +37,11 @@ writes at graduation into `docs/bootcamp_recap.mp4`. These tests pin its contrac
   `SAMPLE:` line and exits 0; with Piper out it gives `--check`'s reason, runs no engine, writes
   nothing and exits 2; a Piper failure exits 3 and an unbalanced line exits 1, writing nothing.
   The fake now writes a real 44-byte WAV header, so `--sample` can read the clip's length.
+* **The pronunciation table** (#116): `PRONUNCIATIONS` has an entry for every offered language,
+  Node.js, Senzing and data, C#'s an override. `piper_text` applies it outside `[[ … ]]`, to
+  whole words ignoring case, with a possessive `'s` or `’s` taken into a phoneme override as a
+  `z`. With the Piper fake, Piper's text and `--sample` carry the overrides; a platform engine
+  speaks the narration as written and the caption is unchanged.
 * **`--check` names the voice** (#853): after `Storyboard valid`, one `VOICE:` line read from
   `voice_order`, the render's own ordered choice, in probe mode: Piper (honoring `--voice-model`
   and `--project-root`), a platform engine with why Piper is out, or none, and a pointer at the
@@ -69,7 +74,7 @@ video on failure, burns captions in, never truncates narration, accepts only pro
 images, works offline, and draws the certificate from the recap PDF's fields). It does **not**
 establish the macOS and Windows speech paths, which it covers only by the commands it builds.
 
-Source issues: #299, #339, #341, #372, #580, #853, #115.
+Source issues: #299, #339, #341, #372, #580, #853, #115, #116.
 
 Run:  python3 -m unittest discover -s tests
 """
@@ -2611,6 +2616,195 @@ class TheSampleClip(unittest.TestCase):
             VIDEO.main(["--help"])
         self.assertIn("--sample", out.getvalue())
         self.assertIn("Piper under --sample", squash_comment(out.getvalue()))
+
+
+# --------------------------------------------------------------------------- #
+# The pronunciation table: how Piper says the terms every bootcamp says (#116)
+# --------------------------------------------------------------------------- #
+#: The table's terms: every language the bootcamp offers (bootcamp-preparation's
+#: get_capabilities set), Node.js, which the bootcamp names with TypeScript, Senzing and data.
+TABLE_TERMS = ("Python", "Java", "C#", "Rust", "TypeScript", "Node.js", "Senzing", "data")
+JAVA = "[[ dʒˈɒvʌ ]]"
+JAVA_POSSESSIVE = "[[ dʒˈɒvʌz ]]"
+
+
+def an_override_for(term, value):
+    """Give a "keep espeak's default" `term` an override, so a test can see it matched."""
+    return mock.patch.dict(VIDEO._PRONUNCIATION_BY_TERM, {term.lower(): value})
+
+
+class TheTableCoversTheTermsEveryBootcampSays(unittest.TestCase):
+
+    def test_every_term_has_an_entry(self):
+        self.assertEqual(set(TABLE_TERMS), set(VIDEO.PRONUNCIATIONS))
+
+    def test_c_sharp_is_an_override_not_the_marker(self):
+        self.assertIsNot(VIDEO.KEEP_ESPEAK_DEFAULT, VIDEO.PRONUNCIATIONS["C#"])
+        self.assertIsInstance(VIDEO.PRONUNCIATIONS["C#"], str)
+
+    def test_the_starting_values(self):
+        self.assertEqual(JAVA, VIDEO.PRONUNCIATIONS["Java"])
+        self.assertEqual("C sharp", VIDEO.PRONUNCIATIONS["C#"])
+        self.assertEqual("Node J S", VIDEO.PRONUNCIATIONS["Node.js"])
+        for term in ("Python", "Rust", "TypeScript", "Senzing", "data"):
+            with self.subTest(term=term):
+                self.assertIs(VIDEO.KEEP_ESPEAK_DEFAULT, VIDEO.PRONUNCIATIONS[term])
+
+    def test_each_value_is_an_override_or_the_marker(self):
+        for term, value in VIDEO.PRONUNCIATIONS.items():
+            with self.subTest(term=term):
+                if value is VIDEO.KEEP_ESPEAK_DEFAULT:
+                    continue
+                self.assertIsInstance(value, str)
+                self.assertTrue(value.strip(), "an override is never empty")
+                self.assertIsNone(VIDEO.phoneme_bracket_problem(value))
+
+    def test_it_is_standard_library_only(self):
+        if not hasattr(sys, "stdlib_module_names"):
+            self.skipTest("sys.stdlib_module_names needs Python 3.10 or later")
+        self.assertEqual(set(), modules_reached(VIDEO.pronounce) - set(sys.stdlib_module_names))
+
+
+class PiperTextAppliesTheTable(unittest.TestCase):
+    """`piper_text` applies the table to whole words, ignoring case, outside `[[ … ]]`."""
+
+    def test_a_term_is_replaced_as_a_whole_word_ignoring_case(self):
+        self.assertEqual("In %s, then %s and %s." % (JAVA, JAVA, JAVA),
+                         VIDEO.piper_text("In Java, then java and JAVA."))
+
+    def test_c_sharp_is_matched(self):
+        self.assertEqual("Python, C sharp and C sharp.", VIDEO.piper_text("Python, C# and c#."))
+
+    def test_both_terms_in_typescript_slash_node_js_are_matched(self):
+        self.assertEqual("TypeScript/Node J S.", VIDEO.piper_text("TypeScript/Node.js."))
+        with an_override_for("TypeScript", "Type Script"):
+            self.assertEqual("Type Script/Node J S.", VIDEO.piper_text("TypeScript/Node.js."))
+
+    def test_a_term_touching_a_letter_or_digit_is_unchanged_negative_control(self):
+        with an_override_for("data", "DAY-ta"):
+            self.assertEqual("DAY-ta", VIDEO.piper_text("data"), "the override applies")
+            for text in ("metadata", "dataset", "Javascript", "Javas", "Java8", "2Java",
+                         "C#2", "XC#", "Node.jsx", "bigdata1"):
+                with self.subTest(text=text):
+                    self.assertEqual(VIDEO.spell_numbers(text), VIDEO.piper_text(text))
+
+    def test_text_inside_the_brackets_is_unchanged(self):
+        self.assertEqual("[[ Java C# data ]] and %s" % JAVA,
+                         VIDEO.piper_text("[[ Java C# data ]] and Java"))
+
+    def test_a_keep_default_term_is_left_as_written(self):
+        for text in ("We used Senzing.", "PYTHON and Rust", "the data"):
+            with self.subTest(text=text):
+                self.assertEqual(text, VIDEO.piper_text(text))
+
+    def test_numbers_are_still_spelled(self):
+        self.assertEqual(JAVA + " twenty-one", VIDEO.piper_text("Java 21"))
+
+
+class PiperTextHandlesPossessives(unittest.TestCase):
+    """A term's `'s` or `’s` is part of the match; no bare `'s` is left after a `]]`."""
+
+    def test_a_phoneme_override_takes_a_z_inside_its_brackets(self):
+        for text in ("Java's", "Java’s", "JAVA'S"):
+            with self.subTest(text=text):
+                self.assertEqual("on %s API" % JAVA_POSSESSIVE,
+                                 VIDEO.piper_text("on %s API" % text))
+
+    def test_a_respelling_keeps_its_s(self):
+        self.assertEqual("C sharp's and C sharp’s and Node J S's",
+                         VIDEO.piper_text("C#'s and C#’s and Node.js's"))
+
+    def test_a_keep_default_term_is_unchanged(self):
+        for text in ("Senzing's engine", "Python’s speed", "the data's shape"):
+            with self.subTest(text=text):
+                self.assertEqual(text, VIDEO.piper_text(text))
+
+    def test_no_s_is_left_after_a_closing_bracket(self):
+        text = VIDEO.piper_text("Java's SDK, Java’s docs and Java's.")
+        self.assertNotRegex(text, r"\]\]\s*['’]s")
+        self.assertEqual(3, text.count(JAVA_POSSESSIVE))
+
+
+class TheTableReachesOnlyPiper(unittest.TestCase):
+    """With the Piper fake, Piper's text carries the overrides; nothing else ever sees them."""
+
+    SCENES = [{"type": "title_card", "narration": "We built it in Java's SDK, not C#."},
+              {"type": "tag_line", "narration": "Resolved.",
+               "speech": "Resolved, in TypeScript/Node.js."}]
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        with mock.patch.object(VIDEO, "_find_spec", side_effect=piper_findable):
+            self.piper, _note = VIDEO.find_piper_voice(write_voice(self.root))
+        self.work = self.root / "work"
+        self.work.mkdir()
+
+    def test_piper_text_carries_the_overrides(self):
+        fake = FakeProcesses()
+        with mock.patch.object(VIDEO.subprocess, "run", side_effect=fake.run):
+            VIDEO.voice_with_piper(self.SCENES, self.piper, "ffmpeg", self.work,
+                                   lambda note: None)
+        self.assertEqual([("piper", "We built it in %s SDK, not C sharp." % JAVA_POSSESSIVE),
+                          ("piper", "Resolved, in TypeScript/Node J S.")], fake.calls)
+
+
+@requires_pillow
+class TheTableNeverReachesAPlatformEngineOrACaption(unittest.TestCase):
+    """The whole render (encode stubbed): a platform engine speaks the narration as written,
+    and the caption is unchanged, whichever engine speaks."""
+
+    NARRATION = ["We built it in Java's SDK, not C#.", "Then TypeScript/Node.js."]
+    render = PiperComesFirstInTheRender.render
+
+    def setUp(self):
+        self.plan = None
+        self.platform_lookups = 0
+        self.project = Project(a_storyboard([
+            {"type": "title_card", "duration": 1, "narration": self.NARRATION[0], "module": "A"},
+            {"type": "title_card", "duration": 1, "narration": self.NARRATION[1], "module": "B"},
+        ]))
+        self.addCleanup(self.project.close)
+
+    def test_a_platform_engine_speaks_the_narration_without_overrides(self):
+        fake = FakeProcesses()
+        self.render(fake, finder=piper_missing)
+        self.assertEqual([("platform", n) for n in self.NARRATION], fake.calls)
+        self.assertEqual(self.NARRATION, [ps.caption for ps in self.plan])
+
+    def test_piper_speaks_the_overrides_and_the_caption_is_unchanged(self):
+        fake = FakeProcesses()
+        self.render(fake)
+        self.assertEqual([("piper", "We built it in %s SDK, not C sharp." % JAVA_POSSESSIVE),
+                          ("piper", "Then TypeScript/Node J S.")], fake.calls)
+        self.assertEqual(self.NARRATION, [ps.caption for ps in self.plan])
+
+
+class TheSampleClipAppliesTheTable(unittest.TestCase):
+    """`--sample` speaks through `piper_text`, so a listening check hears the table."""
+
+    setUp = TheSampleClip.setUp
+    sample = TheSampleClip.sample
+
+    def test_sample_applies_the_table(self):
+        code, _out, err, fake = self.sample("Java's SDK, C# and Node.js")
+        self.assertEqual(0, code, err)
+        self.assertEqual([("piper", "%s SDK, C sharp and Node J S" % JAVA_POSSESSIVE)],
+                         fake.calls)
+
+    def test_a_keep_default_term_reaches_piper_as_written_negative_control(self):
+        code, _out, err, fake = self.sample("Senzing and Python")
+        self.assertEqual(0, code, err)
+        self.assertEqual([("piper", "Senzing and Python")], fake.calls)
+
+
+class TheDocstringNamesTheTable(unittest.TestCase):
+
+    def test_the_piper_fallback_names_it(self):
+        doc = squash_comment(VIDEO.__doc__)
+        self.assertIn("the PRONUNCIATIONS table says the offered languages, Node.js, "
+                      "Senzing and data as listeners expect", doc)
 
 
 # --------------------------------------------------------------------------- #
