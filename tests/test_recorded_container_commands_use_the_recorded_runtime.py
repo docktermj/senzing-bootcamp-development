@@ -11,15 +11,17 @@ What these tests pin:
 
 1. **No shipped skill says `docker exec`, `docker cp` or `docker start`** outside ``EXEMPT``, which
    is empty. Matching is wrap-aware (INV-346), so `docker` at a line end and `exec` on the next line
-   is still caught. The route name "the `docker` path" and Module 2 Option 1's creation
-   (`docker run`, `--runtime docker`) are not commands on a recorded container and do not match.
+   is still caught. The route name "the `docker` path" and a container's creation (`run`,
+   `--runtime`) are not commands on a recorded container and do not match.
 2. **Each site that was fixed names the record it dispatches on** and cites INV-195:
    `graduation/database-backup.md`'s dump and restore, Module 2 Option 1, and both Module 3b
    teardown statements.
 3. **The backup probes for `cp` first**: `<runtime> cp --help` comes before the dump, and a runtime
    with no `cp` takes the existing "If the backup cannot be produced" path (INV-094).
-4. **Option 1's creation is unchanged**: it still runs `docker run` and names its container with
-   `--runtime docker`, since no runtime is recorded before the container exists.
+4. **Option 1's creation uses the runtime the probe chose** (#110): it runs `<pg-runtime> run` and
+   names its container with `--runtime <pg-runtime>`. Nothing is recorded before the container
+   exists, so `<pg-runtime>` there is the runtime SDK setup's container-runtime probe chose, and
+   the same value is then recorded.
 
 Negative controls: a planted `docker exec` line, and one wrapped across two lines, fail the scan;
 each site with its old `docker` command put back fails its own check.
@@ -130,7 +132,7 @@ def backup_problems(text):
 
 def option_1_problems(text):
     try:
-        option = between(text, "**Option 1 — PostgreSQL in a Docker container:**", "**Option 2")
+        option = between(text, "**Option 1 — PostgreSQL in a container:**", "**Option 2")
     except ValueError:
         return ["Option 1 not found"]
     problems = []
@@ -141,13 +143,13 @@ def option_1_problems(text):
                                 "entry records (INV-195; an entry with no `runtime` means `docker`)"),
         ("the record after step 2", "From here on, `<pg-runtime>` is that recorded `runtime` "
                                     "(INV-195)"),
-        ("the ready check", "`<pg-runtime> exec <pg-container> pg_isready`"),
+        ("the ready check", "`<pg-runtime> exec <pg-container> pg_isready -U senzing`"),
         ("the container route's psql", "<pg-runtime> exec -i <pg-container> psql -U senzing -d G2 "
                                        "< database/szcore-schema-postgresql-create.sql"),
         ("the native route's psql", "<pg-runtime> exec -i <pg-container> psql -U senzing -d G2 "
                                     "< \"<schema path from MCP>\""),
-        ("the creation", "docker run -d --name <pg-container>"),
-        ("the creation's name", "container-name bootcamp-postgres --runtime docker"),
+        ("the creation", "<pg-runtime> run -d --name <pg-container>"),
+        ("the creation's name", "container-name bootcamp-postgres --runtime <pg-runtime>"),
         ("the SDK container's copy", "<runtime> cp \"<sdk-container>:<schema path from MCP>\""),
     ):
         if needle not in body:
@@ -261,10 +263,13 @@ class Option1DispatchesOnTheRecordedRuntime(unittest.TestCase):
         self.assertIn("Option 1: the container route's psql", problems)
         self.assertIn("Option 1: the native route's psql", problems)
 
-    def test_negative_control_the_creation_changed(self):
-        text = read(MODULE_2).replace("docker run -d --name <pg-container>",
-                                      "<pg-runtime> run -d --name <pg-container>")
+    def test_negative_control_the_old_docker_creation(self):
+        text = read(MODULE_2).replace("<pg-runtime> run -d --name <pg-container>",
+                                      "docker run -d --name <pg-container>")
         self.assertIn("Option 1: the creation", option_1_problems(text))
+        text = read(MODULE_2).replace("container-name bootcamp-postgres --runtime <pg-runtime>",
+                                      "container-name bootcamp-postgres --runtime docker")
+        self.assertIn("Option 1: the creation's name", option_1_problems(text))
 
 
 class TheTeardownDispatchesOnTheRecordedRuntime(unittest.TestCase):

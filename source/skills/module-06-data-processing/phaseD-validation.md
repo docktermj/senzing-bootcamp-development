@@ -243,7 +243,7 @@ the same real-world person or organization. Check cross-source matches and spot-
 single-source entities to confirm no cross-source matches were missed.
 
 This is validation work only — do **not** produce a visualization here. All results and
-cross-source relationship visualization is offered once, in Module 7 (Query, Visualize and
+cross-source relationship visualization is offered once, in Module 7 (Query, Visualize, and
 Discover), where it is delivered as tabs of the single interactive app (Entity Graph — including
 its relationship-subgraph mode — and Cross-Source) rather than a separate static page (INV-104). Module 6 no longer offers a
 cross-source visualization, to avoid a duplicate/misplaced offer.
@@ -367,7 +367,7 @@ Record the validation findings:
 - This becomes the baseline for comparison
 
 The entity counts, match statistics and sample resolved entities are the **Merge Statistics** tab of
-the app offered in the **Query, Visualize and Discover** module (Module 7, Step 3c — the consolidated
+the app offered in the **Query, Visualize, and Discover** module (Module 7, Step 3c — the consolidated
 visualization gate), where all results visualization lives — Module 6 does not offer it, to avoid a
 duplicate offer. Module 6 offers **no** visualization at all: the cross-source relationship view
 (step 23) is also delivered in Module 7's single interactive app (INV-104), as its **Entity Graph**

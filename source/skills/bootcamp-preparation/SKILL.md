@@ -29,7 +29,8 @@ journey map yet — it is the module that *produces* the selection that drives t
 the first content module onward. Do the administrative parts quietly (INV-012); ask the setup
 questions one 👉 at a time.
 
-Present the banner, then run the steps in order.
+Present the banner, in its `text` fence as `../bootcamp-onboarding/ground-rules.md` → "Module start
+banners and transitions" requires, then run the steps in order.
 
 ```text
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -57,10 +58,10 @@ The **State token** column is the exact value to write into `selected_modules` a
 | 7 | Data collection | Required | `data_collection` | `module-04-data-collection` |
 | 8 | Data Quality, Mapping, and Transformation | Required — Requires "Data collection" | `data_quality_mapping` | `module-05-data-quality-mapping` |
 | 9 | Data processing | Required — Requires "Data Quality, Mapping, and Transformation" | `data_processing` | `module-06-data-processing` |
-| 10 | Query, Visualize and Discover | Required — Requires "Data processing" | `query_visualize_discover` | `module-07-query-visualize-discover` |
-| 11 | Bootcamp graduation | Required — Requires "Query, Visualize and Discover" | `graduation` | `graduation` |
+| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" | `query_visualize_discover` | `module-07-query-visualize-discover` |
+| 11 | Bootcamp graduation | Required — Requires "Query, Visualize, and Discover" | `graduation` | `graduation` |
 
-Because **Bootcamp graduation is required** and it requires "Query, Visualize and Discover", which requires
+Because **Bootcamp graduation is required** and it requires "Query, Visualize, and Discover", which requires
 "Data processing", which requires "Data Quality, Mapping, and Transformation", which requires "Data collection", that
 whole downstream chain is always included. So the genuinely deselectable modules are exactly three:
 **Entity Resolution Concepts**, **System verification**, and **Truth Set visualization** (and
@@ -159,7 +160,7 @@ Apply the prerequisite rules when recording the selection:
 
 - All Required modules are always included. Name them exactly as the module table above spells them
   — Bootcamp preparation, Discover the Business Problem, SDK setup, Data collection, **Data Quality,
-  Mapping, and Transformation**, Data processing, **Query, Visualize and Discover**, Bootcamp
+  Mapping, and Transformation**, Data processing, **Query, Visualize, and Discover**, Bootcamp
   graduation —
   never an abbreviation, since these names are what the bootcamper reads here and in every later
   journey map and transition question (INV-079).
@@ -475,8 +476,8 @@ suppressed, so an honored preference is visible rather than looking like a quest
 ⛔ **Two details in that template are load-bearing; do not "tidy" either one.**
 
 - **The module list is separated by semicolons, not commas.** Two display names contain internal
-  commas — *Data Quality, Mapping, and Transformation* and *Query, Visualize and Discover* — so a
-  comma-separated Core list reads as **fourteen** modules instead of eleven. This is the same reason
+  commas — *Data Quality, Mapping, and Transformation* and *Query, Visualize, and Discover* — so a
+  comma-separated Core list reads as **fifteen** modules instead of eleven. This is the same reason
   `generate_recap_pdf.py`'s `--check --expect-modules` takes a semicolon-separated list. The names
   themselves must stay verbatim (INV-079), so the separator is the only place this can be fixed.
 - **The label is "Programming language", never the bare "Language"** — the rule stated in Step 4

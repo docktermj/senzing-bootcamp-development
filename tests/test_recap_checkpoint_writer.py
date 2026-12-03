@@ -70,7 +70,7 @@ def load_module():
 class CheckpointProject:
     """A temp directory shaped like an active bootcamp project."""
 
-    def __init__(self, active=True, module_name="Query, Visualize and Discover"):
+    def __init__(self, active=True, module_name="Query, Visualize, and Discover"):
         self.active = active
         self.module_name = module_name
 

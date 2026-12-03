@@ -26,6 +26,17 @@ writes at graduation into `docs/bootcamp_recap.mp4`. These tests pin its contrac
   the negative control); numbers are spelled out in Piper's text only; and the default voice is
   the public-domain `en_US-ljspeech-high`, never a `ryan`, `hfc_*` or `lessac` voice. Piper
   1.8.0 itself is never installed or run by these tests.
+* **The spoken form** (#115): a scene's optional `speech` is what Piper speaks, through
+  `piper_text` (numbers spelled out outside `[[ … ]]`); a scene without it speaks its
+  narration. A platform engine, a Piper failure's re-voice and the no-voice estimate all read
+  the narration, and no platform engine's text holds a `[[`; the caption stays the caption or
+  the narration. An unbalanced `[[` or `]]` in `speech` is an `INVALID:` naming
+  `scenes[<i>].speech`, on `--check` and on a render, and `--schema` lists the field.
+* **`--sample "<text>"`** (#115) voices one line with the Piper fake and the render's own
+  arguments into `data/temp/video-check/sample-<n>.wav`, the next free number, prints the
+  `SAMPLE:` line and exits 0; with Piper out it gives `--check`'s reason, runs no engine, writes
+  nothing and exits 2; a Piper failure exits 3 and an unbalanced line exits 1, writing nothing.
+  The fake now writes a real 44-byte WAV header, so `--sample` can read the clip's length.
 * **`--check` names the voice** (#853): after `Storyboard valid`, one `VOICE:` line read from
   `voice_order`, the render's own ordered choice, in probe mode: Piper (honoring `--voice-model`
   and `--project-root`), a platform engine with why Piper is out, or none, and a pointer at the
@@ -58,7 +69,7 @@ video on failure, burns captions in, never truncates narration, accepts only pro
 images, works offline, and draws the certificate from the recap PDF's fields). It does **not**
 establish the macOS and Windows speech paths, which it covers only by the commands it builds.
 
-Source issues: #299, #339, #341, #372, #580, #853.
+Source issues: #299, #339, #341, #372, #580, #853, #115.
 
 Run:  python3 -m unittest discover -s tests
 """
@@ -1855,7 +1866,13 @@ class FakeProcesses:
         self.calls.append((who, text))
         if who == "piper" and self.piper_fails_on and self.piper_fails_on in text:
             return subprocess.CompletedProcess(argv, 1, stdout=b"", stderr=b"piper fell over")
-        Path(wav).write_bytes(b"\0" * 44 + struct.pack("<h", marker) * 4800)
+        # A real 44-byte WAV header (#115: `--sample` reads the clip's length from it), so
+        # the fake decode's `[44:]` still hands back exactly the marker samples.
+        with wave.open(wav, "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(VIDEO.AUDIO_RATE)
+            out.writeframes(struct.pack("<h", marker) * 4800)
         return subprocess.CompletedProcess(argv, 0, stdout=b"", stderr=b"")
 
     def who(self):
@@ -2222,6 +2239,378 @@ class PiperComesFirstInTheRender(unittest.TestCase):
         self.assertEqual(["Voice: none (--no-voice)", "Music: yes"], lines)
         self.assertEqual([], fake.calls)
         self.assertNotIn("Piper", err)
+
+
+# --------------------------------------------------------------------------- #
+# The spoken form: `speech` is what Piper speaks; nothing else reads it (#115)
+# --------------------------------------------------------------------------- #
+#: A spoken form with phonemes and a number on both sides of the brackets.
+PHONEMES = "[[ sˈɛnzɪŋ; 2 ]]"
+SPEECH = "We used Senzing, " + PHONEMES + ", on 10,000 records."
+SPEECH_FOR_PIPER = "We used Senzing, " + PHONEMES + ", on ten thousand records."
+
+
+def phoneme_leaks(calls):
+    """The (engine, text) calls that are not Piper's and carry a `[[`."""
+    return [(who, text) for who, text in calls if who != "piper" and "[[" in text]
+
+
+class PiperTextHoldsEveryPiperTransform(unittest.TestCase):
+    """`piper_text` is pure: numbers spelled out outside `[[ … ]]`, the spans as written."""
+
+    def test_numbers_outside_the_brackets_are_spelled(self):
+        self.assertEqual(SPEECH_FOR_PIPER, VIDEO.piper_text(SPEECH))
+
+    def test_numbers_inside_the_brackets_are_kept_negative_control(self):
+        self.assertIn("2", VIDEO.piper_text("[[ 2 ]] and 2"))
+        self.assertEqual("[[ 2 ]] and two", VIDEO.piper_text("[[ 2 ]] and 2"))
+        self.assertEqual("two and two", VIDEO.piper_text("2 and 2"),
+                         "without brackets it is spell_numbers")
+
+    def test_without_brackets_it_is_spell_numbers(self):
+        for text in ("All 1,540 records loaded into 1,310 entities.", "CORD2 and v4", "plain"):
+            with self.subTest(text=text):
+                self.assertEqual(VIDEO.spell_numbers(text), VIDEO.piper_text(text))
+
+    def test_two_spans_are_both_kept(self):
+        self.assertEqual("[[ a 1 ]] three [[ b 2 ]]", VIDEO.piper_text("[[ a 1 ]] 3 [[ b 2 ]]"))
+
+
+class PiperSpeaksTheSpokenForm(unittest.TestCase):
+    """`voice_with_piper` with the Piper fake: `speech` when a scene has it, else `narration`."""
+
+    SCENES = [{"type": "title_card", "narration": "We used Senzing on 10,000 records.",
+               "speech": SPEECH},
+              {"type": "counter", "narration": "At 3.5 a second."},
+              {"type": "tag_line", "narration": "Resolved.", "speech": "Resolved, at last."}]
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        with mock.patch.object(VIDEO, "_find_spec", side_effect=piper_findable):
+            self.piper, _note = VIDEO.find_piper_voice(write_voice(self.root))
+        self.work = self.root / "work"
+        self.work.mkdir()
+
+    def test_piper_gets_speech_spelled_and_narration_otherwise(self):
+        fake = FakeProcesses()
+        with mock.patch.object(VIDEO.subprocess, "run", side_effect=fake.run):
+            voices = VIDEO.voice_with_piper(self.SCENES, self.piper, "ffmpeg", self.work,
+                                            lambda note: None)
+        self.assertEqual(3, len(voices))
+        self.assertEqual([("piper", SPEECH_FOR_PIPER),
+                          ("piper", "At three point five a second."),
+                          ("piper", "Resolved, at last.")], fake.calls)
+
+    def test_a_scene_without_speech_speaks_its_narration_negative_control(self):
+        scenes = [{k: v for k, v in s.items() if k != "speech"} for s in self.SCENES]
+        fake = FakeProcesses()
+        with mock.patch.object(VIDEO.subprocess, "run", side_effect=fake.run):
+            VIDEO.voice_with_piper(scenes, self.piper, "ffmpeg", self.work, lambda note: None)
+        self.assertEqual(["We used Senzing on ten thousand records.",
+                          "At three point five a second.", "Resolved."],
+                         [text for _who, text in fake.calls])
+
+
+@requires_pillow
+class TheSpokenFormReachesOnlyPiper(unittest.TestCase):
+    """The whole render (encode stubbed): Piper speaks `speech`; a platform engine and the
+    no-voice estimate use `narration`; the caption never shows `speech` (INV-342)."""
+
+    NARRATION = ["We loaded 10,000 records into Senzing.", "At 3.5 a second."]
+    #: The same stubbed render `PiperComesFirstInTheRender` uses, without inheriting its tests.
+    render = PiperComesFirstInTheRender.render
+
+    def setUp(self):
+        self.plan = None
+        self.platform_lookups = 0
+        self.board = a_storyboard([
+            {"type": "title_card", "duration": 1, "narration": self.NARRATION[0],
+             "speech": SPEECH, "module": "A"},
+            {"type": "title_card", "duration": 1, "narration": self.NARRATION[1],
+             "module": "B"},
+        ])
+        self.project = Project(self.board)
+        self.addCleanup(self.project.close)
+
+    def test_piper_speaks_speech_and_the_caption_is_the_narration(self):
+        fake = FakeProcesses()
+        lines, _err = self.render(fake)
+        self.assertEqual("Voice: Piper (en_US-ljspeech-high) (2 of 2 scenes narrated)", lines[0])
+        self.assertEqual([("piper", SPEECH_FOR_PIPER), ("piper", "At three point five a second.")],
+                         fake.calls)
+        self.assertEqual(self.NARRATION, [ps.caption for ps in self.plan],
+                         "a scene with speech and no caption burns in its narration")
+
+    def test_a_platform_engine_speaks_every_narration(self):
+        fake = FakeProcesses()
+        lines, _err = self.render(fake, finder=piper_missing)
+        self.assertEqual("Voice: fake-platform (2 of 2 scenes narrated)", lines[0])
+        self.assertEqual(["platform", "platform"], fake.who())
+        self.assertEqual(self.NARRATION, [text for _who, text in fake.calls])
+        self.assertEqual([], phoneme_leaks(fake.calls), "no engine text holds a [[")
+        self.assertEqual(self.NARRATION, [ps.caption for ps in self.plan])
+
+    def test_a_piper_failure_re_voices_from_the_narration(self):
+        fake = FakeProcesses(piper_fails_on="three point five")
+        self.render(fake)
+        self.assertEqual([("platform", self.NARRATION[0]), ("platform", self.NARRATION[1])],
+                         fake.calls[-2:])
+        self.assertEqual([], phoneme_leaks(fake.calls))
+
+    def test_the_no_voice_estimate_reads_the_narration(self):
+        self.board["scenes"][0]["speech"] = " ".join(["word"] * 200)
+        self.project.storyboard_path.write_text(json.dumps(self.board), encoding="utf-8")
+        self.render(FakeProcesses(), "--no-voice")
+        self.assertEqual([VIDEO.estimated_narration_seconds(n) for n in self.NARRATION],
+                         [ps.narration_seconds for ps in self.plan])
+
+    def test_an_explicit_caption_still_wins(self):
+        self.board["scenes"][0]["caption"] = "Ten thousand records."
+        self.project.storyboard_path.write_text(json.dumps(self.board), encoding="utf-8")
+        self.render(FakeProcesses())
+        self.assertEqual(["Ten thousand records.", self.NARRATION[1]],
+                         [ps.caption for ps in self.plan])
+
+    def test_the_leak_check_catches_a_phoneme_negative_control(self):
+        self.assertEqual([("platform", SPEECH)],
+                         phoneme_leaks([("piper", SPEECH), ("platform", SPEECH)]))
+
+
+class TheSpokenFormIsValidated(unittest.TestCase):
+    """An unbalanced `[[` or `]]` in `speech` is an error naming `scenes[<i>].speech`, in
+    `validate_storyboard`, which `--check` and the render share."""
+
+    UNBALANCED = ("Say [[ sˈɛnzɪŋ", "Say sˈɛnzɪŋ ]]", "]] [[ x ]]", "[[ a [[ b ]]",
+                  "[[ a ]] and [[ b")
+    BALANCED = ("Say [[ sˈɛnzɪŋ ]] now.", "[[ a ]] and [[ b; c ]]", "No brackets at all.",
+                "One [ bracket ] is not a span.")
+
+    def errors_for(self, speech, index=2):
+        board = a_storyboard()
+        board["scenes"][index]["speech"] = speech
+        with tempfile.TemporaryDirectory() as root:
+            return VIDEO.validate_storyboard(board, Path(root))
+
+    def test_unbalanced_brackets_name_the_field(self):
+        for speech in self.UNBALANCED:
+            with self.subTest(speech=speech):
+                errors = self.errors_for(speech)
+                self.assertEqual(1, len(errors), errors)
+                self.assertTrue(errors[0].startswith("scenes[2].speech: unbalanced "), errors)
+
+    def test_balanced_brackets_are_accepted_negative_control(self):
+        for speech in self.BALANCED:
+            with self.subTest(speech=speech):
+                self.assertEqual([], self.errors_for(speech))
+
+    def test_speech_must_be_text(self):
+        for speech in ("", 7, ["a"]):
+            with self.subTest(speech=speech):
+                self.assertEqual(["scenes[2].speech: must be a non-empty string"],
+                                 self.errors_for(speech))
+
+    def test_check_reports_invalid_and_exits_1(self):
+        board = a_planned_storyboard()
+        board["scenes"][3]["speech"] = "Say [[ sˈɛnzɪŋ"
+        project = Project(board)
+        self.addCleanup(project.close)
+        write_progress(project.root)
+        code, out, err = run_main("--storyboard", str(project.storyboard_path),
+                                  "--project-root", str(project.root), "--check")
+        self.assertEqual(1, code)
+        self.assertIn("INVALID: scenes[3].speech: unbalanced '[['", err)
+        self.assertNotIn("VOICE:", out)
+
+    def test_check_passes_with_balanced_speech_negative_control(self):
+        board = a_planned_storyboard()
+        board["scenes"][3]["speech"] = "Say [[ sˈɛnzɪŋ ]]"
+        project = Project(board)
+        self.addCleanup(project.close)
+        write_progress(project.root)
+        code, out, err = run_main("--storyboard", str(project.storyboard_path),
+                                  "--project-root", str(project.root), "--check")
+        self.assertEqual(0, code, err)
+        self.assertIn("Storyboard valid", out)
+
+    def test_a_render_exits_1_and_writes_nothing(self):
+        board = a_storyboard()
+        board["scenes"][0]["speech"] = "]] backwards [["
+        project = Project(board)
+        self.addCleanup(project.close)
+        code, _out, err = run_main("--storyboard", str(project.storyboard_path),
+                                   "--output", str(project.output),
+                                   "--project-root", str(project.root), "--no-voice")
+        self.assertEqual(1, code)
+        self.assertIn("INVALID: scenes[0].speech: unbalanced ']]'", err)
+        self.assertEqual([], project.written())
+
+
+class TheSchemaDocumentsSpeech(unittest.TestCase):
+
+    def test_schema_lists_speech_as_optional(self):
+        code, out, _err = run_main("--schema")
+        self.assertEqual(0, code)
+        speech = json.loads(out)["every_scene"]["speech"]
+        self.assertEqual("text", speech["kind"])
+        self.assertFalse(speech["required"])
+        for words in ("Piper", "[[", "other engines speak the narration"):
+            with self.subTest(words=words):
+                self.assertIn(words, speech["help"])
+
+    def test_the_docstring_storyboard_section_names_it(self):
+        doc = VIDEO.__doc__
+        storyboard = squash_comment(doc[doc.index("Storyboard format"):doc.index("Fallbacks,")])
+        self.assertIn("An optional speech is what Piper speaks in place of the narration",
+                      storyboard)
+        self.assertIn("the caption never shows it", storyboard)
+
+
+# --------------------------------------------------------------------------- #
+# --sample voices one line with Piper (#115)
+# --------------------------------------------------------------------------- #
+class TheSampleClip(unittest.TestCase):
+    """`--sample "<text>"` with the Piper fake: no storyboard, no Pillow, no ffmpeg."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self.check_dir = self.root / "data" / "temp" / "video-check"
+
+    def sample(self, text, *flags, fake=None, finder=piper_findable, voice=True, config=True):
+        write_voice(self.root, model=voice, config=config)
+        fake = fake or FakeProcesses()
+        platform = mock.Mock(side_effect=AssertionError("--sample looked for a platform engine"))
+        with mock.patch.object(VIDEO, "_find_spec", side_effect=finder), \
+                mock.patch.object(VIDEO, "find_speech_engine", platform), \
+                mock.patch.object(VIDEO, "find_ffmpeg",
+                                  side_effect=AssertionError("--sample needs no ffmpeg")), \
+                mock.patch.object(VIDEO.subprocess, "run", side_effect=fake.run):
+            code, out, err = run_main("--sample", text, "--project-root", str(self.root),
+                                      "--storyboard", str(self.root / "no-storyboard.json"),
+                                      *flags)
+        return code, out, err, fake
+
+    def clips(self):
+        return sorted(p.name for p in self.check_dir.iterdir()) if self.check_dir.exists() else []
+
+    def test_two_runs_write_sample_1_then_sample_2(self):
+        code, out, err, fake = self.sample(SPEECH)
+        self.assertEqual(0, code, err)
+        first = self.check_dir / "sample-1.wav"
+        self.assertEqual("SAMPLE: %s (0.1 s, Piper (en_US-ljspeech-high))\n" % first, out)
+        code, out, err, _fake = self.sample("Sen-zing")
+        self.assertEqual(0, code, err)
+        self.assertEqual("SAMPLE: %s (0.1 s, Piper (en_US-ljspeech-high))\n"
+                         % (self.check_dir / "sample-2.wav"), out)
+        self.assertEqual(["sample-1.wav", "sample-2.wav"], self.clips())
+        with wave.open(str(first), "rb") as clip:
+            self.assertEqual(4800, clip.getnframes())
+
+    def test_the_next_free_number_fills_a_gap(self):
+        self.check_dir.mkdir(parents=True)
+        (self.check_dir / "sample-1.wav").write_bytes(b"kept")
+        (self.check_dir / "sample-3.wav").write_bytes(b"kept")
+        code, out, _err, _fake = self.sample("Sen-zing")
+        self.assertEqual(0, code)
+        self.assertIn(str(self.check_dir / "sample-2.wav"), out)
+        self.assertEqual(b"kept", (self.check_dir / "sample-1.wav").read_bytes())
+
+    def test_piper_gets_piper_text_and_the_renders_arguments(self):
+        model = self.root / VIDEO.DEFAULT_VOICE_MODEL
+        seen = []
+        fake = FakeProcesses()
+
+        def run(argv, **kw):
+            seen.append([str(a) for a in argv])
+            return fake.run(argv, **kw)
+
+        fake_run = types.SimpleNamespace(run=run, calls=fake.calls)
+        self.sample(SPEECH, fake=fake_run)
+        self.assertEqual([("piper", SPEECH_FOR_PIPER)], fake.calls)
+        argv = seen[0]
+        self.assertEqual([sys.executable, "-m", "piper", "-m", str(model),
+                          "-c", str(model) + ".json"], argv[:7])
+        self.assertEqual(["--length-scale", VIDEO.PIPER_LENGTH_SCALE,
+                          "--sentence-silence", VIDEO.PIPER_SENTENCE_SILENCE], argv[-4:])
+
+    def test_voice_model_is_honored(self):
+        other = write_voice(self.root, rel="voices/en_GB-alba-medium.onnx")
+        code, out, err, _fake = self.sample("Sen-zing", "--voice-model", str(other),
+                                            voice=False, config=False)
+        self.assertEqual(0, code, err)
+        self.assertTrue(out.endswith("(0.1 s, Piper (en_GB-alba-medium))\n"), out)
+
+    def test_piper_out_writes_nothing_and_exits_2(self):
+        code, out, err, fake = self.sample("Sen-zing", finder=piper_missing)
+        self.assertEqual(2, code)
+        self.assertEqual("", out)
+        self.assertIn("Piper (piper-tts) is not installed for %s" % sys.executable, err)
+        self.assertNotIn("using the platform speech engine", err)
+        self.assertIn("no clip written", err)
+        self.assertEqual([], fake.calls, "no engine stands in")
+        self.assertFalse(self.check_dir.exists())
+
+    def test_the_reason_is_the_one_check_gives(self):
+        model = self.root / VIDEO.DEFAULT_VOICE_MODEL
+        _code, _out, err, _fake = self.sample("Sen-zing", voice=False, config=False)
+        self.assertIn("no Piper voice model at %s" % model, err)
+        with mock.patch.object(VIDEO, "_find_spec", side_effect=piper_findable):
+            check = VIDEO.voice_plan_lines(False, model)[0]
+        self.assertIn("no Piper voice model at %s" % model, check)
+        _code, _out, err, _fake = self.sample("Sen-zing", config=False)
+        self.assertIn("has no config beside it", err)
+        self.assertFalse(self.check_dir.exists())
+
+    def test_a_piper_that_succeeds_exits_0_negative_control(self):
+        code, _out, _err, fake = self.sample("Sen-zing")
+        self.assertEqual(0, code)
+        self.assertEqual(["piper"], fake.who())
+
+    def test_no_voice_keeps_piper_out(self):
+        code, _out, err, fake = self.sample("Sen-zing", "--no-voice")
+        self.assertEqual(2, code)
+        self.assertIn("Piper is out: --no-voice", err)
+        self.assertEqual([], fake.calls)
+        self.assertFalse(self.check_dir.exists())
+
+    def test_a_piper_failure_exits_3_and_writes_nothing(self):
+        code, out, err, _fake = self.sample("Sen-zing", fake=FakeProcesses(piper_fails_on="zing"))
+        self.assertEqual(3, code)
+        self.assertEqual("", out)
+        self.assertIn("could not voice the line", err)
+        self.assertEqual([], self.clips())
+
+    def test_an_unbalanced_line_exits_1_before_piper_runs(self):
+        for text in ("[[ sˈɛnzɪŋ", "sˈɛnzɪŋ ]]", "  "):
+            with self.subTest(text=text):
+                code, _out, err, fake = self.sample(text)
+                self.assertEqual(1, code)
+                self.assertIn("INVALID: --sample: ", err)
+                self.assertEqual([], fake.calls)
+        self.assertFalse(self.check_dir.exists())
+
+    def test_usage_and_exit_codes_document_it(self):
+        doc = VIDEO.__doc__
+        usage = doc[doc.index("Usage::"):]
+        self.assertIn('[--sample "<text>"]', usage)
+        self.assertIn("data/temp/video-check/sample-<n>.wav", usage)
+        self.assertIn("SAMPLE: <path> (<seconds> s, <voice>)", usage)
+        exits = doc[doc.index("Exit codes\n"):doc.index("Usage::")]
+        for line in ("Under ``--sample``: an empty line, or an unbalanced",
+                     "Under ``--sample``: Piper is out",
+                     "Under ``--sample``: Piper failed to voice the line"):
+            with self.subTest(line=line):
+                self.assertIn(line, re.sub(r"\s+", " ", exits))
+
+    def test_the_cli_help_names_it(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            VIDEO.main(["--help"])
+        self.assertIn("--sample", out.getvalue())
+        self.assertIn("Piper under --sample", squash_comment(out.getvalue()))
 
 
 # --------------------------------------------------------------------------- #

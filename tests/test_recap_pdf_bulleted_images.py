@@ -95,7 +95,7 @@ def recap_text(image_lines, extra_actions=()):
         "",
         "**Bootcamper:** Ada Lovelace",
         "",
-        "## Query, Visualize and Discover",
+        "## Query, Visualize, and Discover",
         "",
         "### Information Shared",
         "",

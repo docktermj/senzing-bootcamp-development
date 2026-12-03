@@ -82,7 +82,7 @@ numbered step. Hold `integration_targets` and `deployment_target` (plus `cloud_p
 applies), then write them together below.
 
 First, software integration. Before asking, say as a statement: "If you name a system, the Query,
-Visualize and Discover module offers to export your resolved results in that system's import
+Visualize, and Discover module offers to export your resolved results in that system's import
 format." Module 7's step 4e (`../module-07-query-visualize-discover/phase2b-discover.md`) is where
 this answer is acted on.
 

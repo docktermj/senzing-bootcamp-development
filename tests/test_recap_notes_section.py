@@ -68,7 +68,7 @@ MODULES = """# Senzing Bootcamp Recap
 **Files produced:** `docs/problem-statement.md`
 **Why it matters:** every later choice traces back to it.
 
-## Query, Visualize and Discover — 2026-08-16
+## Query, Visualize, and Discover — 2026-08-16
 
 ### Objectives
 
@@ -114,7 +114,7 @@ MARKERIDEA we could map the vendor file's dba_name as a second NAME rather than 
 ### Question: does whyEntities need a flag?
 
 **Captured:** 2026-08-16T11:00:00-05:00
-**Module:** Query, Visualize and Discover
+**Module:** Query, Visualize, and Discover
 **Type:** question
 
 MARKERQUESTION does whyEntities need a flag I have not set?
@@ -204,7 +204,7 @@ class TheNotesAreParsedButAreNeverAModule(unittest.TestCase):
     def test_the_notes_do_not_become_module_sections(self):
         titles = [m.title for m in self.recap.modules]
         self.assertEqual(
-            ["Discover the Business Problem", "Query, Visualize and Discover"], titles)
+            ["Discover the Business Problem", "Query, Visualize, and Discover"], titles)
         self.assertNotIn(NOTES_TITLE, titles)
 
     def test_the_notes_are_parsed_into_their_own_field(self):
@@ -235,7 +235,7 @@ class TheNotesAreParsedButAreNeverAModule(unittest.TestCase):
         """INV-100 — the certificate cites modules completed, and a note is not one."""
         _, _, labels = GEN._cert_fields(self.recap)
         self.assertEqual(
-            ["Discover the Business Problem", "Query, Visualize and Discover"], labels)
+            ["Discover the Business Problem", "Query, Visualize, and Discover"], labels)
 
     def test_check_never_demands_the_module_subsections_of_the_notes(self):
         """A recap whose only "defect" is that notes are present reports zero problems."""
@@ -245,7 +245,7 @@ class TheNotesAreParsedButAreNeverAModule(unittest.TestCase):
 
     def test_the_fence_and_not_the_heading_is_the_discriminator(self):
         """A module renamed to the notes title is still parsed as a module."""
-        collide = MODULES.replace("## Query, Visualize and Discover —",
+        collide = MODULES.replace("## Query, Visualize, and Discover —",
                                   f"## {NOTES_TITLE} —")
         recap = GEN.parse_recap(collide)
         self.assertIn(NOTES_TITLE, [m.title for m in recap.modules])
@@ -306,7 +306,7 @@ class TheNotesPageIsRenderedInBothRenderers(unittest.TestCase):
     @requires_fpdf2
     def test_fpdf2_places_the_notes_after_the_modules_and_before_the_certificate(self):
         pages = pages_of_text(render_to(WITH_NOTES))
-        last_module = page_index_containing(pages, "Query, Visualize and Discover")
+        last_module = page_index_containing(pages, "Query, Visualize, and Discover")
         notes = page_index_containing(pages, "In your own words")
         cert = page_index_containing(pages, "Certificate of Completion")
         self.assertNotEqual(-1, notes, "the notes page was not rendered at all")
@@ -375,7 +375,7 @@ class TheTableOfContentsListsTheNotes(unittest.TestCase):
             toc = self._toc_page(markdown)
             rows = {}
             for title in ("Discover the Business Problem",
-                          "Query, Visualize and Discover"):
+                          "Query, Visualize, and Discover"):
                 tail = toc.split(title)[-1][:40]
                 match = re.search(r"(\d+)", tail)
                 rows[title] = match.group(1) if match else None

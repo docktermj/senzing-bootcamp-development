@@ -65,7 +65,7 @@ DISPLAY_NAMES = {
     "data_collection": "Data collection",
     "data_quality_mapping": "Data Quality, Mapping, and Transformation",
     "data_processing": "Data processing",
-    "query_visualize_discover": "Query, Visualize and Discover",
+    "query_visualize_discover": "Query, Visualize, and Discover",
     "graduation": "Bootcamp graduation",
 }
 
@@ -125,11 +125,12 @@ def _apparatus(name):
         "question, before any skill invocation or file read (INV-272), then invoke that "
         "module's skill; (2) before its Step 1, present the module-start apparatus in this "
         "order: the MODULE: banner with the module's name in caps, never a number "
-        "(INV-079); the journey map of the selected modules, with the completed ones "
-        "checked, %s current and the rest upcoming (INV-029); the before/after framing "
-        "(INV-030); the numbered step overview (INV-031); and the estimated "
-        "time-to-complete per the active verbosity preset, suppressed under minimal and "
-        "one line under concise (INV-096); " % (name, name)
+        "(INV-079), inside a `text` code fence so its lines stay apart; the journey map "
+        "of the selected modules, with the completed ones checked, %s current and the "
+        "rest upcoming (INV-029); the before/after framing (INV-030); the numbered step "
+        "overview (INV-031); and the estimated time-to-complete per the active verbosity "
+        "preset, suppressed under minimal and one line under concise (INV-096); "
+        % (name, name)
     ) + WORKING_DEPTH
     )
 
@@ -140,7 +141,8 @@ def _graduation_apparatus():
         "(1) first give the one-line acknowledgment naming graduation, a statement with "
         "no question, before any skill invocation or file read (INV-272), then invoke the "
         "graduation skill; (2) before its Step 1, present the graduation-start apparatus "
-        "(INV-102) in this order: the BOOTCAMP GRADUATION banner; the journey map with "
+        "(INV-102) in this order: the BOOTCAMP GRADUATION banner, inside a `text` code "
+        "fence so its lines stay apart; the journey map with "
         "every selected module checked as experienced, Bootcamp graduation as the current "
         "and final stage, and nothing upcoming; the before/after framing; the numbered "
         "step overview; and the estimated time-to-complete per the active verbosity "

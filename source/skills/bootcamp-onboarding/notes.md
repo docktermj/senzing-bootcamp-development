@@ -68,7 +68,8 @@ picks it up with the rest.
 ## Step 1b: Mark the start of the note (entry banner)
 
 Steps 0 and 1 are silent. This is the first bootcamper-facing moment: present the pinned
-entry banner **verbatim**, before the first 👉 question, in the same turn (INV-255):
+entry banner **verbatim**, in its `text` fence as `ground-rules.md` → "Module start banners and
+transitions" requires, before the first 👉 question, in the same turn (INV-255):
 
 ```text
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -177,7 +178,8 @@ one they know was never captured.
 
 ## Step 5: Exit banner and return
 
-Only after Step 4 confirms the entry on disk, present the pinned exit banner **verbatim**
+Only after Step 4 confirms the entry on disk, present the pinned exit banner **verbatim**,
+in its `text` fence as `ground-rules.md` → "Module start banners and transitions" requires
 (INV-255):
 
 ```text

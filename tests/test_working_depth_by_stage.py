@@ -51,7 +51,7 @@ SETTLED = (
     ("Data collection", "medium"),
     ("Data Quality, Mapping, and Transformation", "high"),
     ("Data processing", "high"),
-    ("Query, Visualize and Discover", "high"),
+    ("Query, Visualize, and Discover", "high"),
     ("Bootcamp graduation", "high"),
 )
 

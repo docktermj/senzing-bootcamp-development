@@ -371,8 +371,9 @@ class TheGuidanceIsStated(unittest.TestCase):
                 self.assertEqual([], check(text))
 
     def test_the_three_offers_stay_the_only_questions(self):
-        self.assertEqual(3, step_1c(read()).count("👉"), "Step 1c asks the video offer, the "
-                         "Piper voice offer (#341) and the exit-2 install offer, and nothing else")
+        self.assertEqual(4, step_1c(read()).count("👉"), "Step 1c asks the video offer, the "
+                         "Piper voice offer (#341), the exit-2 install offer and which sample "
+                         "clip sounds right (#115, a pronunciation fix), and nothing else")
 
 
 class NegativeControls(unittest.TestCase):

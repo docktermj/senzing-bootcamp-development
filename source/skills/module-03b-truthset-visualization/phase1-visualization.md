@@ -36,7 +36,8 @@ immediately before Step 1:
 
 1. **Set `current_module`** to `truthset_visualization` in `config/bootcamp_progress.json` (a single
    quiet write, INV-058), so a resume mid-visualization re-opens the right module.
-2. **Module-start banner (INV-079):** name only, no number —
+2. **Module-start banner (INV-079):** name only, no number, in its `text` fence as
+   `../bootcamp-onboarding/ground-rules.md` → "Module start banners and transitions" requires —
 
    ```text
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -303,7 +304,7 @@ Whatever the language, the server MUST reproduce the reference's behavior:
   data, never by lookup in a map keyed by expected source names** (INV-127) — the Truth Set happens
   to carry CUSTOMERS, REFERENCE and WATCHLIST, but a name-keyed map collapses every *other*
   bootcamper's sources to one fallback color, and this same server is re-pointed at their own data
-  in Query, Visualize and Discover. The rule is specified in
+  in Query, Visualize, and Discover. The rule is specified in
   `visualization-api-reference.md` → "Rendering contract".
 - **Map edges correctly:** expose `source`/`target` (from `source_entity_id`/`target_entity_id`)
   **before** `forceLink().links(...)`, preserving node `id`/`entity_id` — omitting this renders an
@@ -382,7 +383,7 @@ Read `programming_language` from `config/bootcamp_preferences.yaml`:
 
   ⛔ **(INV-091, INV-300) Copy the vendored D3 into `src/server/vendor/` on the host, and have the
   server resolve it from there.** This is the one statement of the copy for every server written
-  into `src/server/`: this one, and Query, Visualize and Discover's results server in every
+  into `src/server/`: this one, and Query, Visualize, and Discover's results server in every
   language, Python included, whose step 3c links here rather than restating it. At each such
   server's first build, copy `{{host.scripts_dir}}/vendor/d3.v7.min.js` (skill-relative
   fallback `{{host.scripts_relative}}/vendor/d3.v7.min.js`, INV-252) on the host to
@@ -427,7 +428,7 @@ Search / Probe note calls the data. Left empty it says the neutral "the loaded d
 vague, and this is the one module where the answer is certain: it is the Senzing Truth Set — the
 dataset `get_capabilities` describes as "the Senzing demo truth set: CUSTOMERS, REFERENCE,
 WATCHLIST", acquired here via `get_sample_data(dataset='truthset')` (server 1.32.2, verified
-2026-07-29). Query, Visualize and Discover passes its own wording for the Bootcamper's data; neither
+2026-07-29). Query, Visualize, and Discover passes its own wording for the Bootcamper's data; neither
 module may let the other's label reach its snapshot.
 
 (The **filename** stays `truthset_verification.html`. Bootcamp graduation maps each screenshot to its module

@@ -9,15 +9,15 @@ both invisible to the suite because nothing rendered the template:
    pinned-looking template in bootcamper-facing text. A guide cannot satisfy both.
 
 2. The module list was comma-separated, and **two display names contain commas** — "Data
-   Quality, Mapping, and Transformation" and "Query, Visualize and Discover" — so a Core run's
-   list reads as fourteen modules instead of eleven. The plugin had already solved this for
+   Quality, Mapping, and Transformation" and "Query, Visualize, and Discover" — so a Core run's
+   list reads as fifteen modules instead of eleven. The plugin had already solved this for
    `generate_recap_pdf.py --check --expect-modules`, which takes a semicolon-separated list for
    exactly this reason; the fix stayed in the script because the script *parses* the names while
    Step 7 merely *displays* them — and display is where a human has to disambiguate.
 
 The comma check here is deliberately written against **any** display name containing a comma,
 read from the module table, rather than against the two that do today. A future module named
-"Load, Resolve and Report" must not silently reintroduce this.
+"Load, Resolve, and Report" must not silently reintroduce this.
 
 Nothing breaks in either case. The cost is that an instruction which cannot be followed as
 written teaches the guide to read the surrounding instructions as advisory — and what surrounds
@@ -122,14 +122,14 @@ class TheModuleListIsUnambiguous(unittest.TestCase):
         """Without the reason, the next editor tidies the semicolons back to commas."""
         flat = re.sub(r"\s+", " ", text())
         self.assertRegex(flat, r"(?i)semicolons, not commas")
-        self.assertRegex(flat, r"(?i)reads as \*\*fourteen\*\* modules instead of eleven")
+        self.assertRegex(flat, r"(?i)reads as \*\*fifteen\*\* modules instead of eleven")
         self.assertIn("--expect-modules", flat)
 
     def test_the_display_names_were_not_renamed_to_dodge_the_problem(self):
         """INV-079 requires these verbatim; renaming is not an available fix."""
         names = display_names()
         self.assertIn("Data Quality, Mapping, and Transformation", names)
-        self.assertIn("Query, Visualize and Discover", names)
+        self.assertIn("Query, Visualize, and Discover", names)
 
 
 class TheTemplateStillWorksUnderMinimal(unittest.TestCase):

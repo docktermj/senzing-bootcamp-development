@@ -226,7 +226,7 @@ RECAP = """# Senzing Bootcamp Recap
 **Bootcamper:** Ada Lovelace
 **Started:** 2026-08-16
 
-## Query, Visualize and Discover — 2026-08-16
+## Query, Visualize, and Discover — 2026-08-16
 
 ### Objectives
 

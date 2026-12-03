@@ -7,10 +7,10 @@ the example behind, so it showed one of their elements (the headline entity) and
 others. This guard reads the example and fails, naming the element, unless it carries all four,
 and the one element #99 retired is absent:
 
-1. **The headline entity** (INV-355): a `**Headline entity:**` block in Query, Visualize and
+1. **The headline entity** (INV-355): a `**Headline entity:**` block in Query, Visualize, and
    Discover's Information Shared.
 2. **A `You directed:` line** (INV-354) in the End-of-Module Summary of each hands-on module, Data
-   Quality, Mapping, and Transformation, Data processing, and Query, Visualize and Discover:
+   Quality, Mapping, and Transformation, Data processing, and Query, Visualize, and Discover:
    exactly one, after `**Why it matters:**`.
 3. **A prediction line** (INV-357) in some module's Questions & Responses, in the format
    `ground-rules.md` → "Predictions before results" gives:
@@ -55,7 +55,7 @@ NOTES_END = "<!-- BOOTCAMP-NOTES:END -->"
 HANDOVER_START = "<!-- BOOTCAMP-HANDOVER:START -->"
 HANDOVER_END = "<!-- BOOTCAMP-HANDOVER:END -->"
 
-QUERY_MODULE = "Query, Visualize and Discover"
+QUERY_MODULE = "Query, Visualize, and Discover"
 HANDS_ON_MODULES = ("Data Quality, Mapping, and Transformation", "Data processing", QUERY_MODULE)
 ACT_2_MODULES = ("Data collection",) + HANDS_ON_MODULES
 HANDOVER_PARTS = ("Decisions you made", "How you got it built", "Your takeaway", "Next time")

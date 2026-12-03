@@ -4,10 +4,19 @@ INV-079 makes the module NAME the Bootcamper-facing identifier — banners, jour
 transition questions, completion lines. That only works if there is one spelling per
 module. There wasn't. The 2026-07-26 audit found four inventions in the public-facing
 README alone ("SDK Installation and Configuration", "Identify and Collect Data Sources",
-an Oxford-comma "Query, Visualize, and Discover", and a prose description standing in for
-"Truth Set visualization"), plus "Data quality & mapping" and "Query/Visualize/Discover"
-in the Required-modules list the agent reads aloud during Bootcamp preparation and in the
-shipped example recap.
+a serial-comma "Query, Visualize, and Discover" while the table then had none, and a prose
+description standing in for "Truth Set visualization"), plus "Data quality & mapping" and
+"Query/Visualize/Discover" in the Required-modules list the agent reads aloud during Bootcamp
+preparation and in the shipped example recap.
+
+One spelling per module, and one punctuation rule across them (#109). The table then spelled
+"Data Quality, Mapping, and Transformation" with the serial comma and "Query, Visualize and
+Discover" without it, and `BANNED_VARIANTS` enforced both: it banned the serial-comma Query
+name and the comma-less Data Quality name. The module is now "Query, Visualize, and Discover",
+the old spelling is the banned variant, and every name in the table with three or more items
+must use the serial comma, so the two rules cannot part again. A recap section already headed
+with the old name still counts as the module through `generate_recap_pdf.py`'s
+`MODULE_TITLE_ALIASES`.
 
 The README also omitted **Bootcamp preparation** — the first *mandatory* module — from its
 list of what the bootcamp covers, which is a completeness defect rather than a naming one
@@ -20,7 +29,7 @@ Those texts are checked for `Modules? \\d` and "System Verification". Each quote
 its opening words, and a quote that cannot be located fails the check by name.
 
 #612 fixed instances; the class survived. INV-079 bans a module number from *anything the
-bootcamper reads*, and four more sat in Query, Visualize and Discover — one of them written into
+bootcamper reads*, and four more sat in Query, Visualize, and Discover — one of them written into
 `docs/bootcamp_data_discoveries.md` and its PDF, where it cannot be corrected afterwards — with
 two more in the mapping specification Data Quality, Mapping, and Transformation writes into
 `docs/mapping/`. So the number ban is also swept over every shipped Markdown file under
@@ -75,7 +84,7 @@ BANNED_VARIANTS = (
     "Query/Visualize/Discover",
     "SDK Installation and Configuration",
     "Identify and Collect Data Sources",
-    "Query, Visualize, and Discover",
+    "Query, Visualize and Discover",  # missing the serial comma (#109)
     "Data Quality, Mapping and Transformation",  # missing the serial comma
 )
 
@@ -196,7 +205,48 @@ class TestTableIsParseable(unittest.TestCase):
         """These two are why several files reach for an abbreviation."""
         names = [n for n, _ in canonical_names()]
         self.assertIn("Data Quality, Mapping, and Transformation", names)
-        self.assertIn("Query, Visualize and Discover", names)
+        self.assertIn("Query, Visualize, and Discover", names)
+
+
+def missing_serial_comma(name):
+    """True when ``name`` lists three or more items and its last ``and``/``or`` has no comma
+    before it (#109). A name with no comma is not a list of three, so it is never flagged."""
+    if "," not in name:
+        return False
+    m = re.search(r"(,?)\s+(?:and|or)\s+[^,]*$", name)
+    return bool(m) and not m.group(1)
+
+
+class TestEveryListedNameUsesTheSerialComma(unittest.TestCase):
+    """One punctuation rule across the table (#109): the table once spelled "Data Quality,
+    Mapping, and Transformation" with the serial comma and "Query, Visualize and Discover"
+    without it, and `BANNED_VARIANTS` enforced both."""
+
+    def test_every_name_of_three_or_more_items_uses_the_serial_comma(self):
+        offenders = [n for n, _ in canonical_names() if missing_serial_comma(n)]
+        self.assertEqual(
+            [], offenders,
+            "a module name listing three or more items needs a comma before its last "
+            f"'and': {offenders}")
+
+    def test_the_check_reaches_the_table(self):
+        """Not vacuous: the table holds names the check reads as lists of three."""
+        listed = [n for n, _ in canonical_names() if "," in n]
+        self.assertGreaterEqual(len(listed), 2, listed)
+
+    def test_the_old_name_is_caught(self):
+        """Negative control: the spelling #109 retired."""
+        self.assertTrue(missing_serial_comma("Query, Visualize and Discover"))
+        self.assertTrue(missing_serial_comma("Data Quality, Mapping and Transformation"))
+        self.assertTrue(missing_serial_comma("Load, Resolve or Report"))
+
+    def test_names_that_are_not_lists_of_three_pass(self):
+        """Must-not-flag (INV-282): two items, no list, and the serial-comma form."""
+        for name in ("Query, Visualize, and Discover", "Data Quality, Mapping, and "
+                     "Transformation", "Discover the Business Problem", "Search and Discover",
+                     "SDK setup"):
+            with self.subTest(name=name):
+                self.assertFalse(missing_serial_comma(name))
 
 
 class TestNoInventedVariants(unittest.TestCase):
@@ -226,7 +276,7 @@ class TestNoInventedVariants(unittest.TestCase):
 
     def test_a_wrapped_canonical_name_is_not_a_variant(self):
         """Must-not-flag (INV-282): the canonical name, wrapped, trips no banned variant."""
-        text = "Then comes Data Quality, Mapping,\nand Transformation, and after it Query,\nVisualize and Discover.\n"
+        text = "Then comes Data Quality, Mapping,\nand Transformation, and after it Query,\nVisualize, and Discover.\n"
         for variant in BANNED_VARIANTS:
             with self.subTest(variant=variant):
                 self.assertEqual([], variant_lines(text, variant))
@@ -279,7 +329,7 @@ class TestBootcamperTextNamesNoModuleByNumber(unittest.TestCase):
     def test_the_old_module_1_statement_is_caught(self):
         name, path, opening = NAMED_SPANS[1]
         text = path.read_text(encoding="utf-8")
-        broken = text.replace("If you name a system, the Query,\nVisualize and Discover module",
+        broken = text.replace("If you name a system, the Query,\nVisualize, and Discover module",
                               "If you name a system, Module\n7", 1)
         self.assertNotEqual(broken, text, "control did not apply")
         offenders = span_offenders(name, broken, opening)
@@ -552,7 +602,7 @@ class TestBootcamperFacingTextNamesNoModuleByNumber(unittest.TestCase):
     def test_the_old_discoveries_line_is_caught(self):
         """The worst of the four: it is written into `docs/bootcamp_data_discoveries.md`."""
         self._assertCaught(MODULE_7_PHASE_1,
-                           "`No query requirements were confirmed in Query, Visualize and "
+                           "`No query requirements were confirmed in Query, Visualize, and "
                            "Discover step 1.`",
                            "`No query requirements were confirmed in Module 7 step 1.`", "rendered span")
 
