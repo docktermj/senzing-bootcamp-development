@@ -20,7 +20,7 @@ to the next `## ` heading):
    to advance, or depends on how the Bootcamper answers.
 2. **Step 1's list names `directing_steps`.** One bullet names it, limits it to the three
    directing modules (Data Quality, Mapping, and Transformation; Data processing; Query,
-   Visualize and Discover), and never overwrites a recorded value. Since #856 it writes the
+   Visualize, and Discover), and never overwrites a recorded value. Since #856 it writes the
    `skipped` that Step 0a recorded, and never `none`: only the site writes `none`, and an unset
    value is no longer defaulted to it.
 3. **Step 1 stays one batched write** (INV-012), and every field it writes is a bullet.
@@ -68,7 +68,7 @@ CONDITION_ON_THE_ANSWER = re.compile(
 DIRECTING_MODULES = (
     "Data Quality, Mapping, and Transformation",
     "Data processing",
-    "Query, Visualize and Discover",
+    "Query, Visualize, and Discover",
 )
 
 

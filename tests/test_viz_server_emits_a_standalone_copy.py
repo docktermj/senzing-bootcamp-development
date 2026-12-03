@@ -1,6 +1,6 @@
 """The reference visualization server emits a self-contained copy for a project's server (#891).
 
-Query, Visualize and Discover step 3c builds the project's `results_server` modeled on the
+Query, Visualize, and Discover step 3c builds the project's `results_server` modeled on the
 reference `scripts/senzing_viz_server.py`, and says that server never imports `brand_tokens.py`
 and carries the token values itself (INV-081, INV-091). The reference imported `brand_tokens` at
 runtime, so on a Python run the guide copied it into `src/server/` and edited the import out by

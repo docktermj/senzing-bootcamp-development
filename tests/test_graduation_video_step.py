@@ -42,6 +42,13 @@ with the bundled renderer (`generate_recap_video.py`, #299). These tests pin:
   own `--check` against a matching `config/bootcamp_progress.json`; negative controls drop a
   completed module, list skipped modules as completed, and shrink the plan to about 1:05.
 * **Where it is named**: the closing announcement and the return guide.
+* **A word that sounds wrong** (#115): "When a word sounds wrong" follows "Verify the video",
+  applies only when the `Voice:` line named Piper, writes a `speech` form and leaves `narration`
+  and `caption`, samples each candidate with `--sample` and ends the turn on "Which clip sounds
+  right?", re-renders once after the choice and verifies that video (INV-129), and carries the
+  budget note. The `SAMPLE:` form it
+  states matches the line the renderer prints, and the example with a spoken form added still
+  validates and runs 2:00. Negative controls drop, move or weaken each part.
 * **The render path cues the Piper offer** (#853): "Render it" carries a ⛔ line, next to the
   commands, that graduation never passes `--no-voice`, and the rule for reading `--check`'s
   `VOICE:` line (make a Piper offer not yet made, and do not render; render after a decline or a
@@ -61,13 +68,15 @@ Also enforces **INV-342**'s 2026-10-02 audio-contract note (#339) for Step 1c's 
 reads the renderer's exact `Voice:` and `Music:` lines. It does **not** establish that the renderer
 prints them, which `tests/test_recap_video.py` asserts.
 
-Source issues: #300 (part of #297), #339, #341, #326, #347, #853, #854.
+Source issues: #300 (part of #297), #339, #341, #326, #347, #853, #854, #115.
 
 Run:  python3 -m unittest discover -s tests
 """
 import ast
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -119,11 +128,11 @@ BUDGET = {
     "Data collection": 10,
     "Data Quality, Mapping, and Transformation": 10,
     "Data processing": 5,
-    "Query, Visualize and Discover": 30,
+    "Query, Visualize, and Discover": 30,
     "You graduated!": 4,
 }
 ALWAYS_COUNTED = ("Intro", "Bootcamp preparation", "You graduated!")
-REMAINDER_MODULE = "Query, Visualize and Discover"
+REMAINDER_MODULE = "Query, Visualize, and Discover"
 OPTIONAL = ("Entity Resolution Concepts", "System verification", "Truth Set visualization")
 
 #: #347: the Intro scene, restated from the issue as the spec Step 1c is checked against.
@@ -142,7 +151,7 @@ ANIMATED = {
     "Data collection": "counter",
     "Data Quality, Mapping, and Transformation": "mapping",
     "Data processing": "loading",
-    "Query, Visualize and Discover": "entity_merge",
+    "Query, Visualize, and Discover": "entity_merge",
 }
 
 
@@ -349,8 +358,10 @@ class TheQuestionsArePinned(unittest.TestCase):
     def test_no_question_asks_about_the_model(self):
         text = squash(step_1c())
         self.assertIn("There is no model question and no model statement here", text)
-        self.assertEqual(3, text.count("👉"), "Step 1c asks the offer, the Piper voice offer "
-                         "(#341) and the install offer, and nothing else")
+        self.assertEqual(4, text.count("👉"), "Step 1c asks the offer, the Piper voice offer "
+                         "(#341), the install offer and which sample clip sounds right (#115), "
+                         "and nothing else")
+        self.assertEqual(1, text.count(WHICH_CLIP))
 
 
 class NoMeansNothingWritten(unittest.TestCase):
@@ -410,7 +421,7 @@ class TheTimeBudget(unittest.TestCase):
         text = squash(step_1c())
         self.assertIn("The planned length is **2:00**", text)
         self.assertIn("`seconds = 120 × share ÷ (sum of the shares that count)`", text)
-        self.assertIn("give any rounding remainder to Query, Visualize and Discover so the "
+        self.assertIn("give any rounding remainder to Query, Visualize, and Discover so the "
                       "total is exactly 120", text)
         self.assertIn("Intro, Bootcamp preparation and You graduated! always count, whichever "
                       "optional modules were skipped", text)
@@ -1231,6 +1242,142 @@ class TheCheckHoldsTheStoryboardToThePlan(unittest.TestCase):
                 self.assertNotIn(figure, text)
         self.assertIn("The planned length is **2:00**", squash(text), "the budget stays")
         self.assertNotIn("2:00 ± 10 s", read(GRADUATION), "the closing points at it too")
+
+
+#: #115: the pronunciation fix after "Verify the video", stated in these words.
+PRONUNCIATION_HEADING = "#### When a word sounds wrong"
+PIPER_ONLY = ("only when the render's `Voice:` line named Piper. With any other voice, say in one "
+              "line that a pronunciation fix needs the Piper voice, and offer nothing more.")
+SPOKEN_FORM = ("write a `speech` field: the narration as Piper should say it, with the word "
+               "respelled, or written as Piper phonemes in `[[ … ]]` (a `;` inside the brackets "
+               "adds a short pause). Leave `narration` and `caption` as they are")
+SAMPLE_RUN = 'Run the renderer with `--sample "<candidate>"` on each candidate'
+SAMPLE_FILES = ("Each run writes the next `data/temp/video-check/sample-<n>.wav` and prints "
+                "`SAMPLE: <path> (<seconds> s, <voice>)`. Give the bootcamper the clip paths to "
+                "play, and end the turn on this question:")
+WHICH_CLIP = "> 👉 **Which clip sounds right?**"
+UNTIL = "until one sounds right"
+ONE_RE_RENDER = "re-render the full video once, after the bootcamper has chosen"
+VERIFY_AGAIN = 'Verify the new video as "Verify the video" above says.'
+BUDGET_NOTE = ("**Budget.** The `SAMPLE:` line gives the clip's length. When the seconds it adds "
+               "over the line it replaces would push the video past `TARGET_SECONDS` + "
+               "`TOLERANCE_SECONDS`, trim narration elsewhere before re-rendering. \"Out of "
+               "tolerance\" above is unchanged.")
+#: The renderer's line as Step 1c states it.
+SAMPLE_FORM = "SAMPLE: <path> (<seconds> s, <voice>)"
+
+
+def pronunciation_fix(text=None):
+    """Step 1c's "When a word sounds wrong" subsection, squashed; "" when it is missing."""
+    text = step_1c() if text is None else text
+    if PRONUNCIATION_HEADING not in text:
+        return ""
+    start = text.index(PRONUNCIATION_HEADING)
+    end = text.find("\n#### ", start + len(PRONUNCIATION_HEADING))
+    return squash(text[start:end if end != -1 else len(text)])
+
+
+def pronunciation_problems(text=None):
+    """What Step 1c's pronunciation fix fails of #115, in order; [] when it holds."""
+    text = step_1c() if text is None else text
+    fix = pronunciation_fix(text)
+    if not fix:
+        return ["no %r subsection" % PRONUNCIATION_HEADING]
+    problems = []
+    verify, no_voice = text.find("#### Verify the video"), text.find("#### When the video has no voice")
+    if not verify < text.index(PRONUNCIATION_HEADING) < no_voice:
+        problems.append("it does not sit after Verify the video and before the no-voice section")
+    for phrase in (PIPER_ONLY, SPOKEN_FORM, SAMPLE_RUN, SAMPLE_FILES, WHICH_CLIP, UNTIL,
+                   ONE_RE_RENDER, VERIFY_AGAIN, BUDGET_NOTE):
+        if phrase not in fix:
+            problems.append("missing: %s" % phrase)
+    if not problems and not (fix.index(SAMPLE_RUN) < fix.index(WHICH_CLIP)
+                             < fix.index(ONE_RE_RENDER) < fix.index(BUDGET_NOTE)):
+        problems.append("--sample does not come before the question and the one re-render")
+    return problems
+
+
+def form_regex(form):
+    """A stated `SAMPLE:` form as a pattern: each `<placeholder>` matches any text."""
+    parts = re.split(r"<[a-z]+>", form)
+    return re.compile("^" + ".+?".join(re.escape(p) for p in parts) + "$")
+
+
+class APronunciationFixIsSampledBeforeOneReRender(unittest.TestCase):
+    """#115: when a word sounds wrong, Step 1c writes a `speech` form (Piper only), samples
+    each candidate with `--sample`, and re-renders once, within the time budget."""
+
+    def test_the_subsection_holds(self):
+        self.assertEqual([], pronunciation_problems())
+
+    def test_it_ends_the_turn_on_a_pinned_question(self):
+        fix = pronunciation_fix()
+        self.assertEqual(1, fix.count("👉"))
+        self.assertIn("end the turn on this question: " + WHICH_CLIP, fix)
+
+    def test_no_voice_line_or_out_of_tolerance_text_changed(self):
+        verify = squash(section(step_1c(), "#### Verify the video", PRONUNCIATION_HEADING))
+        self.assertIn("**Out of tolerance.** When the render prints `OUT OF TOLERANCE:`", verify)
+        self.assertIn("re-render **once**", verify)
+
+    def test_the_stated_sample_line_is_the_one_the_renderer_prints(self):
+        renderer = load_renderer()
+        piper = renderer.SpeechEngine("Piper (en_US-ljspeech-high)", lambda txt, wav: ([], {}))
+        clip = Path("project") / "data" / "temp" / "video-check" / "sample-1.wav"
+        out = io.StringIO()
+        with mock.patch.object(renderer, "find_piper_voice", return_value=(piper, None)), \
+                mock.patch.object(renderer, "voice_sample", return_value=(clip, 1.25)), \
+                contextlib.redirect_stdout(out):
+            code = renderer.sample_main("Sen-zing", False, Path("model.onnx"), Path("project"))
+        self.assertEqual(0, code)
+        printed = out.getvalue().strip()
+        self.assertRegex(printed, form_regex(SAMPLE_FORM))
+        self.assertIn(SAMPLE_FORM, pronunciation_fix())
+        self.assertIn('[--sample "<text>"]', renderer.__doc__)
+        self.assertIn(renderer.SAMPLE_DIR + "/sample-<n>.wav", pronunciation_fix())
+
+    def test_a_form_the_renderer_does_not_print_is_caught_negative_control(self):
+        self.assertIsNone(form_regex("SAMPLE: <path> (<seconds> seconds)").match(
+            "SAMPLE: project/data/temp/video-check/sample-1.wav (1.2 s, Piper (x))"))
+
+    def test_the_example_with_a_spoken_form_still_validates_and_runs_2_00(self):
+        board = example_storyboard()
+        scene = next(s for s in board["scenes"] if "Senzing" in s["narration"])
+        scene["speech"] = scene["narration"].replace("Senzing", "[[ sˈɛnzɪŋ ]]")
+        self.assertEqual([], load_renderer().validate_storyboard(board, Path(".")))
+        self.assertAlmostEqual(120.0, sum(s["duration"] for s in board["scenes"]), places=6)
+        code, out, err = run_check(board, completed_tokens(BUDGET))
+        self.assertEqual(0, code, err)
+        self.assertTrue(out.startswith("Storyboard valid: 17 scene(s), planned 2:00"), out)
+
+    def test_an_unbalanced_spoken_form_fails_the_check_negative_control(self):
+        board = example_storyboard()
+        board["scenes"][0]["speech"] = "[[ sˈɛnzɪŋ"
+        code, _out, err = run_check(board, completed_tokens(BUDGET))
+        self.assertEqual(1, code)
+        self.assertIn("INVALID: scenes[0].speech: unbalanced", err)
+
+    def test_negative_controls(self):
+        text = step_1c()
+        mutations = {
+            "dropped": text.replace(PRONUNCIATION_HEADING, "#### Something else"),
+            "any voice": text.replace("and only when the render's", "and when the render's"),
+            "no budget": text.replace("**Budget.**", "**Timing.**"),
+            "re-render per candidate": text.replace(
+                "re-render\n   the full video once, after the bootcamper has chosen",
+                "re-render\n   the full video for each candidate"),
+            "edits the caption": text.replace("Leave `narration` and `caption` as they",
+                                              "Change `narration` and `caption` as they"),
+            "re-render unverified": text.replace(" Verify the new\n   video as",
+                                                 " Keep the new\n   video as"),
+            "moved": text.replace(PRONUNCIATION_HEADING, "#### Placeholder").replace(
+                "#### When the video has no voice",
+                "#### When the video has no voice\n\n" + PRONUNCIATION_HEADING + "\n"),
+        }
+        for name, mutated in mutations.items():
+            with self.subTest(mutation=name):
+                self.assertNotEqual(mutated, text, "the mutation must change the text")
+                self.assertNotEqual([], pronunciation_problems(mutated))
 
 
 if __name__ == "__main__":

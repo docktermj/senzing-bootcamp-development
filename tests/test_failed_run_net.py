@@ -55,7 +55,7 @@ GROUND_RULES = PLUGIN / "skills" / "bootcamp-onboarding" / "ground-rules.md"
 LINT = REPO_ROOT / ".claude" / "skills" / "auto-test" / "transcript_lint.py"
 
 POINTER = "\U0001f449"
-TRANSITION = ("%s **Are you ready to move on to the next module: Query, Visualize and "
+TRANSITION = ("%s **Are you ready to move on to the next module: Query, Visualize, and "
               "Discover?**" % POINTER)
 LABEL = "Module-completion records still missing"
 

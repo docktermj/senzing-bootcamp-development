@@ -58,7 +58,7 @@ than trusting the copy below**, which is a convenience and can go stale:
 7. Data collection
 8. Data Quality, Mapping, and Transformation
 9. Data processing
-10. Query, Visualize and Discover
+10. Query, Visualize, and Discover
 11. Bootcamp graduation
 
 Numbering the list here is fine — INV-079 governs what the *Bootcamper* reads, and the

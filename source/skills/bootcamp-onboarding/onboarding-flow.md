@@ -129,7 +129,8 @@ If the Senzing SDK is not yet installed, note that SDK setup covers installation
 ## 3. Welcome and overview (preface item 1)
 
 State that setup is complete ("Administrative setup is complete. The bootcamp is starting."),
-then display the WELCOME banner:
+then display the WELCOME banner, in its `text` fence as `ground-rules.md` → "Module start banners
+and transitions" requires:
 
 ```text
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -173,7 +174,7 @@ file.
 - The bootcamp is a sequence of named modules: **Bootcamp preparation**, *Entity Resolution
   Concepts* (optional), **Discover the Business Problem**, **SDK setup**, *System verification* (optional),
   *Truth Set visualization* (optional), **Data collection**, **Data Quality, Mapping, and Transformation**, **Data
-  processing**, **Query, Visualize and Discover**, and **Bootcamp graduation**.
+  processing**, **Query, Visualize, and Discover**, and **Bootcamp graduation**.
 - Right after this welcome, the first module — **Bootcamp preparation** — lets you pick how to run
   the bootcamp: **Core** (every module, in order) or **Customized** (you choose which optional
   modules to include). It also sets your level of detail and programming language, and sets up

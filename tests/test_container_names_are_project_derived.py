@@ -454,7 +454,7 @@ class Module2CreatesOnlyHelperNamedContainers(unittest.TestCase):
     def setUpClass(cls):
         with open(MODULE_2, encoding="utf-8") as fh:
             cls.text = fh.read()
-        start = cls.text.index("**Option 1 — PostgreSQL in a Docker container:**")
+        start = cls.text.index("**Option 1 — PostgreSQL in a container:**")
         cls.option_1 = cls.text[start:cls.text.index("**Option 2", start)]
         route = cls.text.index("For the `docker` path")
         cls.anchor = cls.text.index('<a id="container-naming"></a>')
@@ -498,12 +498,12 @@ class Module2CreatesOnlyHelperNamedContainers(unittest.TestCase):
 
     def test_option_1_takes_its_name_and_port_from_the_helper(self):
         for pattern in (
-                r'docker_lifecycle\.py" container-name bootcamp-postgres --runtime docker',
+                r'docker_lifecycle\.py" container-name bootcamp-postgres --runtime <pg-runtime>',
                 r'docker_lifecycle\.py" free-port 5432',
-                r"docker run -d --name <pg-container>",
+                r"<pg-runtime> run -d --name <pg-container>",
                 r"-p 127\.0\.0\.1:<host_port>:5432",
                 r"<pg-runtime> start <pg-container>",
-                r"<pg-runtime> exec <pg-container> pg_isready",
+                r"<pg-runtime> exec <pg-container> pg_isready -U senzing",
                 r"<pg-runtime> exec -i <pg-container> psql"):
             with self.subTest(pattern=pattern):
                 self.assertTrue(match_lines(self.option_1, pattern), pattern)

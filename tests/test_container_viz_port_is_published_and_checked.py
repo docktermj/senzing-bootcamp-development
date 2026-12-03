@@ -421,7 +421,7 @@ class BothLaunchStepsLinkTheContainerRoute(unittest.TestCase):
     SITES = {
         "Truth Set visualization 2.3": (TRUTHSET_LAUNCH, "### 2.3 Start the live web app",
                                         "### 2.4 Verify the endpoints"),
-        "Query, Visualize and Discover 3c": (MODULE_7, "### 3c. Visualization offer",
+        "Query, Visualize, and Discover 3c": (MODULE_7, "### 3c. Visualization offer",
                                              "## Next: Discover phase"),
     }
 

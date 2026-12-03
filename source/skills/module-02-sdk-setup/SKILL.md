@@ -696,19 +696,23 @@ then checkpoint step 2 and continue to Step 3.
    step, in this order:
    - **Already recorded:** when step 2 in `config/bootcamp_progress.json` records a `route` of
      `container` or `wsl2`, take that route. Probe nothing and ask nothing (INV-006).
-   - **Otherwise, check what is present.** A container is present when `docker version` or
-     `podman version` answers, the same probe Step 7 makes before its PostgreSQL question. WSL2 is
+   - **Otherwise, check what is present.** A container is present when
+     [the container-runtime probe](#container-runtime-probe) in Step 3 finds a runtime answering or
+     installed but stopped, the same probe Step 7 makes before its PostgreSQL question. WSL2 is
      present when `wsl --list --verbose` lists at least one distribution whose VERSION is 2; a WSL 1
      distribution does not count.
    - **Exactly one present:** take that route and say so in one line with the reason, e.g. "WSL2
      is installed and no container runtime is, so the SDK goes inside WSL2; say so if that's
-     wrong." Ask nothing.
-   - **Both present, or neither:** say in one line what was found, then ask the route question
-     below ("Which Linux environment"), once.
+     wrong." Ask nothing. When the one present is a stopped container runtime, the container route
+     is taken and the probe's offer to start a startable backend follows (see "The SDK container's
+     runtime" below).
+   - **Both present, or neither:** say in one line what was found, naming a stopped container
+     runtime as stopped (e.g. "Docker is installed but not running, and WSL2 is installed"), then
+     ask the route question below ("Which Linux environment"), once.
 
    A guide already running inside WSL2 detects Linux at the top of this step, so rule 5 applies
-   and this choice never arises. On macOS nothing is chosen: the container route, with no probe
-   and no question.
+   and this choice never arises. On macOS nothing is chosen: the container route, with the runtime
+   from [the shared probe](#container-runtime-probe), and no route question.
 2. macOS Intel → **`platform='docker'`**. There is no native Intel-Mac install: the Homebrew
    tap is Apple Silicon (ARM64) only.
 3. macOS Apple Silicon (non-Python) → **`platform='macos_arm'`**. If the chosen language runs
@@ -742,6 +746,13 @@ then checkpoint step 2 and continue to Step 3.
 When a learner lands on Docker because of these rules, briefly explain why (e.g., "The Senzing
 Python SDK is Linux-only, so on macOS we'll run it in a container") so the redirect doesn't
 feel arbitrary.
+
+**The SDK container's runtime.** Whenever these rules resolve `platform='docker'` (rule 1's
+container route, rule 2, rule 4, or answer 1 to the route question below), find the runtime the
+SDK container will use with [the container-runtime probe](#container-runtime-probe) before Step 3,
+as that probe states for the SDK container. A route already recorded skips the route check above,
+not this one, unless `docker_containers` already records the SDK container: then its recorded
+`runtime` is the one (INV-195).
 
 **The route question (rule 1, Windows with Python only).** Asked only when rule 1 finds both
 Linux environments present, or neither. Pin it verbatim (neutral lead + numbered list,
@@ -851,7 +862,7 @@ For the `docker` path (Intel Mac, Python on macOS/Windows, or Windows without Sc
   query programs, so it lives with the cross-cutting execution rules and is linked from the step
   that creates the condition.
 - **Publish the visualization port when you create the container (INV-260).** A port cannot be
-  published on a container that already exists, and Truth Set visualization and Query, Visualize
+  published on a container that already exists, and Truth Set visualization and Query, Visualize,
   and Discover both serve a browser page from this container. Create it with
   `-p 127.0.0.1:<host_port>:8080`, taking `<host_port>` from `free-port 8080`, and record it as
   `host_port`, as [the visualization-port rule](#visualization-port) below states.
@@ -859,7 +870,8 @@ For the `docker` path (Intel Mac, Python on macOS/Windows, or Windows without Sc
   give it the `--name` that [the container-naming rule](#container-naming) below prints for the
   base `senzing-bootcamp`, and append an entry to a `docker_containers` list in
   `config/bootcamp_progress.json` — at least its `name`, the `runtime` you actually used
-  (`docker`, `podman`, or `container` for Apple's `container` CLI) and its `host_port`; also
+  (`docker`, `podman`, or `container` for Apple's `container` CLI; the one
+  [the container-runtime probe](#container-runtime-probe) chose in Step 2) and its `host_port`; also
   `image` and `purpose` when handy. **Record the runtime truthfully**: the lifecycle scripts stop and report each container with
   the CLI named there, so a wrong value means a container is reported under a tool that never
   started it. An entry with no `runtime` is treated as `docker`. Whether or not a hook backs it
@@ -909,6 +921,63 @@ For the `docker` path (Intel Mac, Python on macOS/Windows, or Windows without Sc
   section's "tool is not found" Fix_Instruction; a container created before this step existed is
   in the same state, and running its row now installs the tool.
 
+<a id="container-runtime-probe"></a>
+
+**Finding the container runtime.** This is the canonical statement of how SDK setup finds the
+container runtime it uses. Step 2's Windows route rule, rule 1's macOS container route, the SDK
+container on the `docker` path and Step 7's PostgreSQL Option 1 link here rather than restating it
+(INV-300). Run it on the host. Each runtime the lifecycle helper records (`docker`, `podman`, and
+Apple's `container`) is in one of three states:
+
+- **`docker`:** answering when `docker version` succeeds. Installed but stopped when the `docker`
+  CLI is on PATH and `docker version` fails to reach a daemon. Absent otherwise.
+- **`podman`:** answering when `podman version` succeeds. Installed but stopped when the `podman`
+  CLI is on PATH and `podman version` cannot connect (a stopped `podman machine`). Absent otherwise.
+- **`container`** (Apple's CLI, macOS only): answering when `container system status` exits 0 (it
+  prints `status running`). Installed but stopped when the `container` CLI is on PATH and
+  `container system status` exits non-zero (it prints "apiserver is not running and not registered
+  with launchd"). Absent otherwise, and always absent off macOS.
+
+1. ⛔ **Only a backend on this closed list is ever started by the guide, and only once the
+   Bootcamper has agreed.** Each serves a runtime that is installed but stopped:
+   - Colima, which serves `docker`: `colima start`.
+   - Podman's machine, which serves `podman`: `podman machine start`.
+   - Apple `container`'s service: `container system start --enable-kernel-install`. Plain
+     `container system start` stops on first use to ask whether to install a default kernel,
+     which the guide cannot answer; the flag answers it. The kernel is a download, so the offer
+     says so before the Bootcamper agrees. The flag is taken from `container system start --help`
+     and has not been run.
+   - Docker Desktop, which serves `docker` on macOS and Windows:
+     `docker desktop start --timeout 120`. It waits for Docker Desktop to be up and exits non-zero
+     when it times out.
+
+   Any other stopped backend (a Linux daemon that needs `sudo`, OrbStack, Rancher Desktop, …) is
+   not startable: say the daemon is not running and name what the Bootcamper should start (for
+   example, `sudo systemctl start docker`), and leave starting it to them.
+   ⛔ **The guide never runs `sudo` and never installs a container runtime.**
+2. **After a start, probe that runtime again.** When the start command fails, times out, or the
+   runtime still does not answer afterwards, say so in one line. The runtime then counts as stopped
+   and not startable, and the step that offered it carries on without the container option.
+3. **Choosing among several.** When this project's `docker_containers` records the SDK container
+   (base `senzing-bootcamp`), its recorded `runtime` is the one (INV-195). Otherwise take the first
+   answering runtime in the order `docker` → `podman` → `container`; when none answers, the first
+   installed-but-stopped runtime with a startable backend, in the same order. When more than one
+   answers, say in one line which was chosen and what else was found, e.g. "Using podman; Apple
+   container is also running." The choice is stated, never asked (INV-006).
+4. **The SDK container** (Step 2's "The SDK container's runtime"). Say in one line which runtime
+   it will use. When the runtime chosen is stopped with a startable backend, offer to start it
+   before Step 3, so Step 3's install runs without stopping:
+
+   👉 **`<backend>` is installed but not running. Shall I start it with `<start command>` for the SDK container?** (respond yes or no)
+
+   *(Internal: end the turn on this question and wait.)* For Apple `container`, the question also
+   says its first start downloads a Linux kernel. **Yes:** run the start command, then item 2.
+   **No**, a failed start, or no runtime that answers or can be started: say in one line what is
+   installed and what the Bootcamper needs to start, and that the SDK container is created once a
+   runtime answers; probe again when they say it is running.
+5. **Step 7's PostgreSQL Option 1** carries the offer inside its own question, as that step
+   states, and starts the backend only when Option 1 is picked.
+
 <a id="container-naming"></a>
 
 **Naming a container the bootcamp creates.** This is the canonical statement of the rule; the
@@ -942,7 +1011,8 @@ project's close-out would stop, and its session start would report, the other's 
    it again.
 3. **Apple `container`, or a check that could not run.** The helper prints the derived name
    unchecked and says so on stderr. If creating the container then fails because the name is in
-   use, append `-2`, `-3` … yourself, retry, and tell the Bootcamper the name you used.
+   use (Apple `container` says "Error: container with id <name> already exists"), append `-2`,
+   `-3` … yourself, retry, and tell the Bootcamper the name you used.
 4. **When the helper exits non-zero, stop and ask the Bootcamper.** That means `-2` … `-9` are all
    taken (or, for `free-port`, no port in its range is free). Do not invent a name or a port.
 5. ⛔ (INV-349, INV-101, INV-195) **Never remove, stop, start or reuse a container that this project's
@@ -956,7 +1026,7 @@ project's close-out would stop, and its session start would report, the other's 
 **Publishing the visualization port on the SDK container.** This is the canonical statement of
 how the SDK container publishes the visualization port and how a container without one is
 recreated; the container route above, and the launch steps in Truth Set visualization and Query,
-Visualize and Discover, link here rather than restating it (INV-300). Inside the container a
+Visualize, and Discover, link here rather than restating it (INV-300). Inside the container a
 visualization server listens on port `8080`, bound to the container's own interface address
 (`../module-03b-truthset-visualization/visualization-api-reference.md` → "Binding the port"). The
 host reaches it only through a port published to host loopback.
@@ -1959,7 +2029,7 @@ be organized properly throughout the bootcamp."
 Ask: 👉 **Which database would you like to use? Reply with a number:**
 
 1. **SQLite** — recommended for learning and evaluation.
-2. **PostgreSQL** — better for production; can run in a Docker container (recommended when Docker is available), a local install, or an existing server.
+2. **PostgreSQL** — better for production; can run in a container (recommended when a container runtime is available), a local install, or an existing server.
 
 *(Internal: end the turn on this question and wait.)*
 
@@ -2157,20 +2227,26 @@ This is INV-200-compatible, not in tension with it: the file still lives **insid
 what Step 8a closes. `SENZ1001 (14: unable to open database file)` means rung 2 has **not** been
 done; do not diagnose it as a permissions or path problem.
 
-**For PostgreSQL** (production): first choose HOW to run it. Detect Docker availability
-(`docker version`); when Docker is present, offer the container option **first and recommended** —
-a real, production-style PostgreSQL with no system-wide install or admin rights, easy to tear down.
-Pin this 👉 question verbatim (neutral lead + numbered list, INV-051/INV-056):
+**For PostgreSQL** (production): first choose HOW to run it. Find the runtime with
+[the container-runtime probe](#container-runtime-probe) in Step 3, its choice among several
+included. When a runtime answers, or the one chosen is stopped with a backend the probe can start,
+offer the container option **first and recommended** — a real, production-style PostgreSQL with
+no system-wide install or admin rights, easy to tear down. Option 1 names the runtime as
+`<runtime>`. When the runtime chosen is stopped with a startable backend, `<runtime>` is
+"`<backend>`, which I'll start first", and for Apple `container` it adds that its first start
+downloads a Linux kernel. Pin this 👉 question verbatim (neutral lead + numbered list,
+INV-051/INV-056):
 
 👉 **How would you like to run PostgreSQL? Reply with a number:**
 
-1. **In a Docker container** — recommended when Docker is available; self-contained and production-style.
+1. **In a container (<runtime>)** — recommended when a container runtime is available; self-contained and production-style.
 2. **Install PostgreSQL locally.**
 3. **Use an existing PostgreSQL server.**
 4. **Switch to SQLite** (the bootcamp default).
 
-*(Internal: end the turn on this question and wait.)* When Docker is not available, omit option 1
-and say so.
+*(Internal: end the turn on this question and wait.)* When no runtime is found, or only a stopped
+one the probe cannot start, omit option 1 and say why in one line, naming what is installed and
+what to start.
 
 **MCP-first (INV-080):** confirm the current PostgreSQL connection-URL format, the schema-DDL path,
 and the engine-config wiring from the Senzing MCP server at runtime — do not treat the values below
@@ -2183,7 +2259,7 @@ Schema Is NOT Auto-Created by the SDK", with the schema-DDL path per platform. G
 config with `sdk_guide(topic='configure', ...)` — never hand-construct
 `SENZING_ENGINE_CONFIGURATION_JSON`.
 
-**Option 1 — PostgreSQL in a Docker container:**
+**Option 1 — PostgreSQL in a container:**
 
 1. Generate a strong, project-specific database password **once** — it is baked into the
    project-local volume on first initialization, so reuse the same value everywhere below and
@@ -2195,13 +2271,15 @@ config with `sdk_guide(topic='configure', ...)` — never hand-construct
 
    Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../bootcamp-onboarding/ground-rules.md#guide-run-blocks)).
 
-   Then take the container's name and its host port from the helper, from the project root. The
+   `<pg-runtime>` is the runtime [the container-runtime probe](#container-runtime-probe) chose,
+   answering (started first, when it was stopped). Then take the container's name and its host
+   port from the helper, from the project root. The
    name follows [the container-naming rule](#container-naming) in Step 3 with the base
    `bootcamp-postgres`, conflicts, a non-zero exit and the never-touch rule included. `free-port`
    prints `5432` when a socket can bind `127.0.0.1:5432`, else the first free port in 5433–5531:
 
    ```bash
-   python3 "{{host.scripts_dir}}/docker_lifecycle.py" container-name bootcamp-postgres --runtime docker
+   python3 "{{host.scripts_dir}}/docker_lifecycle.py" container-name bootcamp-postgres --runtime <pg-runtime>
    python3 "{{host.scripts_dir}}/docker_lifecycle.py" free-port 5432
    # or, if {{host.plugin_root_var}} is unset: python3 {{host.scripts_fallback}}/docker_lifecycle.py <same arguments>
    ```
@@ -2215,15 +2293,22 @@ config with `sdk_guide(topic='configure', ...)` — never hand-construct
    interfaces):
 
    ```bash
-   docker run -d --name <pg-container> \
+   <pg-runtime> run -d --name <pg-container> \
      -e POSTGRES_USER=senzing -e POSTGRES_PASSWORD=<generated-password> -e POSTGRES_DB=G2 \
+     -e PGDATA=/var/lib/postgresql/data/pgdata \
      -p 127.0.0.1:<host_port>:5432 -v "$(pwd)/database/postgres:/var/lib/postgresql/data" postgres:16
    ```
 
    Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../bootcamp-onboarding/ground-rules.md#guide-run-blocks)).
 
+   `PGDATA` puts the data one directory below the mount, in `database/postgres/pgdata`, still in
+   the project (INV-200), on every runtime: under Apple `container` a bind mount at the data
+   directory itself fails, because the image's entrypoint cannot `chown` or `chmod` it. A
+   PostgreSQL container created before this keeps its layout, since it is restarted, never
+   recreated.
+
    On a later resume, restart the recorded container with `<pg-runtime> start <pg-container>`
-   (which preserves the baked-in password) rather than a fresh `docker run`, where `<pg-runtime>`
+   (which preserves the baked-in password) rather than a fresh `<pg-runtime> run`, where `<pg-runtime>`
    is the `runtime` its `docker_containers` entry records (INV-195; an entry with no `runtime`
    means `docker`). If that start fails because the recorded `host_port` is now in use, say so
    and ask the Bootcamper: a published port cannot be changed on an existing container, and
@@ -2231,12 +2316,13 @@ config with `sdk_guide(topic='configure', ...)` — never hand-construct
 
 2. Record the container for lifecycle tracking (INV-101): append it to `docker_containers` in
    `config/bootcamp_progress.json` — its `name` (`<pg-container>`), the `runtime` you actually used
-   (`docker`, or `podman` / `container` if that is what started it), and `host_port`
+   (`<pg-runtime>`: `docker`, `podman` or `container`, whichever created it), and `host_port`
    (`<host_port>`) — so that, whether or not a hook backs it on this assistant, `session-end.py`
    stops it at close-out and `session-start.py` offers to restart it.
    An entry with no `host_port` means `5432`, the only port earlier projects used. From here on,
    `<pg-runtime>` is that recorded `runtime` (INV-195).
-3. Wait until the server is ready (poll `<pg-runtime> exec <pg-container> pg_isready`).
+3. Wait until the server is ready (poll `<pg-runtime> exec <pg-container> pg_isready -U senzing`).
+   Without `-U` the check connects as `root`, and every poll logs `role "root" does not exist`.
 4. Apply the Senzing PostgreSQL schema DDL **before any SDK use** — the SDK does NOT auto-create it.
    ⛔ **(INV-080, INV-300) SQLite is no exception.** This step does not restate why: Step 7's
    SQLite branch above carries that rule and its three rungs once.
@@ -2296,13 +2382,16 @@ finish:** instruction 1 wrote no `postgresql` value there, so nothing is rewritt
 step is done. An `sdk_repair` that continues to SQLite and then cannot finish leaves
 `database_type` as it was. On a `database_switch`, Option 4 ends the detour instead.
 
-SQLite remains the default recommendation for pure evaluation; PostgreSQL (especially via Docker)
+SQLite remains the default recommendation for pure evaluation; PostgreSQL (especially in a container)
 is the production-style path. INV-037 is satisfied by any of these paths.
 
 **Handling each answer (INV-284).** Once the option's setup is finished, checkpoint step 7 and
 continue to Step 8.
 
-- **1, "In a Docker container":** **Option 1** above.
+- **1, "In a container":** when the probe chose a stopped runtime, start its backend first with
+  the probe's start command, then probe again. When the start fails, times out, or the runtime
+  still does not answer, say so in one line and ask this question again without Option 1.
+  Otherwise, or once it answers, **Option 1** above.
 - **2, "Install PostgreSQL locally":** **Option 2** above.
 - **3, "Use an existing PostgreSQL server":** **Option 3** above.
 - **4, "Switch to SQLite":** **Option 4** above, which rewrites `database_type` and runs the SQLite

@@ -1085,7 +1085,7 @@ class EveryOtherProgramCitesTheSection(unittest.TestCase):
                 ("module-05-data-quality-mapping/phase1-quality-assessment.md", "## 5a"),
                 (M5_MAPPING, "### 13"), (M5_TEST_LOAD, "#### 24a"), (M6_A, "## 3"),
                 (M2, "## Receiving a `setup_detour` (from a later module)"), (M6_B, "## 9"),
-                (M6_B, "## Receiving a `quality_iteration` (from Query, Visualize and Discover, or "
+                (M6_B, "## Receiving a `quality_iteration` (from Query, Visualize, and Discover, or "
                        "Phase D)"),
                 (GROUND_RULES_REL, "## Showing one resolved entity as text"), (M6_C, "## 20"),
                 ("module-06-data-processing/phaseD-validation.md", "## 21"),

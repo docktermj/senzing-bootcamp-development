@@ -11,7 +11,7 @@ silence. When unsure, a failure is internal. This file pins the rule as #99 rest
 **One shared rule, cited (INV-300).** The rule is stated once, in `ground-rules.md` → "Worked
 steers" (the section keeps that name and its `worked-steers` anchor, so every pointer still
 resolves). Each of the four Act 2 hands-on modules (Data collection; Data Quality, Mapping, and
-Transformation; Data processing; Query, Visualize and Discover) points there from its `SKILL.md`
+Transformation; Data processing; Query, Visualize, and Discover) points there from its `SKILL.md`
 in a sentence that states the rule, and holds no copy. Act 1 (up to and including Truth Set
 visualization) does not cite it.
 
@@ -144,7 +144,7 @@ RETIRED = {
 RULE_REQUIRED = {
     "the Act 2 hands-on modules are named":
         r"the Act 2 hands-on modules are Data collection; Data Quality, Mapping, and "
-        r"Transformation; Data processing; and Query, Visualize and Discover",
+        r"Transformation; Data processing; and Query, Visualize, and Discover",
     "Act 1 shows none": r"Act 1, up to and including Truth Set visualization, keeps its first "
                         r"impressions guarded and shows none",
     "it is the one statement (INV-300)": r"This section is the one statement of how every such "

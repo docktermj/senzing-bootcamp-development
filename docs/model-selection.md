@@ -53,7 +53,7 @@ applies the instruction silently and changes no setting.
 | Data collection | medium |
 | Data Quality, Mapping, and Transformation | high |
 | Data processing | high |
-| Query, Visualize and Discover | high |
+| Query, Visualize, and Discover | high |
 | Bootcamp graduation | high |
 
 - **medium:** Move briskly: work from what the step and the Senzing MCP server give you, and do not re-derive what is already settled.

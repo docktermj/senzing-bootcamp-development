@@ -10,7 +10,7 @@ hands one step in each hands-on module to them:
 2. **Data processing, step 21.** Since #887, a guided expectation check: the guide picks each
    example from the loaded data, one per turn, and the Bootcamper says what they expect Senzing to
    have done with it. Checked by the lookup, as text.
-3. **Query, Visualize and Discover, step 1.** #478's open question is the directing 👉. Checked at
+3. **Query, Visualize, and Discover, step 1.** #478's open question is the directing 👉. Checked at
    step 3a, which shows each answer beside the question they posed.
 
 **One shared rule, cited (INV-300).** What a directing step is (the open 👉, the result beside the
@@ -248,7 +248,7 @@ def citation_problems(site, where):
 
 RULE_REQUIRED = {
     "the hands-on modules are named": r"the hands-on modules are Data Quality, Mapping, and "
-                                      r"Transformation, Data processing, and Query, Visualize "
+                                      r"Transformation, Data processing, and Query, Visualize, "
                                       r"and Discover",
     "it is the one statement": r"This section is the one\s+statement of how every directing step",
     "the 👉 is pinned at its site (INV-247)": r"One open 👉, pinned at its site \(INV-247\)",
@@ -306,7 +306,7 @@ RULE_REQUIRED = {
                                  r"condition can fail to hold:\*\*",
     "Module 5's step 11 is that site": r"Data Quality, Mapping, and Transformation's step 11 "
                                        r"alone",
-    "Modules 6 and 7 never write none": r"Data processing's step 21 and Query, Visualize and "
+    "Modules 6 and 7 never write none": r"Data processing's step 21 and Query, Visualize, and "
                                         r"Discover's step 1 always arise, so neither ever writes "
                                         r"`none`",
     "module completion never writes none": r"and module completion never writes it",
@@ -679,7 +679,7 @@ def m6_problems(phase_d, module_files=()):
 
 
 # --------------------------------------------------------------------------------------------
-# Query, Visualize and Discover: step 1's question, checked at step 3a
+# Query, Visualize, and Discover: step 1's question, checked at step 3a
 # --------------------------------------------------------------------------------------------
 
 def m7_problems(phase1):
@@ -760,7 +760,7 @@ def completion_problems(completion):
     for what, pattern in {
         "the line is for the three hands-on modules only":
             r"The `You directed:` line, in Data Quality, Mapping, and Transformation, Data "
-            r"processing, and Query, Visualize and Discover only",
+            r"processing, and Query, Visualize, and Discover only",
         "its forms are stated once in the ground rules (INV-300, INV-354)":
             r"stated once in `ground-rules\.md` → \"Directing steps\" \(INV-300, INV-354\)",
         # #856: the line's form follows the recorded value; an unset one is no longer `none`.
