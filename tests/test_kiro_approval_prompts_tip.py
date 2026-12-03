@@ -1,7 +1,7 @@
 """The Kiro install page says which Kiro settings cut down approval prompts (#108).
 
 During onboarding and Bootcamp preparation, Kiro asked for approval on shell commands, file
-writes and Senzing MCP calls again and again, and calls cancelled at the prompt interrupted the
+writes and Senzing MCP calls again and again, and calls canceled at the prompt interrupted the
 hook install and Senzing lookups. Nothing the bootcamper read said how to reduce the prompts,
 and in the conversation the bootcamp deliberately names no interface control (INV-247). The
 Kiro tips fragment (`hosts/kiro/fragments/site-tips.html`) now carries an "Approval prompts"
