@@ -6580,7 +6580,7 @@ already decided each needs no invariant of its own. -->
 - **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** Piper's pronunciation table covers every language the bootcamp offers, and applies to every bootcamp the same way. The rule already shipping, quoted:
     - ⛔ **Every language the bootcamp offers has an entry, whatever language was chosen.** — in `source/scripts/generate_recap_video.py` — **cite INV-NNN**
 
-  **Every site a citation must reach:** the ⛔ comment line beside `PRONUNCIATIONS` in `source/scripts/generate_recap_video.py`, and the module docstring's Piper fallback sentence naming the table. No shipped Markdown states the rule.
+  **Every site a citation must reach:** the ⛔ comment line in `source/scripts/generate_recap_video.py`, `# ⛔ **Every language the bootcamp offers has an entry, whatever language was chosen.**` beside `PRONUNCIATIONS`, and the module docstring's Piper fallback sentence naming the table. No shipped Markdown states the rule.
 
   ⚠️ **Why a new id and not a dated note under INV-342.** INV-342's #341 note keeps Piper's transforms (numbers spelled out) out of the captions and the platform engines, and #115's pending amendment makes `piper_text` the one place for them; this table rides inside that rule and needs no change to it. What is new is a coverage rule: the table must grow with the offered languages, and must not be tuned to one bootcamper's choice (INV-001, INV-002). The maintainer may prefer it as a further dated note under INV-342; the wording below is written so either stands.
 
