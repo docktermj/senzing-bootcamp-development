@@ -69,8 +69,12 @@ leveled first (``LEVELER``), so its peaks leave ``loudnorm`` room to reach that 
 turns it off.
 
 Every scene carries ``type``, ``duration`` (planned seconds), ``narration`` and an optional
-``caption`` (defaults to the narration). The rest depends on the type; ``--schema`` prints the
-table. Keys beginning with ``_`` are comments and are ignored. The scene types:
+``caption`` (defaults to the narration). An optional ``speech`` is what Piper speaks in place of
+the narration: a respelling, or Piper phonemes in ``[[ ... ]]``, each ``[[`` closed by a ``]]``
+before the next opens (an unbalanced one is an invalid storyboard). Only Piper reads it: the
+platform engines and the no-voice estimate use the narration, and the caption never shows it.
+The rest depends on the type; ``--schema`` prints the table. Keys beginning with ``_`` are
+comments and are ignored. The scene types:
 
 * ``title_card`` -- a module name plus its highlight, for a module with nothing on screen.
 * ``image`` -- a slow pan and zoom over a screenshot.
@@ -95,8 +99,9 @@ Fallbacks, each stated on stderr (INV-111)
   and the ``--voice-model`` ``.onnx`` file and its ``.onnx.json`` config both exist. The model
   defaults to ``data/temp/piper-voices/en_US-ljspeech-high.onnx`` under ``--project-root``.
   Otherwise stderr names the case (``piper`` not installed for this interpreter, the model
-  missing, or its config missing) and the platform engine below is used. Numbers in Piper's
-  speech text are spelled out; the captions keep the digits.
+  missing, or its config missing) and the platform engine below is used. Piper speaks a
+  scene's ``speech`` when it has one, else its narration, through ``piper_text``: numbers are
+  spelled out outside ``[[ ... ]]``; the captions keep the digits.
 * **Piper fails on any scene:** Piper is dropped for the whole video, and every scene is
   re-voiced with the platform engine, so the video never mixes two voices. stderr says so.
 * No speech engine (macOS ``say``, Windows SAPI through PowerShell ``System.Speech``, Linux
@@ -126,9 +131,12 @@ output and replaces it only once ffmpeg has succeeded.
 0 rendered: prints ``Video generated: <path>``, its duration, a ``Voice:`` line and a
   ``Music:`` line; an ``OUT OF TOLERANCE:`` line follows the duration when it is outside
   ``TARGET_SECONDS`` +/- ``TOLERANCE_SECONDS``, and the exit is still 0
-1 invalid storyboard: each problem names its field; nothing is written
-2 a required capability is missing (no ffmpeg, or no Pillow); nothing is written
-3 the encode itself failed (ffmpeg exited non-zero); nothing is written
+1 invalid storyboard: each problem names its field; nothing is written. Under ``--sample``:
+  an empty line, or an unbalanced ``[[`` or ``]]`` in it
+2 a required capability is missing (no ffmpeg, or no Pillow); nothing is written. Under
+  ``--sample``: Piper is out
+3 the encode itself failed (ffmpeg exited non-zero); nothing is written. Under ``--sample``:
+  Piper failed to voice the line
 = ===========================================================================================
 
 Usage::
@@ -137,6 +145,7 @@ Usage::
                                     [--output docs/bootcamp_recap.mp4]
                                     [--project-root .] [--voice-model <model.onnx>]
                                     [--no-voice] [--check] [--schema]
+                                    [--sample "<text>"]
 
 ``--check`` validates the storyboard and exits 0 or 1 without rendering; it needs neither
 Pillow nor ffmpeg. After the schema it checks the plan (``check_plan``, #854), which a render
@@ -160,11 +169,21 @@ checks, the platform engine by a ``PATH`` lookup, and on Windows a PowerShell on
 named ``Windows SAPI (not verified by --check)`` without asking it whether System.Speech
 loads, so the render's ``Voice:`` line stays authoritative.
 
+``--sample "<text>"`` voices one line with Piper and renders nothing, so a changed pronunciation
+can be heard before the video is rendered again. It finds Piper as the render does
+(``--voice-model``, ``--project-root``), runs it with the render's arguments and speaks
+``piper_text(<text>)``. The clip goes to ``data/temp/video-check/sample-<n>.wav`` under
+``--project-root``, ``<n>`` the next free number from 1, so candidates sit side by side, and it
+prints ``SAMPLE: <path> (<seconds> s, <voice>)`` and exits 0. When Piper is out it prints why, as
+``--check``'s ``VOICE:`` line does, writes nothing and exits 2: only Piper reads ``speech``, so no
+platform engine stands in. An unbalanced ``[[`` or ``]]`` in the line exits 1, and a Piper that
+fails on it exits 3; neither writes a clip. It needs no storyboard, Pillow or ffmpeg.
+
 ``--no-voice`` is an opt-out for tests and manual renders that graduation never uses: every run
 that passes it, ``--check`` included, says so in a ``WARNING:`` line on stderr.
 ``--voice-model`` names a local Piper ``.onnx`` model whose ``.onnx.json`` config sits beside
 it (default: ``data/temp/piper-voices/en_US-ljspeech-high.onnx`` under ``--project-root``).
-Source issues: #299, #339, #341, #853, #854.
+Source issues: #299, #339, #341, #853, #854, #115.
 """
 
 from __future__ import annotations
@@ -460,6 +479,9 @@ COMMON_FIELDS = (
     F("duration", "seconds", help="planned seconds; extended if the narration needs longer"),
     F("narration", "text", help="spoken by the voice-over, and the caption's default"),
     F("caption", "text", False, help="burned-in caption; defaults to the narration"),
+    F("speech", "text", False,
+      help="what Piper speaks in place of the narration; may hold Piper phonemes in "
+           "[[ ... ]]; other engines speak the narration, and the caption never shows it"),
 )
 
 #: The storyboard's `video` object.
@@ -585,6 +607,36 @@ def _check_object(obj, specs: Sequence[FieldSpec], where: str, root: Path,
         _check_value(spec, obj[spec.name], f"{where}.{spec.name}", root, errors)
 
 
+_PHONEME_BRACKET = re.compile(r"\[\[|\]\]")
+
+
+def phoneme_bracket_problem(text) -> Optional[str]:
+    """Why `text`'s ``[[ ... ]]`` phoneme spans are unbalanced, or None when they are not.
+
+    Each ``[[`` must be closed by a ``]]`` before the next ``[[`` opens. A bad bracket would
+    make Piper fail on the scene, which drops Piper for the whole video, so it is an invalid
+    storyboard instead. Anything that is not a string is the field check's to report.
+    """
+    if not isinstance(text, str):
+        return None
+    open_at = None
+    for match in _PHONEME_BRACKET.finditer(text):
+        if match.group() == "[[":
+            if open_at is not None:
+                return (f"unbalanced '[[': the '[[' at character {open_at} is not closed "
+                        f"before the next one, at character {match.start()}")
+            open_at = match.start()
+        elif open_at is None:
+            return (f"unbalanced ']]' at character {match.start()}: no '[[' opens it "
+                    "(Piper phonemes go in [[ ... ]])")
+        else:
+            open_at = None
+    if open_at is not None:
+        return (f"unbalanced '[[' at character {open_at}: no ']]' closes it "
+                "(Piper phonemes go in [[ ... ]])")
+    return None
+
+
 def validate_storyboard(data, root) -> List[str]:
     """Every problem with the storyboard, each naming its field. Empty when it is valid."""
     root = Path(root)
@@ -614,6 +666,9 @@ def validate_storyboard(data, root) -> List[str]:
             continue
         scene_type = SCENE_TYPES[kind]
         _check_object(scene, COMMON_FIELDS + scene_type.fields, where, root, errors)
+        problem = phoneme_bracket_problem(scene.get("speech"))
+        if problem:
+            errors.append(f"{where}.speech: {problem}")
         if scene_type.check:
             errors.extend(scene_type.check(scene, where))
     return errors
@@ -909,9 +964,9 @@ def decode_to_pcm(ffmpeg: str, audio_file: str) -> bytes:
     return data[: len(data) - (len(data) % 2)]
 
 
-def synthesize_pcm(engine: SpeechEngine, text: str, ffmpeg: str, workdir: Path,
-                   stem: str) -> bytes:
-    """Speak `text` with `engine` and return its PCM. Raises RuntimeError on failure."""
+def speak_to_wav(engine: SpeechEngine, text: str, workdir: Path, stem: str) -> Path:
+    """Speak `text` with `engine` into ``<workdir>/<stem>.wav``, the engine's own WAV, and
+    return its path. Raises RuntimeError on failure. The render and ``--sample`` share it."""
     txt = workdir / f"{stem}.txt"
     wav = workdir / f"{stem}.wav"
     txt.write_text(text, encoding="utf-8")
@@ -925,6 +980,13 @@ def synthesize_pcm(engine: SpeechEngine, text: str, ffmpeg: str, workdir: Path,
         detail = r.stderr.decode("utf-8", "replace").strip()
         raise RuntimeError(f"{engine.name} exited {r.returncode}" +
                            (f": {detail}" if detail else ""))
+    return wav
+
+
+def synthesize_pcm(engine: SpeechEngine, text: str, ffmpeg: str, workdir: Path,
+                   stem: str) -> bytes:
+    """Speak `text` with `engine` and return its PCM. Raises RuntimeError on failure."""
+    wav = speak_to_wav(engine, text, workdir, stem)
     pcm = decode_to_pcm(ffmpeg, str(wav))
     if not pcm:
         raise RuntimeError(f"{engine.name} produced no audio")
@@ -983,6 +1045,20 @@ def spell_numbers(text: str) -> str:
         return spoken
 
     return _NUMBER.sub(words, text)
+
+
+_PHONEME_SPAN = re.compile(r"(\[\[.*?\]\])", re.S)
+
+
+def piper_text(text: str) -> str:
+    """The text Piper is given for `text`: every Piper-only transform, in one place.
+
+    Numbers are spelled out (``spell_numbers``), but only outside ``[[ ... ]]`` phoneme spans,
+    which reach Piper exactly as written. The render and ``--sample`` both speak through it;
+    the captions and the platform engines never see its output.
+    """
+    parts = _PHONEME_SPAN.split(text)
+    return "".join(part if i % 2 else spell_numbers(part) for i, part in enumerate(parts))
 
 
 def piper_config_path(model: Path) -> Path:
@@ -1081,9 +1157,10 @@ def voice_plan_lines(no_voice: bool, model: Path) -> List[str]:
 
 def voice_with_piper(scenes: Sequence[dict], piper: SpeechEngine, ffmpeg: str, workdir: Path,
                      note: Callable[[str], None]) -> Optional[List[bytes]]:
-    """Every scene's narration voiced by `piper`, as PCM in scene order; or None.
+    """Every scene voiced by `piper`, as PCM in scene order; or None.
 
-    The narration Piper speaks has its numbers spelled out (``spell_numbers``). All or
+    Piper speaks a scene's ``speech`` when it has one, else its narration, through
+    ``piper_text`` (numbers spelled out outside ``[[ ... ]]``). All or
     nothing: a failure on any scene returns None, states the switch through `note`, and
     removes what this stage wrote, so the platform engine re-voices the whole video and no
     video ever mixes two voices.
@@ -1093,8 +1170,8 @@ def voice_with_piper(scenes: Sequence[dict], piper: SpeechEngine, ffmpeg: str, w
     voices: List[bytes] = []
     for index, scene in enumerate(scenes):
         try:
-            voices.append(synthesize_pcm(piper, spell_numbers(scene["narration"]), ffmpeg,
-                                         stage, f"scene-{index:03d}"))
+            text = piper_text(scene.get("speech") or scene["narration"])
+            voices.append(synthesize_pcm(piper, text, ffmpeg, stage, f"scene-{index:03d}"))
         except RuntimeError as exc:
             note(f"scenes[{index}] ({scene['type']}): {piper.name} could not voice this "
                  f"narration ({exc}); Piper is dropped for the whole video and every scene "
@@ -1103,6 +1180,63 @@ def voice_with_piper(scenes: Sequence[dict], piper: SpeechEngine, ffmpeg: str, w
             shutil.rmtree(stage, ignore_errors=True)
             return None
     return voices
+
+
+#: Where ``--sample`` writes its clips, under ``--project-root`` (#115): beside Step 1c's
+#: extracted frames, so a graduation's check files sit in one folder.
+SAMPLE_DIR = "data/temp/video-check"
+
+
+def next_sample_path(root: Path) -> Path:
+    """``data/temp/video-check/sample-<n>.wav`` under `root`, ``<n>`` the next free number
+    from 1, so A/B candidates sit side by side and none is overwritten."""
+    n = 1
+    while (root / SAMPLE_DIR / f"sample-{n}.wav").exists():
+        n += 1
+    return root / SAMPLE_DIR / f"sample-{n}.wav"
+
+
+def voice_sample(text: str, piper: SpeechEngine, root: Path) -> Tuple[Path, float]:
+    """``--sample``: `text` voiced by `piper` through ``piper_text``, as the render voices a
+    scene, written to ``next_sample_path(root)``; returns (path, seconds).
+
+    Piper writes into a scratch folder and the clip is moved into place only once it is a
+    readable WAV, so a failure (RuntimeError) leaves nothing behind.
+    """
+    with tempfile.TemporaryDirectory(prefix="sbcp-sample-") as tmp:
+        wav = speak_to_wav(piper, piper_text(text), Path(tmp), "sample")
+        try:
+            with wave.open(str(wav), "rb") as clip:
+                seconds = clip.getnframes() / float(clip.getframerate())
+        except (wave.Error, EOFError, ZeroDivisionError) as exc:
+            raise RuntimeError(f"{piper.name} wrote no readable WAV ({exc})")
+        target = next_sample_path(root)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(wav), str(target))
+    return target, seconds
+
+
+def sample_main(text: str, no_voice: bool, model: Path, root: Path) -> int:
+    """The ``--sample`` branch of ``main``: one ``SAMPLE:`` line and exit 0, or why not."""
+    problem = (phoneme_bracket_problem(text) if text.strip()
+               else "must be a non-empty line to voice")
+    if problem:
+        _report("INVALID", f"--sample: {problem}")
+        _report("ERROR", "invalid --sample line; no clip written.")
+        return EXIT_INVALID_STORYBOARD
+    piper, why = (None, "--no-voice") if no_voice else find_piper_voice(model)
+    if piper is None:
+        why = why.replace("; using the platform speech engine.", ".")
+        _report("ERROR", f"--sample needs Piper, and Piper is out: {why} Only Piper speaks a "
+                "scene's speech, so no platform engine stands in; no clip written.")
+        return EXIT_MISSING_CAPABILITY
+    try:
+        path, seconds = voice_sample(text, piper, root)
+    except RuntimeError as exc:
+        _report("ERROR", f"{piper.name} could not voice the line ({exc}); no clip written.")
+        return EXIT_RENDER_FAILED
+    print(f"SAMPLE: {path} ({seconds:.1f} s, {piper.name})")
+    return EXIT_RENDERED
 
 
 # --------------------------------------------------------------------------- #
@@ -2225,7 +2359,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Render the graduation storyboard into docs/bootcamp_recap.mp4.",
         epilog="Exit codes: 0 rendered; 1 invalid storyboard; 2 a required capability is "
-               "missing (ffmpeg or Pillow); 3 the encode failed. Nothing is written unless 0.")
+               "missing (ffmpeg or Pillow; Piper under --sample); 3 the encode failed (Piper "
+               "failed under --sample). Nothing is written unless 0.")
     parser.add_argument("--storyboard", default=DEFAULT_STORYBOARD)
     parser.add_argument("--output", default=DEFAULT_OUTPUT)
     parser.add_argument("--project-root", default=".",
@@ -2243,6 +2378,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                              "and exit; needs neither Pillow nor ffmpeg")
     parser.add_argument("--schema", action="store_true",
                         help="print the scene types and their fields as JSON, and exit")
+    parser.add_argument("--sample", metavar="TEXT", default=None,
+                        help="voice one line with Piper, as the render voices a scene's speech, "
+                             "into data/temp/video-check/sample-<n>.wav under --project-root, "
+                             "print a SAMPLE: line and exit; exits 2 when Piper is out")
     args = parser.parse_args(argv)
 
     if args.schema:
@@ -2253,6 +2392,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         _report("WARNING", NO_VOICE_WARNING)
     root = Path(args.project_root).resolve()
     model = voice_model_path(args.voice_model, root)
+    if args.sample is not None:
+        return sample_main(args.sample, args.no_voice, model, root)
     storyboard, errors = load_storyboard(Path(args.storyboard))
     if not errors:
         errors = validate_storyboard(storyboard, root)
