@@ -30,7 +30,9 @@ Generate a structured summary of the System Verification checks.
    entire purpose is to tell them it works.
 
 3. **If all the installation checks passed:** display a success banner — including when
-   `results_validation` is `expectation_mismatch`, because the environment *is* verified:
+   `results_validation` is `expectation_mismatch`, because the environment *is* verified —
+   in its `text` fence as `../bootcamp-onboarding/ground-rules.md` → "Module start banners and
+   transitions" requires:
 
    ```text
    ╔══════════════════════════════════════════════════════════╗

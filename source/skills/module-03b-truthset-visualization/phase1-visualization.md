@@ -36,7 +36,8 @@ immediately before Step 1:
 
 1. **Set `current_module`** to `truthset_visualization` in `config/bootcamp_progress.json` (a single
    quiet write, INV-058), so a resume mid-visualization re-opens the right module.
-2. **Module-start banner (INV-079):** name only, no number —
+2. **Module-start banner (INV-079):** name only, no number, in its `text` fence as
+   `../bootcamp-onboarding/ground-rules.md` → "Module start banners and transitions" requires —
 
    ```text
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

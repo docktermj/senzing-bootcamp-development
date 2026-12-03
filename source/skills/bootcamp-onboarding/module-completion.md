@@ -512,10 +512,15 @@ required outcome of every module (INV-032) — one completion line and one four-
 module, at that module's own close. **Lead with the lightly-highlighted completion line** — a bold
 line wrapped in a thin rule of `─` characters above and below (more visible than plain prose,
 lighter than the module-start banner's `━━━`/emoji triplet) — then the summary details. Render the
-completion line as shown (bold, no module number), the rest as a plain summary:
+completion line as shown (bold, no module number), the rest as a plain summary. Keep the blank line
+between each rule and the bold line: the completion line is not fenced, because a fence would show
+the `**`, so the blank lines are what keep its three lines apart where a renderer would otherwise
+join them into one (`ground-rules.md` → "Module start banners and transitions").
 
 ──────────────────────────────────────────
+
 **✅ Module complete: {Module name}**
+
 ──────────────────────────────────────────
 
 ```text

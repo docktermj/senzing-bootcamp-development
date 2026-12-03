@@ -6,8 +6,9 @@ preparation (its old skip/keep gate has been retired — see `SKILL.md`).
 
 ## Banner (show first)
 
-Present this banner verbatim as the FIRST bootcamper-facing content of the primer, before the
-description:
+Present this banner verbatim, in its `text` fence as `../bootcamp-onboarding/ground-rules.md` →
+"Module start banners and transitions" requires, as the FIRST bootcamper-facing content of the
+primer, before the description:
 
 ```text
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

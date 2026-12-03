@@ -38,7 +38,8 @@ preparation (INV-075) and Module 0 (INV-078).)
 
 ## Bootcamp graduation banner (show first, exactly once)
 
-Display this banner verbatim as the FIRST output of graduation, before any step.
+Display this banner verbatim, in its `text` fence as `../bootcamp-onboarding/ground-rules.md` →
+"Module start banners and transitions" requires, as the FIRST output of graduation, before any step.
 It bookends the bootcamp: the WELCOME banner marked the start, this marks the
 finish. Show it at most once per graduation.
 
@@ -1932,7 +1933,7 @@ Then stop and wait. This is the single closing question for the whole bootcamp.
    - **Wants to keep exploring** (asks a question, names a topic, or otherwise continues): help them, then offer the closing question again when they are ready. Do **not** show the terminal banner yet — it must never pre-empt continued exploration.
    - **Declines** ("no", "I'm done", "that's all", "nothing else"): the bootcamp is complete. Do these two things, in order:
      1. **Stand down the closing-question nudge and record completion, silently.** Set a top-level `bootcamp_complete: true` key in `config/bootcamp_preferences.yaml` (a single minimal edit; do not narrate it). In the same step, write `config/bootcamp_progress.json`: set `bootcamp_complete: true`, `completed_at` to the current time in ISO 8601, `current_module: "graduation"` and `current_step: null`, and append `graduation` to `modules_completed` if it is absent, keeping every other key as it is. Make both writes on the normal path and after Step 2's Abort alike. Where a hook runs it, `{{host.scripts_relative}}/stop-nudge.py` reads the flag and will not nudge for a closing 👉 question once the bootcamp is over — so the terminal banner, which ends the turn with no 👉, is not re-opened. Session start and `{{host.invoke_start_bootcamp}}` read either file's flag as a finished bootcamp (`../bootcamp-onboarding/SKILL.md` step 2), so the progress file never presents the last module as current.
-     2. **Render the terminal banner, verbatim, exactly once, then the one `{{host.invoke_package_bootcamp}}` line below it, verbatim.** The banner bookends the WELCOME banner that opened the bootcamp (start) and the BOOTCAMP GRADUATION banner (finish) with a clear end-of-bootcamp marker; the line reminds the bootcamper how to keep or share what they built.
+     2. **Render the terminal banner, verbatim, exactly once, then the one `{{host.invoke_package_bootcamp}}` line below it, verbatim.** The banner bookends the WELCOME banner that opened the bootcamp (start) and the BOOTCAMP GRADUATION banner (finish) with a clear end-of-bootcamp marker; the line reminds the bootcamper how to keep or share what they built. Show the banner in its `text` fence as `../bootcamp-onboarding/ground-rules.md` → "Module start banners and transitions" requires.
 
      ```text
      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -69,7 +69,8 @@ only ever with your explicit yes, and with identifying details stripped; each en
 Steps 0 and 1 are silent/administrative. This is the first bootcamper-facing moment of the
 feedback workflow: present the pinned entry banner **verbatim** so the bootcamper clearly sees
 they have switched out of the bootcamp and into feedback collection. Show it before the first 👉
-feedback question (Step 2), in the same turn:
+feedback question (Step 2), in the same turn, in its `text` fence as `ground-rules.md` →
+"Module start banners and transitions" requires:
 
 ```text
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -320,7 +321,7 @@ report as still owed.
 
 ## Step 4: Confirm and return
 
-- Only after Step 3b confirms the entry is on disk, present the pinned exit banner **verbatim**, marking the return from feedback to the bootcamp:
+- Only after Step 3b confirms the entry is on disk, present the pinned exit banner **verbatim**, in its `text` fence as `ground-rules.md` → "Module start banners and transitions" requires, marking the return from feedback to the bootcamp:
 
   ```text
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
