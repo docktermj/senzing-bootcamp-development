@@ -6,6 +6,14 @@
               <h3>Optional hooks</h3>
               <p>Kiro does not load hooks from a Power, so the bootcamp follows its safety rules as instructions. Early on it offers to install a small set of hooks into your project's <code>.kiro/hooks/</code> folder so two of those rules are enforced mechanically. It shows every file first and installs nothing without your yes.</p>
             </div>
+            <div class="tip" id="approval-prompts">
+              <h3>Approval prompts</h3>
+              <p>Kiro asks you to approve some actions, and an action cancelled at the prompt interrupts the bootcamp step that needed it. The settings below cut down those prompts. They are optional, you set them before you start, and the bootcamp does not ask you to change them. They come from Kiro’s documentation, and this page has not verified them in a run. For everything else, see <a href="https://kiro.dev/docs/permissions/">Kiro’s permissions page</a>.</p>
+              <p><strong>Permission mode.</strong> Each chat has a mode, chosen in the permission mode menu of the chat input: <strong>Supervised</strong>, <strong>Accept file changes</strong> or <strong>Approve for me</strong>. <strong>Settings → Agent → Agent Autonomy</strong> (<code>kiroAgent.agentAutonomy</code>) sets the mode a new chat starts in.</p>
+              <p><strong>Always allow.</strong> Choosing <strong>Always allow</strong> on an approval prompt saves a lasting allow rule for the actions it matches.</p>
+              <p><strong>Senzing tools.</strong> Give the <code>senzing</code> server <code>"autoApprove": ["*"]</code> in <code>~/.kiro/settings/mcp.json</code>, or <code>settings/mcp.json</code> inside the folder <code>KIRO_HOME</code> names, when it is set. On Windows, use <code>.kiro</code> in your user folder (<code>%USERPROFILE%</code>): Kiro documents no Windows path for its settings, and that is the folder the Power is installed under. The value approves every Senzing tool, <code>submit_feedback</code> included, and the bootcamp still asks for your yes before its feedback flow sends anything to Senzing.</p>
+              <p>In a workspace you have not trusted, Kiro asks before every shell command and MCP tool call, even when <code>autoApprove</code> or a saved rule allows it.</p>
+            </div>
             <div class="tip" id="update-uninstall">
               <h3>Update or uninstall</h3>
               <p>This page has no verified steps to update or uninstall the Power. Look in Kiro’s <strong>Powers</strong> panel, where you installed it.</p>
