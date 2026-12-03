@@ -274,7 +274,7 @@ class AProjectReachedThroughASymlink(unittest.TestCase):
         self.assertEqual(run_gate(target, cwd=self.proj)[0], ALLOW)
 
     def test_a_target_the_link_leads_outside_the_project_is_blocked(self):
-        """Negative control: resolving both sides must not open the project's neighbours."""
+        """Negative control: resolving both sides must not open the project's neighbors."""
         target = os.path.join(self.link, "sibling", "x.yaml")
         # Only the outcome: the fixture lives under the temp directory, so which of the two
         # location messages it gets depends on the host.

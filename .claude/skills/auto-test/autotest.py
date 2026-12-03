@@ -18,9 +18,11 @@ Isolation, and why each layer is here
   any instruction file it finds there (INV-379's disclosure). The plugin's
   ``write-gate.py`` exempts the project directory before it looks at temp prefixes, so a
   project under the temp directory is gated as the boundary INV-200 states and nothing
-  more. The root is resolved before use: on macOS the temp directory is under ``/var``, a
-  symlink to ``/private/var``, and the gate compares each target with ``os.getcwd()``, which
-  returns the resolved spelling. The project is ``<run root>/project``; ``walk.py`` runs
+  more. The root is resolved before use, so every path the run hands out has one spelling:
+  on macOS the temp directory is under ``/var``, a symlink to ``/private/var``, and
+  ``os.getcwd()`` returns the resolved spelling. (The gate itself also compares resolved
+  paths since #129, so an unresolved spelling of the project is no longer blocked.) The
+  project is ``<run root>/project``; ``walk.py`` runs
   the Bootcamper from ``<run root>/bootcamper``.
 * **A git worktree pinned to a commit.** You will be editing the repo while runs
   execute; pointing ``--plugin-dir`` at a live tree means a run tests a half-saved
@@ -102,8 +104,8 @@ def make_run_root(stamp, persona):
 
     ``mkdtemp`` creates it with mode 0700 and a name no other run, or user, can have taken.
     It is resolved before anything uses it, so every path the run hands out -- the project,
-    the Bootcamper's cwd, ``report["sandbox"]`` -- is the spelling ``os.getcwd()`` returns,
-    which is what ``write-gate.py`` compares a target with (macOS's ``/var`` is a symlink).
+    the Bootcamper's cwd, ``report["sandbox"]`` -- is the spelling ``os.getcwd()`` returns
+    (macOS's ``/var`` is a symlink), so the report names each path one way.
     """
     SANDBOX_ROOT.mkdir(parents=True, exist_ok=True)
     return Path(tempfile.mkdtemp(prefix=f"senzing-autotest-{stamp}-{persona}-",
