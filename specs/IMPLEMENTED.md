@@ -6634,3 +6634,30 @@ already decided each needs no invariant of its own. -->
   - **New tests.** `AProjectReachedThroughASymlink` in `tests/test_write_gate.py` builds its own symlink, so it holds on every POSIX host: an in-project target spelled through the link is allowed, and a neighbor the link leads to is still blocked (negative control). `TestMacOSTempSpellingsAreRefused` in `tests/test_dry_run_scaffold.py` pins `/private/tmp` and `/private/var/tmp` as refused and `/private/var/folders/...` as not (negative control). With the two product changes reverted, the new tests and the three formerly failing write-gate cases fail and the scaffold refusal fails.
 - **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
 - **Invariant answer:** this work establishes no new invariant. The write-gate change brings the gate into line with INV-200, which already requires the gate to "resolve first, then compare"; its wording needs no change. The scaffold refusal is a maintainer-tool guard (#840) that no invariant governs, and this change extends it to the macOS spellings of the same two folders.
+
+## scripts-cite-no-specs-path
+
+- **Implemented:** 2026-12-03 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #126, spec revision 1; seen on a real Mac in #114)
+- **Commit:** uncommitted
+- **Files changed:** `source/scripts/capture_screenshots.py`, `tests/test_settle_signal_is_reported.py`, `tests/test_scripts_cite_no_specs_path.py` (new), `specs/IMPLEMENTED.md`. `specs/INVARIANTS.md` is unchanged.
+- **MCP re-check:** n/a (no Senzing fact), 2026-12-03, server `sz-mcp-coworker` 1.48.1, tool called: `get_capabilities`. Re-confirmed by reading the change: it replaces a file path in a stderr warning with two invariant ids and adds a static scan of string literals; it names no SDK method, attribute, flag, error code or server tool. No absence claim is made, so no `owner-checked:` is owed. Nothing is upstream-bound.
+- **Approach:** implemented directly (Phase 5a).
+- **Summary:** the `unsettled` capture warning no longer sends the reader to a `specs/` file. The file it named, `specs/graph-capture-budget-does-not-converge-at-truth-set-density.md`, does not exist in this repository, and a bootcamper's project has no `specs/` folder at all.
+  - **The warning.** Its closing parenthesis now reads `(INV-298, INV-299)`; nothing else in the message changes. The stale "Do NOT re-run … headless virtual time does not advance it" explanation stays, because #125 owns it.
+  - **The test docstring.** `tests/test_settle_signal_is_reported.py` now cites `specs/INVARIANTS.md` INV-298 instead of the missing file.
+  - **The guard.** `tests/test_scripts_cite_no_specs_path.py`, 11 tests, stdlib only. It parses every `source/scripts/*.py` with `ast` and fails on any string literal (str or bytes, including each part of an f-string and implicitly concatenated literals) that contains `specs/` and is not a docstring, naming the file and line. A docstring is the first statement of a module, class or function body when it is a plain string; comments never reach `ast`. Controls cover a plain literal, a concatenated one, an f-string part, bytes, all four docstring positions (exempt), a comment (exempt), a string statement after the docstring (found) and an f-string in docstring position (found). A second test pins that the `unsettled` warning ends with `(INV-298, INV-299).\n`. Against the pre-change script the guard fails (2 failures), naming `source/scripts/capture_screenshots.py:2196`.
+  - **Not changed:** the same missing path in the docstring of `.claude/skills/dry-run/measure_label_occlusion.py`, a maintainer tool outside `source/scripts/` and outside this issue's scope; docstrings and comments in `source/scripts/`, which are for maintainers.
+- **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
+- **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
+
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** No message a bundled script can print names a `specs/` path. The rule already shipping, quoted:
+    - ⛔ **No message a bundled script can print names a ``specs/`` path (#126).** — in `tests/test_scripts_cite_no_specs_path.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the first line of the module docstring of `tests/test_scripts_cite_no_specs_path.py`. No shipped file states the rule; the scripts it governs carry no ⛔ line for it, because the rule is about what they must not say.
+
+  **Why it is not an existing invariant:** INV-108 keeps dev-only tests out of `source/` and INV-307 freezes `specs/`; neither says what a shipped script may print. INV-298 and INV-299 govern the capture itself, not the citation in its warning.
+
+  The drafted wording:
+
+  **INV-NNN** — No string literal in `source/scripts/*.py` other than a docstring MAY contain `specs/`: a message a bundled script can print MUST NOT send the reader to a `specs/` path, because a bootcamper's project has no `specs/` folder; it cites the invariant id instead. Docstrings and comments, which are for maintainers, are exempt. Enforced by `tests/test_scripts_cite_no_specs_path.py`, which parses each script with `ast`, so f-string parts and implicitly concatenated literals are covered. It **cannot** see a path assembled at run time from parts that do not each contain `specs/`, nor scripts outside `source/scripts/` or in other languages. (Source: GitHub issue #126.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
