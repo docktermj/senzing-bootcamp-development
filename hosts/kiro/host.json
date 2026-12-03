@@ -78,6 +78,23 @@
         "date": "2026-11-16"
       }
     },
+    "approval_tip_sources": {
+      "linux": {
+        "status": "documented",
+        "source": "Documented, not observed: no recorded run in hosts/kiro/checks.json observed these settings on Linux. https://kiro.dev/docs/permissions/ names the per-chat modes Supervised, Accept file changes and Approve for me, Settings → Agent → Agent Autonomy (kiroAgent.agentAutonomy) for the mode a new chat starts in, Always allow saving a lasting allow rule, and that an untrusted workspace asks before every shell command and MCP tool call even when a saved rule or autoApprove allows it. https://kiro.dev/docs/mcp/configuration/ names autoApprove, with \"*\" approving every tool, and the user-level ~/.kiro/settings/mcp.json. https://kiro.dev/docs/configuration/ says an absolute KIRO_HOME replaces ~/.kiro.",
+        "date": "2026-12-02"
+      },
+      "macos": {
+        "status": "documented",
+        "source": "Documented, not observed: no recorded run in hosts/kiro/checks.json observed these settings on macOS. https://kiro.dev/docs/permissions/ names the per-chat modes Supervised, Accept file changes and Approve for me, Settings → Agent → Agent Autonomy (kiroAgent.agentAutonomy) for the mode a new chat starts in, Always allow saving a lasting allow rule, and that an untrusted workspace asks before every shell command and MCP tool call even when a saved rule or autoApprove allows it. https://kiro.dev/docs/mcp/configuration/ names autoApprove, with \"*\" approving every tool, and the user-level ~/.kiro/settings/mcp.json. https://kiro.dev/docs/configuration/ says an absolute KIRO_HOME replaces ~/.kiro.",
+        "date": "2026-12-02"
+      },
+      "windows": {
+        "status": "documented",
+        "source": "Documented, not observed: no recorded run in hosts/kiro/checks.json observed these settings on Windows. https://kiro.dev/docs/permissions/ names the per-chat modes Supervised, Accept file changes and Approve for me, Settings → Agent → Agent Autonomy (kiroAgent.agentAutonomy) for the mode a new chat starts in, Always allow saving a lasting allow rule, and that an untrusted workspace asks before every shell command and MCP tool call even when a saved rule or autoApprove allows it. https://kiro.dev/docs/mcp/configuration/ names autoApprove, with \"*\" approving every tool, and the user-level ~/.kiro/settings/mcp.json. https://kiro.dev/docs/configuration/ says an absolute KIRO_HOME replaces ~/.kiro. None of the three pages gives a Windows path for settings: the tip's .kiro in the user folder (%USERPROFILE%) matches where the Power is installed (options.skill_location_note), not a documented settings path.",
+        "date": "2026-12-02"
+      }
+    },
     "adapter": {
       "result_dialect": "text",
       "transcript_dialect": null,
