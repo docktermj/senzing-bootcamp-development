@@ -3,7 +3,7 @@
 `walk.banner_seen` matched a banner line as it stands or with one tripled-glyph frame
 stripped. In the 2026-11-11 15:15 and 2026-11-12 08:39 walks the guide wrote each banner
 as a bold line with no frame, "**MODULE: DATA PROCESSING**", so `transcript_lint.module_spans`
-opened no span for Data processing or for Query, Visualize and Discover. No check graded
+opened no span for Data processing or for Query, Visualize, and Discover. No check graded
 either module, and the walk's report said nothing about them (#855's
 `auto-test-walk-2026-11-12` entry). `banner_seen` now strips one `**…**` wrapping the whole
 line or the whole framed text first. `module_spans`, `walk.py`'s `--stop-at-banner` and
@@ -47,7 +47,7 @@ SHOWN = {
         "Transformation at step 11?**" % POINTER),
     35: "%s **Are you ready to move on to the next module: Data Processing?**" % POINTER,
     37: bold_banner("data_processing") + "\n\n- ⬜ Graduation",
-    96: ("%s **Are you ready to move on to the next module: Query, Visualize and "
+    96: ("%s **Are you ready to move on to the next module: Query, Visualize, and "
          "Discover?**" % POINTER),
     99: (bold_banner("query_visualize_discover") + "\n\n- ⬜ Graduation\n\n"
          "%s **What do you want to find out about your data?**" % POINTER),

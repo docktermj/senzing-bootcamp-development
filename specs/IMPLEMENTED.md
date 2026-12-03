@@ -6196,3 +6196,163 @@ already decided each needs no invariant of its own. -->
 - **Remaining:** pending 0.
 - Establishes no invariant of its own.
 - **Commit:** uncommitted
+
+## query-visualize-and-discover-takes-the-serial-comma
+
+- **Implemented:** 2026-12-02 (**Not a spec** — a dated record of one issue-driven run, GitHub issue #109, spec revision 1; source: feedback 2026-12-02, General, `Source: bootcamper-reported`)
+- **Commit:** uncommitted
+- **Files changed:** the module table in `source/skills/bootcamp-preparation/SKILL.md` and every `source/` site naming the module (ground rules, module completion, onboarding, the module skills of Discover the Business Problem, SDK setup, Truth Set visualization, Data collection, Data Quality, Mapping, and Transformation, Data processing and Query, Visualize, and Discover, graduation, `source/hooks/fallbacks/failed-run-net.md`, `source/hooks/README.md`, `module_start_apparatus.py`'s `DISPLAY_NAMES`, `generate_recap_pdf.py`, and the example recap `.md` with its regenerated `.pdf`); `public/README.md`; `docs/model-selection.md`; `.claude/skills/dry-run/phase3-conversational.md`; `tests/test_canonical_module_names.py`; `tests/test_recap_module_title_alias.py` (new); 34 other tests and two fixtures that quote the name; `specs/IMPLEMENTED.md`. `specs/INVARIANTS.md` is unchanged; existing `specs/IMPLEMENTED.md` entries and `feedback/PROCESSED.jsonl` keep the old spelling as dated history.
+- **MCP re-check:** n/a (no Senzing fact), server `sz-mcp-coworker` 1.47.2 (Senzing "current"), 2026-12-02, `get_capabilities`. Re-confirmed, not assumed: the change renames one of the bootcamp's own module display names, adds a title alias to the recap renderer and a punctuation check on the module table. It names no SDK method, attribute, flag, error code or server tool. No absence claim is made, so no `owner-checked:` is owed. Nothing is upstream-bound.
+- **Approach:** implemented directly (Phase 5a).
+- **Summary:** the module table spelled "Data Quality, Mapping, and Transformation" with the serial comma and "Query, Visualize and Discover" without it, and `BANNED_VARIANTS` enforced both. The module is now "Query, Visualize, and Discover" everywhere a Bootcamper or the guide reads it.
+  - **The rename.** Every occurrence in the files above, including those wrapped across lines. The state token `query_visualize_discover` and the skill directory are unchanged, so a bootcamp in progress resumes normally. The two passages explaining the semicolon separator now say a comma-separated Core list reads as fifteen modules (Bootcamp preparation's Step 7 note) and that each of the two names contains two commas (graduation's content check). `--expect-modules`' help text uses the new name.
+  - **The recap alias.** `generate_recap_pdf.py` gains `MODULE_TITLE_ALIASES`, one map from "Query, Visualize and Discover" to the new name, and `_module_title_key`, which folds case and runs of whitespace and then applies it. The three comparisons of a recap heading with a module name go through it: the `--expect-modules` presence check, duplicate-section detection and the "You directed" check's lookup by `DISPLAY_NAMES` name. Only the exact retired name maps. An old heading is never rewritten and renders as written; one section under each heading is reported as a duplicate. Permanent, like the Journal alias.
+  - **Tests.** `tests/test_canonical_module_names.py` bans the old spelling, no longer bans the new one, and gains `TestEveryListedNameUsesTheSerialComma`: every table name with a comma must have a comma before its last "and" or "or", with a non-vacuity check, negative controls (the old name, the comma-less Data Quality name, an "or" list) and must-not-flag cases. `tests/test_recap_module_title_alias.py` (12 tests) runs `--check` as a subprocess: the old heading passes `--expect-modules` with the new name, in any case or spacing; a different spelling is still missing; a paraphrased or missing "You directed" line under the old heading is reported and the pinned form passes; one section under each heading, in either order, is a duplicate; and the alias maps a retired name to a name in both the table and `DISPLAY_NAMES`. Disabling the alias fails 7 of the 12. Restoring the old table row fails the serial-comma check and four others in `test_canonical_module_names.py`. The other test edits change the quoted name only, and `tests/test_preparation_recap_template.py` now expects "fifteen"; no assertion was removed.
+  - ⚠️ **What the guards cannot establish:** that a live guide writes new recap sections under the new name. Only a walk observes that.
+- **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
+- **Invariant answer:** the rename changes the text of twelve registered invariants and adds one rule with no id, so this entry queues twelve amendments and one deferral for `/review-invariants` (INV-365). INV-079 is not amended: it pins names to the table and states no spelling.
+
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Module names in the table use the serial comma, and a renamed module's old name stays a recap alias. The rules already shipping, quoted:
+    - ⛔ **every name in the table with three or more items must use the serial comma, so the two rules cannot part again** — in `tests/test_canonical_module_names.py` — **cite INV-NNN**
+    - ⛔ **A recap section headed with a module's retired name still counts as that module (#109).** — in `tests/test_recap_module_title_alias.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the module-docstring paragraph and `TestEveryListedNameUsesTheSerialComma` in `tests/test_canonical_module_names.py`; `MODULE_TITLE_ALIASES` and its comment in `source/scripts/generate_recap_pdf.py`; the module docstring of `tests/test_recap_module_title_alias.py`. **Checked, not a site:** the module table itself, which INV-079 already governs.
+
+  ⚠️ **Why a new id and not an amendment to INV-079.** INV-079 makes the module name the Bootcamper-facing identifier and bans numbers; the one-spelling-per-module table and `BANNED_VARIANTS` were never registered, and neither was a punctuation rule. The maintainer may prefer a dated note under INV-079 instead; the wording below is written to stand alone either way.
+
+  The drafted wording:
+
+  **INV-NNN** — Every module display name in Bootcamp preparation's module table that lists three or more items MUST use the serial comma before its last "and" or "or" ("Data Quality, Mapping, and Transformation"; "Query, Visualize, and Discover"), and a spelling that drops it is a banned variant. When a module is renamed, its state token and skill directory MUST stay as they are, and its old name MUST be added to `generate_recap_pdf.py`'s `MODULE_TITLE_ALIASES`, permanently, so a recap section already headed with the old name is never rewritten and still counts as the module wherever a recap heading is compared with a module name: `--expect-modules`, duplicate-section detection and the "You directed" check. Only the exact old name maps, in any case or spacing; the alias is not a rule that ignores punctuation. Enforced by `tests/test_canonical_module_names.py`. (Source: GitHub issue #109.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-065 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-065 spells the module "Query, Visualize and Discover": its 2026-10-12 note (#518) names the `**Headline entity:**` block in "Query, Visualize and Discover"'s Information Shared. #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-065 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-065** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The example recap's section for the module is headed with the new name. The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-065, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-172 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-172 spells the module "Query, Visualize and Discover": it contrasts the Truth Set's own module with the Bootcamper's own data "in Query, Visualize and Discover". #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-172 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-172** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-172, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-227 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-227 spells the module "Query, Visualize and Discover": its #905 observation says the progress file "still named Query, Visualize and Discover after graduation". #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-227 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-227** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-227, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-239 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-239 spells the module "Query, Visualize and Discover": three clauses name the module: its Acceptable possible-match threshold, its step 3b banding, and the fallback it reports on a recorded or older `synthesized` scenario. #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-239 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-239** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-239, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-352 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-352 spells the module "Query, Visualize and Discover": its list of Act 2 hands-on modules ends "Query, Visualize and Discover". #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-352 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-352** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-352, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-354 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-354 spells the module "Query, Visualize and Discover": its list of hands-on modules, its `skipped` note and its `check_directing_steps` note each name the module. #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-354 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-354** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-354, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-357 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-357 spells the module "Query, Visualize and Discover": its notes name the module three times: module completion's Step 0c and the two `check_pairs_step` sentences of the #857 note. #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-357 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-357** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-357, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-370 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-370 spells the module "Query, Visualize and Discover": its list of the modules whose programs it governs ends "Query, Visualize and Discover". #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-370 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-370** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-370, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-387 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-387 spells the module "Query, Visualize and Discover": it requires the placeholder statement "in Query, Visualize and Discover" to name `snake_case`. #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-387 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-387** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-387, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-390 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-390 spells the module "Query, Visualize and Discover": it says the value travels into "Query, Visualize and Discover step 1's query requirements". #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-390 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-390** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-390, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-413 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-413 spells the module "Query, Visualize and Discover": its Step 0 note records an unset value `skipped` "in Data Quality, Mapping, and Transformation and Query, Visualize and Discover". #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-413 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-413** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-413, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+- **PROPOSED AMENDMENT to INV-422 — awaiting the maintainer's sign-off; NOT applied.**
+    - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
+
+  INV-422 spells the module "Query, Visualize and Discover": it pins "Query, Visualize and Discover step 3c's Python route" to the emit mode. #109 renamed the module
+  "Query, Visualize, and Discover", so every name in the module table now uses the serial comma.
+  Left as it is, INV-422 names a module the plugin no longer has, and the next audit reads the
+  shipped name as a breach of it or the old name as a variant INV-079 lets the guide use.
+
+  **INV-422** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
+  *(No id is written as NNN deliberately here: this amends INV-422, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*

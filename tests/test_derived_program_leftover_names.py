@@ -1,6 +1,6 @@
 """A program derived from another is checked for the other's names before its first build (#96).
 
-In Query, Visualize and Discover step 3c the guide built `results_server` by copying the
+In Query, Visualize, and Discover step 3c the guide built `results_server` by copying the
 Bootcamper's Truth Set server and renaming its class, and `javac` failed on one qualified reference
 the rename missed (`TruthsetServer::eid`). Nothing told the guide to look for leftover names when
 it derives one program from another, and the build is no reliable catch: a Python build never

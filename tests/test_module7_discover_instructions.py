@@ -1,6 +1,6 @@
 """Three Module 7 instructions state what to do instead of leaving the guide to guess (#166).
 
-Each was a judgment call on the 2026-09-25 phase-3 walk of Query, Visualize and Discover:
+Each was a judgment call on the 2026-09-25 phase-3 walk of Query, Visualize, and Discover:
 
 1. **Where the teardown question goes.** "👉 Ready for me to stop the visualization server?" sat
    inside step 3c, so it read as step 3c's closing question. The walk nearly ended 3c on it, which

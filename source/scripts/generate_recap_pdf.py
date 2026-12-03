@@ -656,6 +656,35 @@ def _normalize_heading(name: str) -> str:
     return n
 
 
+#: Retired module names a recap may still carry as a ``## `` heading, each mapped to the
+#: module's current name (#109). The recap belongs to the Bootcamper, so a section written
+#: under a retired name is never rewritten: it keeps its heading and renders under it. Every
+#: comparison of a recap heading with a module name goes through ``_module_title_key``, so
+#: that section still counts as its module — for ``--expect-modules``, for duplicate-section
+#: detection, and for the "You directed" check's lookup. Only the exact retired name maps;
+#: this is not a rule that ignores punctuation. Permanent, like the Journal alias above.
+MODULE_TITLE_ALIASES = {
+    "Query, Visualize and Discover": "Query, Visualize, and Discover",
+}
+
+
+def _fold_title(title: Optional[str]) -> str:
+    """``title`` folded for comparison: case and runs of whitespace ignored."""
+    return re.sub(r"\s+", " ", (title or "").strip().lower())
+
+
+_MODULE_TITLE_ALIAS_KEYS = {
+    _fold_title(old): _fold_title(new) for old, new in MODULE_TITLE_ALIASES.items()
+}
+
+
+def _module_title_key(title: Optional[str]) -> str:
+    """The key a recap module title compares by: folded, then a retired name mapped to the
+    current one through ``MODULE_TITLE_ALIASES``."""
+    key = _fold_title(title)
+    return _MODULE_TITLE_ALIAS_KEYS.get(key, key)
+
+
 _NOTE_HEADING_RE = re.compile(r"^###\s+(.*)$")
 _NOTE_LABEL_RE = re.compile(r"^\*\*(.+?):?\*\*:?\s*(.*)$")
 
@@ -1131,7 +1160,7 @@ def verify_recap(recap: Recap, expected_titles: Optional[List[str]] = None) -> L
     seen: set = set()
     reported: set = set()
     for mod in recap.modules:
-        key = (mod.title or "").strip().lower()
+        key = _module_title_key(mod.title)
         if not key:
             continue
         if key in seen and key not in reported:
@@ -1144,9 +1173,9 @@ def verify_recap(recap: Recap, expected_titles: Optional[List[str]] = None) -> L
         seen.add(key)
 
     if expected_titles:
-        present = {(m.title or "").strip().lower() for m in recap.modules}
+        present = {_module_title_key(m.title) for m in recap.modules}
         for title in expected_titles:
-            norm = title.strip().lower()
+            norm = _module_title_key(title)
             if norm and norm not in present:
                 problems.append(f"expected module '{title}' has no recap section at all")
     return problems
@@ -1491,7 +1520,7 @@ def directed_line_problems(recap: Recap, steps: Dict[str, str]) -> List[str]:
         if form is None or name is None:
             continue
         mod = next((m for m in recap.modules
-                    if (m.title or "").strip().lower() == name.lower()), None)
+                    if _module_title_key(m.title) == _module_title_key(name)), None)
         if mod is None:
             continue
         lines = [line.strip() for line in (mod.subsection(REQUIRED_SECTIONS[3]) or [])
@@ -4530,7 +4559,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         help=(
             "Semicolon-separated module names that MUST each have a section; "
             "flags a wholly-missing module. Semicolon (not comma) because some "
-            "names contain commas, e.g. 'Query, Visualize and Discover'."
+            "names contain commas, e.g. 'Query, Visualize, and Discover'."
         ),
     )
     parser.add_argument(

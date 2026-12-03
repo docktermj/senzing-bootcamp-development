@@ -798,7 +798,7 @@ The script reads `docs/bootcamp_recap.md` and writes `docs/bootcamp_recap.pdf`.
 - **Image paths in the recap are relative to `docs/bootcamp_recap.md`, and the generator resolves them that way.** Write them exactly as Step 1a says — `![alt](visualizations/<file>.png)` — which is what a Markdown reader of the recap needs, and what the PDF now needs too. Do **not** "fix" a path to `docs/visualizations/...` to suit the PDF: that breaks the Markdown recap (it resolves to `docs/docs/...`) and is no longer necessary. Equally, do not `cd docs` before rendering to make images appear; if images are missing, the path or the file is wrong, not the working directory.
 - **`WARNING: … some sections are incomplete` with exit 0** means the recap was recognizable but a section is missing a subsection. The PDF was still written and is still valid — backfill per 1a and re-render if you can, but this never blocks graduation.
 - **`ERROR: refusing to render …` with a non-zero exit means NO PDF was written.** The generator refuses when the input is not a bootcamp recap (no `## {Module name}` sections, or no section carrying its `### ` subsections) or when most of the content would be dropped — because an empty-looking-but-valid PDF is worse than none. Do **not** announce a PDF. Say plainly that the recap PDF could not be generated and why, then fix the cause: confirm `docs/bootcamp_recap.md` really is the recap (not some other Markdown file) and that its sections carry the four subsections, then re-render. If it cannot be fixed, fall back to the inline render below — never leave graduation with the bootcamper believing a PDF exists when it does not.
-- **Content check (required after every render, non-blocking):** run the script with `--check --expect-modules "<semicolon-separated display names of the modules reconciled in Step 1a>"` — this confirms each present section carries the four required subsections, that every **End-of-Module Summary** carries its three labeled blocks (What you accomplished / Files produced / Why it matters — backfill per 1a if it reports any missing), flags any `![](…)` image target that resolves to no file (reported as `embedded image not found: …`, so a lost screenshot surfaces here rather than in the finished PDF), **and** flags any completed module missing its section entirely. Separate the names with **semicolons**, not commas, since some names contain commas (e.g. "Query, Visualize and Discover" and "Data Quality, Mapping, and Transformation" — the latter contains two). (The names are the same ones Step 1a ensured have sections, so pass them directly; whole-module presence is primarily guaranteed by that reconcile.) If it reports gaps, backfill per 1a and re-render. A gap never blocks graduation.
+- **Content check (required after every render, non-blocking):** run the script with `--check --expect-modules "<semicolon-separated display names of the modules reconciled in Step 1a>"` — this confirms each present section carries the four required subsections, that every **End-of-Module Summary** carries its three labeled blocks (What you accomplished / Files produced / Why it matters — backfill per 1a if it reports any missing), flags any `![](…)` image target that resolves to no file (reported as `embedded image not found: …`, so a lost screenshot surfaces here rather than in the finished PDF), **and** flags any completed module missing its section entirely. Separate the names with **semicolons**, not commas, since some names contain commas (e.g. "Query, Visualize, and Discover" and "Data Quality, Mapping, and Transformation" — each contains two). (The names are the same ones Step 1a ensured have sections, so pass them directly; whole-module presence is primarily guaranteed by that reconcile.) If it reports gaps, backfill per 1a and re-render. A gap never blocks graduation.
 
   ⚠️ **This is no longer the first time `--check` runs, and its findings should normally be empty.**
   `../bootcamp-onboarding/module-completion.md` Step 2c runs the same check after every module's
@@ -989,7 +989,7 @@ the Intro, then Bootcamp preparation, then each module in `modules_completed` or
 | Data collection | `counter` | the characteristics of their data: `facts.sources`, records per source |
 | Data Quality, Mapping, and Transformation | `mapping` | `facts.mappings`, one scene per source, at most 8 fields each |
 | Data processing | `loading` | the loading of their data: `facts.records_loaded` and `facts.entities_resolved` |
-| Query, Visualize and Discover | `entity_merge`, then `counter` and `image` scenes | what was found: records, entities and sources, then `facts.statistics` and the name-free results screenshots |
+| Query, Visualize, and Discover | `entity_merge`, then `counter` and `image` scenes | what was found: records, entities and sources, then `facts.statistics` and the name-free results screenshots |
 
 When a module's figures are missing, draw its scene as a `title_card` with its highlight. Never
 invent a number to fill a scene (INV-157's principle: never fabricate to fill a field).
@@ -1045,7 +1045,7 @@ sets it centered, "Resolved:" above the name and "Senzing Bootcamp graduate." on
 | Data collection | `data_collection` | 10% | 12.0 |
 | Data Quality, Mapping, and Transformation | `data_quality_mapping` | 10% | 12.0 |
 | Data processing | `data_processing` | 5% | 6.0 |
-| Query, Visualize and Discover | `query_visualize_discover` | 30% | 36.0 |
+| Query, Visualize, and Discover | `query_visualize_discover` | 30% | 36.0 |
 | You graduated! | `graduation` | 4% | 4.8 |
 
 Intro, Bootcamp preparation and You graduated! always count, whichever optional modules were
@@ -1055,7 +1055,7 @@ on a Customized path), and scale the shares of the rest back up to 100%:
 
 `seconds = 120 × share ÷ (sum of the shares that count)`
 
-Round each module to one decimal, and give any rounding remainder to Query, Visualize and Discover so
+Round each module to one decimal, and give any rounding remainder to Query, Visualize, and Discover so
 the total is exactly 120. For example, a Customized path that skipped Entity Resolution Concepts,
 System verification and Truth Set visualization counts 83%:
 
@@ -1068,7 +1068,7 @@ System verification and Truth Set visualization counts 83%:
 | Data collection | 14.5 |
 | Data Quality, Mapping, and Transformation | 14.5 |
 | Data processing | 7.2 |
-| Query, Visualize and Discover | 43.4 |
+| Query, Visualize, and Discover | 43.4 |
 | You graduated! | 5.8 |
 
 A module's seconds may be split across several scenes; the scene durations for a module add up to

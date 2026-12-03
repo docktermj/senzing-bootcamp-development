@@ -244,7 +244,7 @@ works; each site states only what is predicted and which engine call answers it,
 In each hands-on module, one step is handed to the Bootcamper to direct. They say in their own
 words what the step should build and what they expect to see, the guide builds it, and the result
 is shown beside what they expected. For this rule the hands-on modules are Data Quality, Mapping,
-and Transformation, Data processing, and Query, Visualize and Discover. This section is the one
+and Transformation, Data processing, and Query, Visualize, and Discover. This section is the one
 statement of how every directing step works. Each site states only its own 👉, what is built from
 the answer and which result is checked, and points here.
 
@@ -252,7 +252,7 @@ the answer and which result is checked, and points here.
 |---|---|---|---|
 | Data Quality, Mapping, and Transformation | `../module-05-data-quality-mapping/phase2-data-mapping.md` step 11, on the first source with a column `mapping_workflow` did not recognize | What each such column becomes, and what they expect the mapped record to show | Step 12's sample record |
 | Data processing | `../module-06-data-processing/phaseD-validation.md` step 21 | What they expect Senzing to have done with each example the guide picks from their data, or with a record of their own | Senzing's call for each example, as text |
-| Query, Visualize and Discover | `../module-07-query-visualize-discover/phase1-query-visualize.md` step 1, Turn 1 | What they want to find out about their data | Step 3a's answers |
+| Query, Visualize, and Discover | `../module-07-query-visualize-discover/phase1-query-visualize.md` step 1, Turn 1 | What they want to find out about their data | Step 3a's answers |
 
 - **One open 👉, pinned at its site (INV-247).** It asks what to build and what they expect as one
   question, with no numbered options and no menu, because the answer is the Bootcamper's own words
@@ -268,7 +268,7 @@ the answer and which result is checked, and points here.
   stays the turn's only 👉. An answer that only picks examples directs the step: it is not handed
   back. The examples are not the guide's recommendation, so none is named as the one to pick. They
   are informational, not the 👉's answer options (an open 👉 has none), so they sit before it and
-  never beneath it (INV-224). Query, Visualize and Discover's step 1 shows them today.
+  never beneath it (INV-224). Query, Visualize, and Discover's step 1 shows them today.
 - ⛔ **(INV-354) The Bootcamper directs in words; the guide writes every line of code.** Never ask them to
   write, edit or paste code. Their words are the specification, and the code comes from the MCP
   tools exactly as it does elsewhere (INV-080): attribute names from `mapping_workflow`, SDK calls
@@ -306,7 +306,7 @@ the answer and which result is checked, and points here.
   module has no directing step, records `none` at the site, and no other step stands in
   for it. **Only the site writes `none`, and only a site whose condition can fail to hold:** today
   that is Data Quality, Mapping, and Transformation's step 11 alone, which says at which step
-  boundaries. Data processing's step 21 and Query, Visualize and Discover's step 1 always arise, so
+  boundaries. Data processing's step 21 and Query, Visualize, and Discover's step 1 always arise, so
   neither ever writes `none`, and module completion never writes it.
 - **Skipped.** `skipped` means the module reached its completion with the value still unset: the
   step was due and never ran. Only module completion writes it, in the modules where it does not
@@ -373,7 +373,7 @@ In each Act 2 hands-on module, when code the AI generated fails or the AI withdr
 decisions, the guide first works out what caused it. The Bootcamper is told only when something
 they specified caused it, and is then asked how to change that choice; a failure of the AI's own
 making is fixed silently. For this rule the Act 2 hands-on modules are Data collection; Data
-Quality, Mapping, and Transformation; Data processing; and Query, Visualize and Discover. Act 1,
+Quality, Mapping, and Transformation; Data processing; and Query, Visualize, and Discover. Act 1,
 up to and including Truth Set visualization, keeps its first impressions guarded and shows none.
 This section is the one statement of how every such failure is handled, by its cause; each of
 those modules points here and holds no copy (INV-300). It keeps the name "Worked steers" and its
@@ -1674,7 +1674,7 @@ the 👉 protocol above).
   | Data collection | medium |
   | Data Quality, Mapping, and Transformation | high |
   | Data processing | high |
-  | Query, Visualize and Discover | high |
+  | Query, Visualize, and Discover | high |
   | Bootcamp graduation | high |
 
   **Working depth by step.** A step this table names works to the row's level, not its stage's.

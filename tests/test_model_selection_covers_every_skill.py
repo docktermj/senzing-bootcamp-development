@@ -50,7 +50,7 @@ SKILL_TO_STAGE = {
     "module-04-data-collection": "Data collection",
     "module-05-data-quality-mapping": "Data Quality, Mapping, and Transformation",
     "module-06-data-processing": "Data processing",
-    "module-07-query-visualize-discover": "Query, Visualize and Discover",
+    "module-07-query-visualize-discover": "Query, Visualize, and Discover",
     "graduation": "Bootcamp graduation",
 }
 

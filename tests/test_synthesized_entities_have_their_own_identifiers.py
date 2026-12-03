@@ -6,7 +6,7 @@ features of distinct entities. Observed on a 2026-10-01 walk: the generated scen
 emails from first name, last name and a number from 1 to 99, so 7,000 people drawn from 1,197
 distinct names gave 53 pairs of different people the same name and the same email. Every pair
 resolved together on that evidence, the scenario's own ground truth called each merge false,
-and one appeared as the how-analysis example in Query, Visualize and Discover — the bootcamp's
+and one appeared as the how-analysis example in Query, Visualize, and Discover — the bootcamp's
 accuracy figures made a correct result look like an error.
 
 The rule sits beside the record-key block; its self-check sits inside the existing band

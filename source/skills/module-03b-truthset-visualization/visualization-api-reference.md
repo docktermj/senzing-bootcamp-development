@@ -208,7 +208,7 @@ descriptions (`get_sdk_reference(topic='flags', filter='SZ_ENTITY_INCLUDE_RECORD
 server 1.37.14, 2026-09-28). Confirm the paths against
 `get_sdk_reference(topic='response_schemas', filter='get_entity_by_record_id')` rather than from
 here (INV-080). ⚠️ Weigh it at scale first: this payload is **embedded in the standalone snapshot**
-(INV-070), and Query, Visualize and Discover points the same app at the Bootcamper's full dataset,
+(INV-070), and Query, Visualize, and Discover points the same app at the Bootcamper's full dataset,
 so per-record features multiply the keepsake's size by the record count. Defaults stay lean for that
 reason, and the composite is the right choice for exploration (the server's own production caution
 notwithstanding — see Module 7).
@@ -831,13 +831,13 @@ supply.** The standalone snapshot is the retained keepsake, so anything it asser
 environment ships permanently. Derive the URL it prints from the **parsed `--port`**, and take the
 dataset wording from the caller — defaulting to neutral wording ("the loaded data") rather than
 naming the Truth Set. One code path serves the Truth Set in its own module and the bootcamper's own
-data in Query, Visualize and Discover: a snapshot that says "this Truth Set" on a `--port 9001` run
+data in Query, Visualize, and Discover: a snapshot that says "this Truth Set" on a `--port 9001` run
 tells the reader to open a port nothing is listening on **and** mislabels their data, silently, in
 the artifact they keep.
 
 **So the server MUST accept the dataset wording as an argument** — in whatever form your language's
 CLI takes (the Python reference spells it `--dataset`; INV-090 leaves the spelling to you) — and the
-**caller MUST pass it**: Truth Set visualization passes "the Senzing Truth Set", Query, Visualize and
+**caller MUST pass it**: Truth Set visualization passes "the Senzing Truth Set", Query, Visualize, and
 Discover passes wording describing the Bootcamper's own sources. Accepting it and defaulting to
 neutral wording is only half the requirement; a snapshot that could have been labeled and was not
 is a vaguer keepsake than the data warranted.
@@ -1478,7 +1478,7 @@ reports the conflict, exactly as above; it never becomes a warning above a worki
 ### Serving from the SDK container (required on the container route — INV-260)
 
 This is the canonical statement of the container-route launch, its host-side check and the URL to
-hand over; Truth Set visualization (`phase1-visualization.md` 2.3) and Query, Visualize and
+hand over; Truth Set visualization (`phase1-visualization.md` 2.3) and Query, Visualize, and
 Discover (`../module-07-query-visualize-discover/phase1-query-visualize.md` step 3c) link here rather
 than restating it (INV-300). Run the host commands from the project root, on the host. `<runtime>`
 and `<container>` are the SDK container's recorded `runtime` and `name` in `docker_containers`
@@ -1732,7 +1732,7 @@ outcomes, and only a **confirmed** stop lets anything irreversible follow it (IN
    purge** (Truth Set visualization): say too that the records are still loaded, then
    continue without the purge rather than purging on an unverified stop, and say what is left to
    do by hand: release the listener, then re-run the module's cleanup program.
-   **Where it gates none** (a module whose gate stops only the server, such as Query, Visualize and
+   **Where it gates none** (a module whose gate stops only the server, such as Query, Visualize, and
    Discover): there is no purge to withhold, so say that the server is still running and that
    releasing the listener is left to do by hand, then continue to the module's completion.
    ⛔ **(INV-394) A warning is not a substitute for the confirmation.** Telling the Bootcamper the port may
@@ -1770,7 +1770,7 @@ irreversible teardown, so a disclosure arriving after the answer is worth nothin
 ⛔ **(INV-211, INV-387) Name the URL the bootcamper was given when the server started — in that disclosure, and again in the "no" / "not yet" reply.**
 They last saw it at the hand-over, often many steps earlier, and cannot decide whether to keep a
 server running that they cannot find. Take it from the server record in the module's own
-checkpoint (Query, Visualize and Discover's `m7_visualizations`, Truth Set visualization's
+checkpoint (Query, Visualize, and Discover's `m7_visualizations`, Truth Set visualization's
 `truthset_visualization.checks.web_service`): `http://localhost:<host_port>` when that record
 holds a `host_port` (SDK setup's container route, where `port` is the container-side `8080` and
 the URL handed over was the one `confirm-viz` printed), otherwise `http://localhost:<port>`. Never

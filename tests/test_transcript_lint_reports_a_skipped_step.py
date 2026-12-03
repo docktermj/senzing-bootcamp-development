@@ -81,7 +81,7 @@ POINTER = "\U0001f449"
 BANNERS = {m["token"]: m["banner"] for m in lint.module_table()}
 NAMES = {m["name"]: m["token"] for m in lint.module_table()}
 
-READY = f"{POINTER} **Are you ready to move on to the next module: Query, Visualize and Discover?**"
+READY = f"{POINTER} **Are you ready to move on to the next module: Query, Visualize, and Discover?**"
 GRADUATE = (f"{POINTER} **Would you like to graduate now and generate your production project "
             "and recap?**")
 DIRECTED = {
@@ -161,7 +161,7 @@ def write_walk(scratch, events):
     return path
 
 
-#: A walk through Data processing and Query, Visualize and Discover that breaks both rules:
+#: A walk through Data processing and Query, Visualize, and Discover that breaks both rules:
 #: Data processing's run fails, the fix is narrated, and there is no directing 👉; Discover
 #: ends without its directing 👉.
 SKIPPING_WALK = [

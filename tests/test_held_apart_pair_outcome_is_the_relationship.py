@@ -4,7 +4,7 @@ For the data-discoveries near-miss, a guide called `why_entities` on two entitie
 and `find_network` showed as an ambiguous `POSSIBLY_SAME` relationship. The why result read
 `MATCH_LEVEL_CODE RESOLVED`. Read on its own, that says the two merged, the opposite of what a
 near-miss shows. The guide got it right only because it already held the relationship. Three
-sites in Query, Visualize and Discover invited the wrong reading: the near-miss instruction did not
+sites in Query, Visualize, and Discover invited the wrong reading: the near-miss instruction did not
 say where the outcome comes from, the quality-verdict sampling showed "the match key that joined
 them" for possible-match pairs the engine did not join, and Discover introduced `why_entities` as
 explaining "why they are (or are not) the same".

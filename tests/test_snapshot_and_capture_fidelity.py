@@ -3,7 +3,7 @@
 **Hardcoded port and dataset wording.** The snapshot's Search / Probe text read
 "example searches run against this Truth Set. In the live app
 (http://localhost:8080)". One code path serves the Truth Set in its own module and the
-bootcamper's own data in Query, Visualize and Discover, and the server takes `--port`, so
+bootcamper's own data in Query, Visualize, and Discover, and the server takes `--port`, so
 that text told a Module 7 reader on a non-default port to open a port nothing was
 listening on *and* mislabeled their data — permanently, in `docs/visualizations/*.html`.
 

@@ -16,7 +16,7 @@ never reuse mapping output from one source for another. Never guess SDK method s
 
 <a id="receiving-a-quality-iteration"></a>
 
-## Receiving a `quality_iteration` (from Query, Visualize and Discover, or Data Processing)
+## Receiving a `quality_iteration` (from Query, Visualize, and Discover, or Data Processing)
 
 ⛔ **(INV-366) Check for it before anything else in this phase.** When
 `config/bootcamp_progress.json` carries a `quality_iteration` whose `stage` is `remap`, the
@@ -1926,7 +1926,7 @@ If issues are found, go back to the relevant step. Retest after changes.
   `file_path` in `config/data_sources.yaml` at it.
   Pass the source's file in `data/raw/` as its input argument and `data/senzing-ready/[name].jsonl`
   as its output argument: the input is never that `file_path`, which then names the output, as it
-  already does when Query, Visualize and Discover sends the source back to be remapped.
+  already does when Query, Visualize, and Discover sends the source back to be remapped.
 - Sample output in `data/mapping/[name]_sample.jsonl`.
 - **Transformation lineage:** Create `docs/mapping/transformation_lineage_[name].md` for this
   data source, covering source file info, transformation program, output file info, field
