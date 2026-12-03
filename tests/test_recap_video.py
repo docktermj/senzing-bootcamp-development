@@ -198,7 +198,9 @@ class Project:
 
     def __init__(self, storyboard, with_image=False):
         self._tmp = tempfile.TemporaryDirectory(prefix="sbcp-video-test-")
-        self.root = Path(self._tmp.name)
+        # Resolved, as the script resolves `--project-root` (#129): on macOS the temp
+        # directory is a symlink, so an unresolved root names the same file differently.
+        self.root = Path(self._tmp.name).resolve()
         self.storyboard_path = self.root / "docs" / "video" / "storyboard.json"
         self.storyboard_path.parent.mkdir(parents=True)
         if isinstance(storyboard, str):
@@ -2481,7 +2483,7 @@ class TheSampleClip(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        self.root = Path(self._tmp.name).resolve()  # as `Project.root` is (#129)
         self.check_dir = self.root / "data" / "temp" / "video-check"
 
     def sample(self, text, *flags, fake=None, finder=piper_findable, voice=True, config=True):

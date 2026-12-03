@@ -713,8 +713,10 @@ class TheFormRunsTheEnvScript(unittest.TestCase):
     def test_the_form_sources_the_env_script_and_runs_from_the_project_root(self):
         proc = run_form(FORM, self.project, 'printf "%s|%s" "$SENZING_PROJECT_ROOT" "$PWD"')
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        root = str(self.project.resolve())
-        self.assertEqual(proc.stdout.split("|"), [root, root])
+        # Both sides resolved (#129): on macOS the temp directory is a symlink, so the form's
+        # logical `pwd` reads `/var/...` where `resolve()` gives `/private/var/...`.
+        root = os.path.realpath(self.project)
+        self.assertEqual([os.path.realpath(p) for p in proc.stdout.split("|")], [root, root])
 
     @unittest.skipIf(shutil.which("python3") is None, "python3 is not installed")
     def test_the_python_build_runs_unchanged_inside_the_form(self):

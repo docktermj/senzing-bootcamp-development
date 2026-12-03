@@ -175,6 +175,17 @@ def location(file_path):
     here_low = here.lower()
     if low == here_low or low.startswith(here_low + "/"):
         return None  # inside the project -> allowed on location grounds (checked FIRST)
+    # The same test on the resolved paths (#129). `os.getcwd()` comes back resolved, so on
+    # macOS a project under `/var/folders/...` or `/tmp/...` is `/private/var/...` here, and
+    # an in-project target spelled through the symlink failed the lexical test above and was
+    # blocked as outside. Only a target that really lands inside the project passes; every
+    # target the lexical test blocks and the resolved one does not is one whose writes land
+    # in the project anyway.
+    if not re.match(r"^[A-Za-z]:[\\/]", abs_path):
+        real_low = norm(os.path.realpath(target)).lower()
+        real_here_low = norm(os.path.realpath(here)).lower()
+        if real_low == real_here_low or real_low.startswith(real_here_low + "/"):
+            return None
     if any(low.startswith(p) for p in TEMP_PREFIXES) or any(
         s in low for s in TEMP_SUBSTRINGS
     ):

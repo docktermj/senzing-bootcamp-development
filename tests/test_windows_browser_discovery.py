@@ -91,11 +91,19 @@ def fake_windows_install(tmp, install=()):
 def resolve_on_fake_windows(tmp, install=()):
     """`_chrome_exe()` as a Windows machine would run it: nothing on PATH, no registry."""
     env = fake_windows_install(tmp, install=install)
+    # Only the fake install root exists (#129): the lookup also lists the macOS
+    # `/Applications/...` paths, and on a Mac with Chrome installed the real one would answer.
+    real_exists = os.path.exists
+    root = os.path.join(tmp, "")
+
+    def exists_in_fake(path):
+        return str(path).startswith(root) and real_exists(path)
+
     with mock.patch.object(CAP.os, "name", "nt"), mock.patch.dict(
         CAP.os.environ, env, clear=True
     ), mock.patch.object(CAP.shutil, "which", return_value=None), mock.patch.object(
         CAP, "_windows_registry_browsers", return_value=[]
-    ):
+    ), mock.patch.object(CAP.os.path, "exists", exists_in_fake):
         return CAP._chrome_exe()
 
 

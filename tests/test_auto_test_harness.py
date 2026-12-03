@@ -417,11 +417,13 @@ class TestSandboxLocation(unittest.TestCase):
         code, _stderr = self.gate(project, "~/x.py")
         self.assertEqual(2, code, "a write to HOME passed the gate")
 
-    def test_an_unresolved_spelling_of_the_project_is_outside_it_to_the_gate(self):
-        """Why the root is resolved: the gate compares with `os.getcwd()` (macOS's `/var`).
+    def test_an_unresolved_spelling_of_the_project_is_inside_it_to_the_gate(self):
+        """The gate resolves both sides, so either spelling of the project is the project (#129).
 
-        A symlink stands in for `/var` -> `/private/var`: the same in-project file, spelled
-        through the link, is blocked, and spelled through the resolved root, allowed.
+        A symlink stands in for `/var` -> `/private/var`: the same in-project file is allowed
+        spelled through the link and through the resolved root. Until #129 the linked
+        spelling was blocked, which is why `make_run_root` resolves the root; it still does,
+        so the report names each path one way.
         """
         import os
         root = self.run_root()
@@ -433,7 +435,7 @@ class TestSandboxLocation(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("this host cannot create a symlink")
         self.addCleanup(link.unlink)
-        self.assertEqual(2, self.gate(project, link / "project" / "x.py")[0])
+        self.assertEqual(0, self.gate(project, link / "project" / "x.py")[0])
         self.assertEqual(0, self.gate(project, project / "x.py")[0])
 
     def test_no_file_says_the_sandbox_is_under_home_or_that_the_gate_blocks_it(self):
