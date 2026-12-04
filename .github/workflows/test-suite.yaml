@@ -70,6 +70,32 @@ jobs:
             exit 1
           fi
 
+      # Both legs prove they found a browser before the suite runs (#131). Eight test files
+      # skip their browser classes when `capture_screenshots._chrome_exe()` finds nothing, and
+      # a skip is silent in the suite's output: if the runner image ever dropped its browser,
+      # every browser test would skip and this job would still report green. The step looks
+      # the browser up exactly as the tests do, prints the path and its version so the log
+      # records which browser ran them, and fails the job when none is found or it will not run.
+      - name: Confirm a headless browser is found
+        shell: bash
+        run: |
+          browser=$(python -c 'import importlib.util, sys
+          spec = importlib.util.spec_from_file_location("cap_browser_check", "source/scripts/capture_screenshots.py")
+          cap = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = cap
+          spec.loader.exec_module(cap)
+          print(cap._chrome_exe() or "")')
+          if [ -z "$browser" ]; then
+            echo "::error::No headless Chrome, Chromium or Edge was found, so every browser-gated" \
+              "test would skip and this job would report green without running them."
+            exit 1
+          fi
+          echo "Browser: $browser"
+          if ! "$browser" --version; then
+            echo "::error::The browser at $browser was found but did not run (--version failed)."
+            exit 1
+          fi
+
       # Every assistant's package is built twice and compared, and the checks that keep the
       # bootcamp the same everywhere run: no source text names an assistant outside a marker,
       # no package names another assistant, every skill uses frontmatter every assistant reads.
