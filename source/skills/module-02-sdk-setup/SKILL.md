@@ -1609,6 +1609,31 @@ file (INV-080). What follows is the shape of the problem, not a substitute for t
   launcher script** that sources the env script and then executes `java` in one step is the reliable
   pattern: it keeps "set the environment" and "start the JVM" inseparable, which is precisely what
   the requirement demands. Generate one and use it for every subsequent JVM invocation.
+- ⛔ **On macOS the launcher runs the JDK's own `java`, never `/usr/bin/java` (#140).** `/usr/bin/java`
+  is Apple's stub, a protected binary that execs the real JDK, and System Integrity Protection strips
+  `DYLD_*` when a protected binary execs a child. So plain `java`, which resolves to the stub
+  whenever the JDK's `bin` is not first on `PATH`, fails with `no Sz in java.library.path` **even in
+  the foreground**, from the very shell that sourced the env script. Demonstrated on macOS 27.2.1
+  arm64 with SIP enabled, 2026-12-04 (environment observation, INV-080/INV-149): with
+  `DYLD_LIBRARY_PATH` exported, a program launched through `/usr/bin/java` read it as `null`, and
+  the same program launched through `$(/usr/libexec/java_home)/bin/java` read the Senzing `lib`
+  path. The launcher resolves the binary in this order, and stops rather than falling back to
+  `PATH`, whose failure points away from the cause:
+
+  ```bash
+  if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+    java_bin="$JAVA_HOME/bin/java"
+  elif _jh=$(/usr/libexec/java_home 2>/dev/null) && [ -x "$_jh/bin/java" ]; then
+    java_bin="$_jh/bin/java"
+  else
+    echo "No JDK found: install a JDK, or set JAVA_HOME to one. /usr/bin/java cannot be used: it strips DYLD_LIBRARY_PATH." >&2
+    exit 1
+  fi
+  exec "$java_bin" -cp "..." MyApp
+  ```
+
+  A `JAVA_HOME` that is set but has no executable `bin/java` counts as unset. The same holds for the
+  other JDK stubs in `/usr/bin` (`javac`, `jshell`, `jar`): use the JDK's own copies.
 - **Do not pass flags through an unquoted variable.** `java $SENZING_JAVA_OPTS` does not word-split
   in zsh (macOS's default shell), so multiple flags arrive as a single argument. Write the flags
   explicitly in the launcher script.
