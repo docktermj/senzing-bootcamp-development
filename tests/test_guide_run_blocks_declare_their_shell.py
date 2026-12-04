@@ -123,6 +123,11 @@ HAND_RUN = (
             "if ($MyInvocation.InvocationName -ne '.') {",
             "the body of src/scripts/senzing-env.ps1, which the Bootcamper dot-sources into their own "
             "PowerShell window: the env script's Windows form (INV-166, INV-167)"),
+    HandRun("skills/module-02-sdk-setup/SKILL.md",
+            "### The launch environment (JVM languages, and macOS generally)",
+            'if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then',
+            "the body of the project-local macOS JVM launcher script, which picks the JDK's own "
+            "java over the /usr/bin/java stub (#140); macOS only, so it has no Windows form"),
 )
 
 #: The fence languages a block is run in. PowerShell is read because some guide-run blocks exist

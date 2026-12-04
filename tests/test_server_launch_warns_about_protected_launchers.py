@@ -19,9 +19,11 @@ and that a JVM flag cannot repair a dynamic-linker path after start. What was mi
 word `DYLD` appeared in exactly **one** shipped file, and the two steps that actually start a
 long-running server are several modules away from it.
 
-⚠️ **Foreground programs work throughout**, being direct children of the exporting shell, so
-nothing prompts a re-read. The failure appears only when a process is backgrounded or
-wrapped — exactly what starting a server is.
+⚠️ **Foreground programs work only through the JDK's own binary**, being direct children of
+the exporting shell, so nothing prompts a re-read. The failure appears when a process is
+backgrounded or wrapped — exactly what starting a server is — and also, in the foreground,
+when it is started through `/usr/bin/java`: Apple's JDK stub is itself a protected wrapper
+(#140; demonstrated on macOS 27.2.1 arm64, 2026-12-04).
 
 ⚠️ What this does NOT establish: that SIP behaves this way. This suite runs on Linux, where
 `DYLD_*` does not exist and the stripping cannot occur (INV-108). It asserts the guidance is
@@ -42,7 +44,10 @@ PLUGIN = REPO_ROOT / "source"
 #: ⚠️ Matching the bare word `env` is vacuous: "environment", "env script" and
 #: "senzing-env.sh" all contain it, so an earlier version of this list passed its own
 #: negative control when `/usr/bin/env` was deleted from the contract.
-PROTECTED = ("`nohup`", "`/usr/bin/env`", "`bash -c`")
+PROTECTED = ("`nohup`", "`/usr/bin/env`", "`bash -c`", "`/usr/bin/java`")
+
+#: Module 2's macOS JVM section, which owns how the launcher picks its `java` (#140).
+MODULE_02 = PLUGIN / "skills" / "module-02-sdk-setup" / "SKILL.md"
 
 
 def flatten(text):
@@ -170,6 +175,45 @@ class EveryLaunchSiteWarnsAboutProtectedLaunchers(unittest.TestCase):
                 self.assertIn("that is deliberate", flat,
                               "the launch line does not say the plain `&` is deliberate, so "
                               "nothing stops it being rewritten as a nohup")
+
+
+def jvm_launcher_section():
+    """Module 2's "macOS + a JVM language" section, up to the next bold-headed paragraph."""
+    text = MODULE_02.read_text(encoding="utf-8")
+    start = text.index("**macOS + a JVM language")
+    end = text.find("\n**", start + 1)
+    return text[start:end if end != -1 else len(text)]
+
+
+class TheJvmLauncherNeverUsesTheJavaStub(unittest.TestCase):
+    """#140: `/usr/bin/java` strips DYLD_* even in the foreground, so the launcher avoids it."""
+
+    def setUp(self):
+        self.section = jvm_launcher_section()
+        self.flat = flatten(self.section)
+
+    def test_it_names_the_stub_and_why(self):
+        self.assertIn("/usr/bin/java", self.flat)
+        self.assertIn("even in the foreground", self.flat,
+                      "the section does not say the stub fails in the foreground too, which is "
+                      "what separates it from the nohup/env/bash -c case")
+
+    def test_it_resolves_java_through_java_home_first(self):
+        code = re.search(r"```bash\n(.*?)```", self.section, re.S).group(1)
+        self.assertRegex(code, r'-x "\$JAVA_HOME/bin/java"')
+        self.assertIn("/usr/libexec/java_home", code)
+        self.assertLess(code.index("$JAVA_HOME/bin/java"), code.index("/usr/libexec/java_home"),
+                        "JAVA_HOME must win over java_home, as #140 decided")
+
+    def test_it_stops_rather_than_falling_back_to_path(self):
+        snippet = re.search(r"```bash\n(.*?)```", self.section, re.S)
+        self.assertIsNotNone(snippet, "the launcher resolution has no shell snippet")
+        code = snippet.group(1)
+        self.assertRegex(code, r"else\s+echo \"No JDK found[^\n]*\n\s+exit 1",
+                         "with no usable JDK the launcher must stop with a message")
+        self.assertNotRegex(code, r"(?m)^\s*(exec\s+)?java\s",
+                            "the launcher falls back to plain `java` from PATH")
+        self.assertIn('exec "$java_bin"', code)
 
 
 if __name__ == "__main__":
