@@ -74,6 +74,10 @@ video on failure, burns captions in, never truncates narration, accepts only pro
 images, works offline, and draws the certificate from the recap PDF's fields). It does **not**
 establish the macOS and Windows speech paths, which it covers only by the commands it builds.
 
+Enforces **INV-468** (the ``PRONUNCIATIONS`` table covers every offered language, Node.js,
+Senzing and data, and reaches only Piper), registered by the maintainer 2026-12-04. It does
+**not** establish that an override actually sounds right in a Piper voice.
+
 Source issues: #299, #339, #341, #372, #580, #853, #115, #116.
 
 Run:  python3 -m unittest discover -s tests

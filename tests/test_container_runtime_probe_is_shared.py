@@ -1,5 +1,9 @@
 """SDK setup finds its container runtime with one shared probe, and Step 7 offers what it finds (#110).
 
+Enforces **INV-463**, registered by the maintainer 2026-12-04. ⚠️ It reads the shipped text and
+**cannot** establish that a live guide probes, reads a state correctly or waits for agreement, nor
+what a real runtime does.
+
 Before #110, SDK setup Step 7's PostgreSQL branch probed Docker only ("Detect Docker availability
 (`docker version`)"), worded Option 1 "In a Docker container" and created PostgreSQL with
 `docker run` and `--runtime docker`. On a Mac whose Docker CLI had no daemon, with Colima installed

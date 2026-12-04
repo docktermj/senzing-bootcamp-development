@@ -1052,7 +1052,39 @@ NAMED_TEST = re.compile(r"tests/(test_[a-z0-9_]+\.py)")
 #: Same review: INV-268's 2026-12-01 note applied (issue #95). It names a test new to
 #: INV-268, which cites it back. Re-derived by running the extractor, which found 399, the
 #: new pair present by name.
-EXPECTED_PAIRS = 399
+#: 2026-12-04 review: one #109 deferral split in two by the maintainer and registered as
+#: INV-460 (enforced by test_canonical_module_names.py) and INV-461 (enforced by
+#: test_recap_module_title_alias.py), each citing its invariant back. Re-derived by running
+#: the extractor, which found 401, both new pairs present by name.
+#: Same review: INV-462 registered (issue #111), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 402, the new pair present by name.
+#: Same review: INV-463 registered (issue #110), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 403, the new pair present by name.
+#: Same review: INV-195's 2026-12-02 note applied (issue #110). It names
+#: test_container_runtime_probe_is_shared.py, new to INV-195, which already cites it back.
+#: Re-derived by running the extractor, which found 404, the new pair present by name.
+#: Same review: INV-464 registered (issue #107), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 405, the new pair present by name.
+#: Same review: INV-465 registered (issue #108), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 406, the new pair present by name.
+#: Same review: the #112 deferral split in two by the maintainer and registered as INV-466
+#: and INV-467, both enforced by test_chrome_runs_on_a_disposable_profile.py, which cites each
+#: back. Re-derived by running the extractor, which found 408, both new pairs present by name.
+#: Same review: INV-468 registered (issue #116), enforced by test_recap_video.py, which cites
+#: it back. Re-derived by running the extractor, which found 409, the new pair present by name.
+#: Same review: INV-469 registered (issue #132), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 410, the new pair present by name.
+#: Same review: INV-470 registered (issue #126), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 411, the new pair present by name.
+#: Same review: INV-471 registered (issue #127), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 412, the new pair present by name.
+#: Same review: INV-472 registered (issue #131), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 413, the new pair present by name.
+#: Same review: INV-473 registered (issue #140), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 414, the new pair present by name.
+#: Same review: INV-474 registered (issue #135), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 415, the new pair present by name.
+EXPECTED_PAIRS = 415
 
 
 #: Adapted (one-repository migration, 2026-11-14): enforcers the register names that were not

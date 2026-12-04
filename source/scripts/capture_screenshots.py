@@ -63,8 +63,8 @@ capturable, including a ``--url`` server that did not answer (caller should skip
 or for a server that did not answer, capture the ``--html`` snapshot instead); 1 = bad
 arguments. Every headless Chrome run, the Selenium
 one included, uses a disposable ``--user-data-dir`` made under ``data/temp/`` in the current
-directory and removed when the run ends, never the user's own Chrome profile; when a Chrome run
-writes no image, the failure message quotes the browser's own reason.
+directory and removed when the run ends, never the user's own Chrome profile (INV-466); when a Chrome run
+writes no image, the failure message quotes the browser's own reason (INV-467).
 
 ``--html <snapshot> --verify-scale`` captures nothing: it checks the snapshot's interactive
 Entity Graph at a 480px pane when the graph is capped (#883) and prints one
@@ -462,7 +462,7 @@ _ANSWER_TIMEOUT_S = 5
 def _server_not_answering(url: str, timeout: float = _ANSWER_TIMEOUT_S) -> str:
     """Why the server at ``url`` did not answer, or ``""`` when it did.
 
-    ⛔ **A `--url` capture of a server that does not answer writes no PNG and exits 2 (#127).**
+    ⛔ **(INV-471) A `--url` capture of a server that does not answer writes no PNG and exits 2 (#127).**
     Headless Chrome saves a PNG of its own error page when nothing is listening, and that
     file was counted as a capture: six tab-named pictures of a browser error at exit 0.
 
@@ -882,7 +882,7 @@ def _chrome_exe():
     return None
 
 
-# ⛔ **On macOS every Chrome launch passes `--use-mock-keychain` (#132).**
+# ⛔ **(INV-469) On macOS every Chrome launch passes `--use-mock-keychain` (#132).**
 # Headless Chrome on macOS can block on the login keychain, most visibly when `HOME` is an
 # empty or test directory: a full-suite run under an empty `HOME` hung with a half-built
 # profile left in `data/temp/` (#128). The flag makes Chrome use an in-memory keychain, which
@@ -897,7 +897,7 @@ def _chrome_platform_args() -> list:
     return ["--use-mock-keychain"] if sys.platform == "darwin" else []
 
 
-# ⛔ **Every headless Chrome run uses a disposable profile of its own.**
+# ⛔ **(INV-466) Every headless Chrome run uses a disposable profile of its own.**
 # Never the bootcamper's real Chrome profile: without `--user-data-dir` Chrome resolves the user's
 # default profile directory, and on one macOS arm64 machine every headless capture then failed
 # with a `path_service.cc` error while the helper said only that it had failed (#112). So one
@@ -1009,7 +1009,7 @@ def _chrome_profile_args():
             _close_profile_run()
 
 
-# ⛔ **A Chrome run that produces nothing reports Chrome's own reason.**
+# ⛔ **(INV-467) A Chrome run that produces nothing reports Chrome's own reason.**
 # Its stderr was captured and thrown away (#112), so the helper reported a failure nobody could
 # diagnose, and its exit-2 message sent the reader to "the browser's own error output", which
 # they could not see. The reason now reaches the exit-2 message, the "no image for: …" line and

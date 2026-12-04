@@ -6213,7 +6213,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
 - **Invariant answer:** the rename changes the text of twelve registered invariants and adds one rule with no id, so this entry queues twelve amendments and one deferral for `/review-invariants` (INV-365). INV-079 is not amended: it pins names to the table and states no spelling.
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Module names in the table use the serial comma, and a renamed module's old name stays a recap alias. The rules already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-460 and INV-461, split and registered by the maintainer 2026-12-04).** Module names in the table use the serial comma, and a renamed module's old name stays a recap alias. The rules already shipping, quoted:
     - ⛔ **every name in the table with three or more items must use the serial comma, so the two rules cannot part again** — in `tests/test_canonical_module_names.py` — **cite INV-NNN**
     - ⛔ **A recap section headed with a module's retired name still counts as that module (#109).** — in `tests/test_recap_module_title_alias.py` — **cite INV-NNN**
 
@@ -6221,12 +6221,14 @@ already decided each needs no invariant of its own. -->
 
   ⚠️ **Why a new id and not an amendment to INV-079.** INV-079 makes the module name the Bootcamper-facing identifier and bans numbers; the one-spelling-per-module table and `BANNED_VARIANTS` were never registered, and neither was a punctuation rule. The maintainer may prefer a dated note under INV-079 instead; the wording below is written to stand alone either way.
 
-  The drafted wording:
+  The drafted wording, split in two by the maintainer's amend verdict on 2026-12-04 (two subjects, two invariants):
 
-  **INV-NNN** — Every module display name in Bootcamp preparation's module table that lists three or more items MUST use the serial comma before its last "and" or "or" ("Data Quality, Mapping, and Transformation"; "Query, Visualize, and Discover"), and a spelling that drops it is a banned variant. When a module is renamed, its state token and skill directory MUST stay as they are, and its old name MUST be added to `generate_recap_pdf.py`'s `MODULE_TITLE_ALIASES`, permanently, so a recap section already headed with the old name is never rewritten and still counts as the module wherever a recap heading is compared with a module name: `--expect-modules`, duplicate-section detection and the "You directed" check. Only the exact old name maps, in any case or spacing; the alias is not a rule that ignores punctuation. Enforced by `tests/test_canonical_module_names.py`. (Source: GitHub issue #109.)
+  **INV-NNN** — Every module display name in Bootcamp preparation's module table that lists three or more items MUST use the serial comma before its last "and" or "or" ("Data Quality, Mapping, and Transformation"; "Query, Visualize, and Discover"), and a spelling that drops it is a banned variant. Enforced by `tests/test_canonical_module_names.py`. (Source: GitHub issue #109.)
+
+  **INV-NNN** — When a module is renamed, its state token and skill directory MUST stay as they are, and its old name MUST be added to `generate_recap_pdf.py`'s `MODULE_TITLE_ALIASES`, permanently, so a recap section already headed with the old name is never rewritten and still counts as the module wherever a recap heading is compared with a module name: `--expect-modules`, duplicate-section detection and the "You directed" check. Only the exact old name maps, in any case or spacing; the alias is not a rule that ignores punctuation. Enforced by `tests/test_recap_module_title_alias.py`. (Source: GitHub issue #109.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-065 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-065 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-065 spells the module "Query, Visualize and Discover": its 2026-10-12 note (#518) names the `**Headline entity:**` block in "Query, Visualize and Discover"'s Information Shared. #109 renamed the module
@@ -6237,7 +6239,7 @@ already decided each needs no invariant of its own. -->
   **INV-065** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The example recap's section for the module is headed with the new name. The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-065, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-172 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-172 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-172 spells the module "Query, Visualize and Discover": it contrasts the Truth Set's own module with the Bootcamper's own data "in Query, Visualize and Discover". #109 renamed the module
@@ -6248,7 +6250,7 @@ already decided each needs no invariant of its own. -->
   **INV-172** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-172, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-227 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-227 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-227 spells the module "Query, Visualize and Discover": its #905 observation says the progress file "still named Query, Visualize and Discover after graduation". #109 renamed the module
@@ -6259,7 +6261,7 @@ already decided each needs no invariant of its own. -->
   **INV-227** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-227, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-239 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-239 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-239 spells the module "Query, Visualize and Discover": three clauses name the module: its Acceptable possible-match threshold, its step 3b banding, and the fallback it reports on a recorded or older `synthesized` scenario. #109 renamed the module
@@ -6270,7 +6272,7 @@ already decided each needs no invariant of its own. -->
   **INV-239** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-239, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-352 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-352 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-352 spells the module "Query, Visualize and Discover": its list of Act 2 hands-on modules ends "Query, Visualize and Discover". #109 renamed the module
@@ -6281,7 +6283,7 @@ already decided each needs no invariant of its own. -->
   **INV-352** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-352, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-354 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-354 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-354 spells the module "Query, Visualize and Discover": its list of hands-on modules, its `skipped` note and its `check_directing_steps` note each name the module. #109 renamed the module
@@ -6292,7 +6294,7 @@ already decided each needs no invariant of its own. -->
   **INV-354** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-354, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-357 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-357 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-357 spells the module "Query, Visualize and Discover": its notes name the module three times: module completion's Step 0c and the two `check_pairs_step` sentences of the #857 note. #109 renamed the module
@@ -6303,7 +6305,7 @@ already decided each needs no invariant of its own. -->
   **INV-357** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-357, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-370 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-370 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-370 spells the module "Query, Visualize and Discover": its list of the modules whose programs it governs ends "Query, Visualize and Discover". #109 renamed the module
@@ -6314,7 +6316,7 @@ already decided each needs no invariant of its own. -->
   **INV-370** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-370, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-387 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-387 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-387 spells the module "Query, Visualize and Discover": it requires the placeholder statement "in Query, Visualize and Discover" to name `snake_case`. #109 renamed the module
@@ -6325,7 +6327,7 @@ already decided each needs no invariant of its own. -->
   **INV-387** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-387, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-390 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-390 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-390 spells the module "Query, Visualize and Discover": it says the value travels into "Query, Visualize and Discover step 1's query requirements". #109 renamed the module
@@ -6336,7 +6338,7 @@ already decided each needs no invariant of its own. -->
   **INV-390** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-390, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-413 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-413 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-413 spells the module "Query, Visualize and Discover": its Step 0 note records an unset value `skipped` "in Data Quality, Mapping, and Transformation and Query, Visualize and Discover". #109 renamed the module
@@ -6347,7 +6349,7 @@ already decided each needs no invariant of its own. -->
   **INV-413** — (⚠️ **Dated note, 2026-12-02 (#109): the module this invariant names "Query, Visualize and Discover" is now named "Query, Visualize, and Discover"; the rule is unchanged.** Read every mention of the module above under the new name, which Bootcamp preparation's module table spells with the serial comma, as it spells "Data Quality, Mapping, and Transformation" (INV-079). The state token `query_visualize_discover` and the skill directory `module-07-query-visualize-discover` are unchanged, and a recap section already headed with the old name still counts as the module.)
   *(No id is written as NNN deliberately here: this amends INV-413, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-422 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-422 — applied 2026-12-04 by the maintainer.**
     - ⛔ **| 10 | Query, Visualize, and Discover | Required — Requires "Data processing" |** — in `source/skills/bootcamp-preparation/SKILL.md`
 
   INV-422 spells the module "Query, Visualize and Discover": it pins "Query, Visualize and Discover step 3c's Python route" to the emit mode. #109 renamed the module
@@ -6374,7 +6376,7 @@ already decided each needs no invariant of its own. -->
   - **Wording the existing guards required.** The write-gate is named in its conditional form ("where it runs", "If the plugin write-gate blocked"), as `tests/test_hook_statements_hold_on_every_assistant.py` requires; the prose names no `data/mapping/` path, which `tests/test_handed_over_paths_can_travel.py` would read as a hand-over; and the skip-source line links the `mapping_status` definition, as `tests/test_skipped_mapping_status.py` requires.
   - ⚠️ **What the guard cannot establish:** that a live host refuses the command, that a live guide follows the branch, or that typed approval never lifts the guard (an observation from one session, not checked against that assistant's documentation). `dry-run` phase 3 observes the first two.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and of `citations.py verify` (run after this entry was written) are in the run's report. `lint-workflows` was not run locally: it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** A host that refuses the mapping workflow's `fetch` commands gets one stated recovery, and every recovered file is checked against its `hash` before it runs. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-462, registered by the maintainer 2026-12-04).** A host that refuses the mapping workflow's `fetch` commands gets one stated recovery, and every recovered file is checked against its `hash` before it runs. The rule already shipping, quoted:
     - ⛔ **When the host refuses a `fetch` command** — in `source/skills/module-05-data-quality-mapping/phase2-data-mapping.md` — **cite INV-NNN**
     - ⛔ **Do not run the refused command again** — in `source/skills/module-05-data-quality-mapping/phase2-data-mapping.md` — **cite INV-NNN**
     - ⛔ **Check every recovered file before it runs.** — in `source/skills/module-05-data-quality-mapping/phase2-data-mapping.md` — **cite INV-NNN**
@@ -6407,7 +6409,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the run's report. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
 - **Invariant answer:** this work ships one new rule, the shared container-runtime probe, and queues it as a `DEFERRED INVARIANT` below. It also makes INV-195's 2026-10-15 note false where it says Option 1 still creates PostgreSQL with `docker run`, so it queues a `PROPOSED AMENDMENT` to INV-195. **Checked, not amended:** INV-349 (its naming, conflict walk and never-touch rule are unchanged; item 3 now quotes Apple `container`'s name-in-use error, and its "cannot establish" clause stays true, since no test runs `container`), INV-101 (its Docker-only scope is already superseded by INV-195, and its recording and warn-and-continue guarantees are unchanged), and INV-051/INV-056/INV-006 (the question keeps its neutral lead, numbered list and single ask).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** SDK setup finds the container runtime it uses with one shared probe, and starts only a backend on a closed list, only after the Bootcamper agrees. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-463, registered by the maintainer 2026-12-04).** SDK setup finds the container runtime it uses with one shared probe, and starts only a backend on a closed list, only after the Bootcamper agrees. The rule already shipping, quoted:
     - ⛔ **Only a backend on this closed list is ever started by the guide, and only once the Bootcamper has agreed.** — in `source/skills/module-02-sdk-setup/SKILL.md` — **cite INV-NNN**
     - ⛔ **The guide never runs `sudo` and never installs a container runtime.** — in `source/skills/module-02-sdk-setup/SKILL.md` — **cite INV-NNN**
 
@@ -6420,7 +6422,7 @@ already decided each needs no invariant of its own. -->
   **INV-NNN** — Wherever SDK setup needs a container runtime (Step 7's PostgreSQL Option 1, the Windows route rule, rule 1's macOS container route and the SDK container on the `docker` path), it MUST find it with the one probe statement anchored `container-runtime-probe` in `module-02-sdk-setup/SKILL.md`, and every such site MUST link it and restate none of its commands (INV-300). The probe MUST tell three states apart for each runtime `docker_lifecycle.py` records: answering (`docker version` or `podman version` succeeds; Apple `container`'s `container system status` exits 0), installed but stopped (the CLI is on PATH and that check fails), and absent. ⛔ The guide MUST start a stopped backend only from a closed list — Colima (`colima start`), Podman's machine (`podman machine start`), Apple `container`'s service (`container system start --enable-kernel-install`, whose kernel download is disclosed first) and Docker Desktop (`docker desktop start --timeout 120`) — and only once the Bootcamper has agreed: for PostgreSQL by picking an Option 1 that names the backend ("which I'll start first"), for the SDK container by a yes to one yes-or-no question before Step 3. Any other stopped backend MUST be named for the Bootcamper to start, and the guide MUST NOT run `sudo` or install a container runtime. After a start the runtime MUST be probed again; a start that fails, times out, or leaves the runtime not answering MUST be reported in one line, and Step 7 MUST then ask its question again without Option 1. A bootcamper with an answering or startable runtime MUST NOT be left without the container option silently. When several runtimes are usable, the SDK container's recorded runtime MUST win (INV-195), else the first answering in the order `docker` → `podman` → `container`; the choice MUST be stated in one line and never asked (INV-006). The runtime used MUST be the one recorded. Enforced by `tests/test_container_runtime_probe_is_shared.py`, which reads the shipped text and **cannot** establish that a live guide probes, reads a state correctly or waits for agreement, nor what a real runtime does. (Source: GitHub issue #110.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-195 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-195 — applied 2026-12-04 by the maintainer.**
     - ⛔ **Option 1's creation uses the runtime the probe chose** — in `tests/test_recorded_container_commands_use_the_recorded_runtime.py`
 
   INV-195's 2026-10-15 note (#613) says "Creating a container is not covered, since nothing is
@@ -6452,7 +6454,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
 - **Invariant answer:** the fenced-banner rule and the completion line's blank lines ship with no id, so this entry queues one deferral for `/review-invariants` (INV-365). INV-079 is not amended: it says the completion line is bold and "wrapped in a thin `─` rule", and the blank lines keep both true, so its text stays accurate. The banners' wording, glyphs and widths are unchanged (INV-022, INV-047, INV-073, INV-074, INV-079, INV-255).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Every pinned banner is emitted inside a `text` code fence, and the module-completion line keeps its lines apart with blank lines. The rules already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-464, registered by the maintainer 2026-12-04).** Every pinned banner is emitted inside a `text` code fence, and the module-completion line keeps its lines apart with blank lines. The rules already shipping, quoted:
     - ⛔ **Every banner is emitted inside a `text` code fence, exactly as pinned: the fence is part of the output.** — in `source/skills/bootcamp-onboarding/ground-rules.md` — **cite INV-NNN**
     - ⛔ **so it stays unfenced and keeps its three lines apart with blank lines instead** — in `source/skills/bootcamp-onboarding/ground-rules.md` — **cite INV-NNN**
 
@@ -6484,7 +6486,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
 - **Invariant answer:** this work establishes no new invariant. It changes what two registered invariants state, so it queues two `PROPOSED AMENDMENT` blocks for `/review-invariants` (INV-365). The renderer's half extends INV-342, whose 2026-10-02 (#341) note already says numbers are spelled out "in Piper's speech text only, with the captions and the platform engines given the narration unchanged": `speech` changes what Piper's text is, and that same clause is what keeps it from every other path, so a new id would split one rule in two. `--check`'s `VOICE:` line (#853) and the plan check (#854) were added to INV-342 the same way, as dated notes. The bracket check is INV-342's own "validate the storyboard … naming the field at fault and exiting 1". The graduation half is INV-340's subject, Step 1c, where the #341 note put the Piper offer. Two subjects, two amendments.
 
-- **PROPOSED AMENDMENT to INV-342 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-342 — applied 2026-12-04 by the maintainer.**
     - ⛔ **Only Piper reads it: the platform engines and the no-voice estimate use the narration, and the caption never shows it.** — in `source/scripts/generate_recap_video.py`
     - ⛔ **each ``[[`` closed by a ``]]`` before the next opens (an unbalanced one is an invalid storyboard)** — in `source/scripts/generate_recap_video.py`
     - ⛔ **When Piper is out it prints why, as ``--check``'s ``VOICE:`` line does, writes nothing and exits 2: only Piper reads ``speech``, so no platform engine stands in.** — in `source/scripts/generate_recap_video.py`
@@ -6494,7 +6496,7 @@ already decided each needs no invariant of its own. -->
   **INV-342** — (⚠️ **Dated note, 2026-12-03 (#115): the spoken form and the sample clip; the exit codes' meanings and the narration, caption, offline, audio-contract, `VOICE:` and plan rules above are unchanged.** A scene MAY carry an optional `speech` text field, which `--schema` MUST list. Piper MUST speak a scene's `speech` when it has one, else its narration, through one function, `piper_text`, which holds every Piper-only text transform; numbers MUST be spelled out only outside `[[ … ]]` phoneme spans, which reach Piper as written. Every other path MUST read the narration and never `speech`: the platform engines, the re-voice after a Piper failure included, the no-voice length estimate, and the burned-in caption, which stays `caption` or else the narration. `validate_storyboard`, which `--check` and the render share, MUST reject a `speech` whose `[[` and `]]` are unbalanced (each `[[` closed by a `]]` before the next opens), naming `scenes[<i>].speech`, as an invalid storyboard. `--sample "<text>"` MUST voice that one line with Piper only, found as the render finds it (`--voice-model`, `--project-root`), run with the render's arguments and spoken through `piper_text`. It MUST write the clip to `data/temp/video-check/sample-<n>.wav` under `--project-root`, `<n>` the next free number from 1, print `SAMPLE: <path> (<seconds> s, <voice>)` and exit 0. When Piper is out, `--no-voice` included, it MUST print why, as `--check`'s `VOICE:` line does, run no engine, write nothing and exit 2; no platform engine stands in. An empty or unbalanced line MUST exit 1 and a Piper failure exit 3, each writing nothing. It needs no storyboard, Pillow or ffmpeg. The rules above still bind. Enforced by `tests/test_recap_video.py` (`PiperTextHoldsEveryPiperTransform`, `PiperSpeaksTheSpokenForm`, `TheSpokenFormReachesOnlyPiper`, `TheSpokenFormIsValidated`, `TheSchemaDocumentsSpeech`, `TheSampleClip`).)
   *(No id is written as NNN deliberately here: this amends INV-342, which is registered, so the note needs no new id. Should the maintainer register it as a new invariant instead, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
-- **PROPOSED AMENDMENT to INV-340 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-340 — applied 2026-12-04 by the maintainer.**
     - ⛔ **only when the render's `Voice:` line named Piper. With any other voice, say in one line that a pronunciation fix needs the Piper voice, and offer nothing more.** — in `source/skills/graduation/SKILL.md`
     - ⛔ **re-render the full video once, after the bootcamper has chosen, never once per candidate.** — in `source/skills/graduation/SKILL.md`
 
@@ -6518,7 +6520,7 @@ already decided each needs no invariant of its own. -->
   - **Tests.** `tests/test_kiro_approval_prompts_tip.py`, 11 tests, stdlib only. It reads the Kiro fragment (one `approval-prompts` tip, its heading, each required phrase, the `href` to the permissions page), the built Kiro page (the id once), every other assistant's fragment and built page (no such tip), the record (three platforms, keys, status, date, both kiro.dev pages and the no-run sentence for `documented`, a matching `checks.json` run for `observed`, the Windows sentence) and the built Kiro package (no `approval_tip_sources`). Negative controls: the id renamed or doubled, the heading changed, the link changed, "has not verified" turned into a claim, each required phrase removed in turn, the tip pasted into another assistant's fragment, a platform dropped, the record emptied, a source without its link, an `observed` entry without a run, and a Windows entry without its sentence.
   - ⚠️ **What the guard cannot establish:** that Kiro still has these settings under these names, or that they reduce the prompts. Only a run on Kiro recorded in `hosts/kiro/checks.json` would show that, and none was made.
 - **Verification:** both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify` (run after this entry was written); their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow and no workflow file changed. Not run on Kiro.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** The Kiro install page says which Kiro settings reduce approval prompts, from Kiro's documentation, with the check recorded per platform, and no other assistant's page carries that tip. The rules already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-465, registered by the maintainer 2026-12-04).** The Kiro install page says which Kiro settings reduce approval prompts, from Kiro's documentation, with the check recorded per platform, and no other assistant's page carries that tip. The rules already shipping, quoted:
     - ⛔ **The Kiro tips fragment holds exactly one tip with the id `approval-prompts`, headed "Approval prompts".** — in `tests/test_kiro_approval_prompts_tip.py` — **cite INV-NNN**
     - ⛔ **The tip links Kiro's permissions page, says its settings come from Kiro's documentation, and says this page has not verified them.** — in `tests/test_kiro_approval_prompts_tip.py` — **cite INV-NNN**
     - ⛔ **`options.approval_tip_sources` in `hosts/kiro/host.json` records the documentation check for `linux`, `macos` and `windows`.** — in `tests/test_kiro_approval_prompts_tip.py` — **cite INV-NNN**
@@ -6547,7 +6549,7 @@ already decided each needs no invariant of its own. -->
   - **Tests.** `tests/test_chrome_runs_on_a_disposable_profile.py`, 28 tests, stdlib only, with `subprocess.run` and Selenium faked so no browser is launched. The launch sites are found by scanning the script with `ast` (every list or tuple holding a `--headless` argument, and every `subprocess.run` list starting with `exe`), at least four must be found, and each must splice in `_chrome_profile_args()`; negative controls drop the splice from one site and add a fifth launch. Behavior: each of the four launches carries the profile, which exists while Chrome runs; one run shares one folder under `data/temp/`, two runs get two, and it is gone after success, a failed capture and a backend that raises; a project's own `data/temp/` survives; an uncreatable `data/temp/` continues without the profile and says so once; a failed removal warns once and keeps exit 0. The reason: line choice, the 300-character cut and empty stderr; the exit-2 message with a reason, a timeout and empty stderr; the "no image for: …" line with one shared reason (printed once) and two different ones; `--verify-scale` with a failed run and a 600 s timeout. All 28 fail or error against the pre-change script except the two that cannot (a fifth launch is found; a project's own `data/temp/` is kept). The existing capture tests, including the real-Chrome ones on this machine, pass unchanged.
   - ⚠️ **What the guard cannot establish:** that a real Chrome on macOS now captures. That is #114.
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** Every headless Chrome run the screenshot helper starts uses a disposable per-run profile, and a Chrome run that produces nothing reports Chrome's own reason. The rules already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-466 and INV-467, split and registered by the maintainer 2026-12-04).** Every headless Chrome run the screenshot helper starts uses a disposable per-run profile, and a Chrome run that produces nothing reports Chrome's own reason. The rules already shipping, quoted:
     - ⛔ **Every headless Chrome run uses a disposable profile of its own.** — in `source/scripts/capture_screenshots.py` — **cite INV-NNN**
     - ⛔ **A Chrome run that produces nothing reports Chrome's own reason.** — in `source/scripts/capture_screenshots.py` — **cite INV-NNN**
 
@@ -6557,7 +6559,11 @@ already decided each needs no invariant of its own. -->
 
   The drafted wording:
 
-  **INV-NNN** — Every headless Chrome, Chromium or Edge run `capture_screenshots.py` starts, through its CLI (the measure pass, the capture and `--verify-scale`) or through Selenium, MUST pass `--user-data-dir` naming a disposable profile folder and `--no-first-run`, and MUST NOT run on the user's own browser profile. The folder MUST be made once per run with `tempfile.mkdtemp` under `data/temp/` in the current directory, shared by every launch in that run, and removed when the run ends, whether it succeeded, captured nothing or raised; folders the run created on the way are removed only if empty. If `data/temp/` cannot be made, the run MUST continue without `--user-data-dir` and say so on stderr, and a failed removal MUST print one stderr warning naming the folder; neither changes the exit code (INV-122). When a Chrome CLI capture writes no image, the browser's own reason MUST appear in the exit-2 "A browser was found" message and, when other tabs captured, in the "no image for: …" line; a `--verify-scale` run whose browser run fails MUST report it in its error. The reason is the last stderr line containing `ERROR` or `FATAL`, else the last non-empty line, cut to about 300 characters; a timeout is reported as "timed out after N s" and empty stderr in words; identical reasons for several tabs are printed once. Playwright, which launches with its own temporary profile, is exempt. Enforced by `tests/test_chrome_runs_on_a_disposable_profile.py`, which finds the launch sites by scanning the script, so a new launch without the profile fails it. It **cannot** establish that a real Chrome on macOS captures with the profile (#114). (Source: GitHub issue #112.)
+  Split in two by the maintainer's amend verdict on 2026-12-04 (two subjects, two invariants):
+
+  **INV-NNN** — Every headless Chrome, Chromium or Edge run `capture_screenshots.py` starts, through its CLI (the measure pass, the capture and `--verify-scale`) or through Selenium, MUST pass `--user-data-dir` naming a disposable profile folder and `--no-first-run`, and MUST NOT run on the user's own browser profile. The folder MUST be made once per run with `tempfile.mkdtemp` under `data/temp/` in the current directory, shared by every launch in that run, and removed when the run ends, whether it succeeded, captured nothing or raised; folders the run created on the way are removed only if empty. If `data/temp/` cannot be made, the run MUST continue without `--user-data-dir` and say so on stderr, and a failed removal MUST print one stderr warning naming the folder; neither changes the exit code (INV-122). Playwright, which launches with its own temporary profile, is exempt. Enforced by `tests/test_chrome_runs_on_a_disposable_profile.py`, which finds the launch sites by scanning the script, so a new launch without the profile fails it. It **cannot** establish that a real Chrome on macOS captures with the profile (#114). (Source: GitHub issue #112.)
+
+  **INV-NNN** — When a Chrome CLI capture in `capture_screenshots.py` writes no image, the browser's own reason MUST appear in the exit-2 "A browser was found" message and, when other tabs captured, in the "no image for: …" line; a `--verify-scale` run whose browser run fails MUST report it in its error. The reason is the last stderr line containing `ERROR` or `FATAL`, else the last non-empty line, cut to about 300 characters; a timeout is reported as "timed out after N s" and empty stderr in words; identical reasons for several tabs are printed once. Enforced by `tests/test_chrome_runs_on_a_disposable_profile.py`. It **cannot** establish what a real Chrome prints when it fails. (Source: GitHub issue #112.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
 
 ## piper-says-the-terms-every-bootcamp-says
@@ -6577,7 +6583,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** Piper's pronunciation table covers every language the bootcamp offers, and applies to every bootcamp the same way. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-468, registered by the maintainer 2026-12-04).** Piper's pronunciation table covers every language the bootcamp offers, and applies to every bootcamp the same way. The rule already shipping, quoted:
     - ⛔ **Every language the bootcamp offers has an entry, whatever language was chosen.** — in `source/scripts/generate_recap_video.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ comment line in `source/scripts/generate_recap_video.py`, `# ⛔ **Every language the bootcamp offers has an entry, whatever language was chosen.**` beside `PRONUNCIATIONS`, and the module docstring's Piper fallback sentence naming the table. No shipped Markdown states the rule.
@@ -6605,7 +6611,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** On macOS every Chrome launch the screenshot helper makes passes `--use-mock-keychain`. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-469, registered by the maintainer 2026-12-04).** On macOS every Chrome launch the screenshot helper makes passes `--use-mock-keychain`. The rule already shipping, quoted:
     - ⛔ **On macOS every Chrome launch passes `--use-mock-keychain` (#132).** — in `source/scripts/capture_screenshots.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ comment line in `source/scripts/capture_screenshots.py`, `# ⛔ **On macOS every Chrome launch passes `--use-mock-keychain` (#132).**` beside `_chrome_platform_args()`. No shipped Markdown states the rule.
@@ -6650,7 +6656,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** No message a bundled script can print names a `specs/` path. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-470, registered by the maintainer 2026-12-04).** No message a bundled script can print names a `specs/` path. The rule already shipping, quoted:
     - ⛔ **No message a bundled script can print names a ``specs/`` path (#126).** — in `tests/test_scripts_cite_no_specs_path.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the first line of the module docstring of `tests/test_scripts_cite_no_specs_path.py`. No shipped file states the rule; the scripts it governs carry no ⛔ line for it, because the rule is about what they must not say.
@@ -6678,7 +6684,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs (empty `HOME` outside `/tmp`) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365). It changes the wording of neither INV-122 nor INV-091: INV-122's exit codes keep their meanings (a server that did not answer is "nothing capturable", exit 2, and its reason is reported distinctly, as INV-122 already requires of exit-2 reasons), and the check sends nothing to a non-local host.
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** A `--url` capture of a server that does not answer writes no PNG and exits 2, and the capture step falls back to the snapshot. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-471, registered by the maintainer 2026-12-04).** A `--url` capture of a server that does not answer writes no PNG and exits 2, and the capture step falls back to the snapshot. The rule already shipping, quoted:
     - ⛔ **A `--url` capture of a server that does not answer writes no PNG and exits 2 (#127).** — in `source/scripts/capture_screenshots.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ line in the docstring of `_server_not_answering()` in `source/scripts/capture_screenshots.py`, and the "**A fourth exit-2 reason: the server did not answer**" sub-bullet in `source/skills/bootcamp-onboarding/module-completion.md`'s INV-122 exit-code block.
@@ -6705,7 +6711,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both local CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` runs a remote reusable workflow and cannot run locally; this change edits a workflow file, so it runs on the PR. Which browser the runner finds is recorded by the step's first CI run, not here.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** Every CI leg proves it found a browser before the suite runs. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-472, registered by the maintainer 2026-12-04).** Every CI leg proves it found a browser before the suite runs. The rule already shipping, quoted:
     - ⛔ **Every CI leg proves it found a browser before the suite runs (#131).** — in `tests/test_ci_workflow_browser_guard.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the first line of the module docstring of `tests/test_ci_workflow_browser_guard.py`, and the comment above the "Confirm a headless browser is found" step in `.github/workflows/test-suite.yaml`.
@@ -6750,7 +6756,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. The macOS behavior itself cannot run in CI (Linux, INV-108); it rests on the demonstration above. `lint-workflows` was not run locally, because no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** On macOS a Java bootcamper's launcher runs the JDK's own `java`, never `/usr/bin/java`. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-473, registered by the maintainer 2026-12-04).** On macOS a Java bootcamper's launcher runs the JDK's own `java`, never `/usr/bin/java`. The rule already shipping, quoted:
     - ⛔ **On macOS the launcher runs the JDK's own `java`, never `/usr/bin/java` (#140).** — in `source/skills/module-02-sdk-setup/SKILL.md` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ bullet in `source/skills/module-02-sdk-setup/SKILL.md` ("macOS + a JVM language"); the "Server lifetime" rule in `source/skills/module-03b-truthset-visualization/visualization-api-reference.md`; the pointer in `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md`; and the docstring of `tests/test_server_launch_warns_about_protected_launchers.py`.
@@ -6774,7 +6780,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** A release is not done until its promotion pull request to the public repository merges. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-474, registered by the maintainer 2026-12-04).** A release is not done until its promotion pull request to the public repository merges. The rule already shipping, quoted:
     - ⛔ **A release is not done until its promotion pull request merges (#135).** — in `.claude/skills/release/SKILL.md` — **cite INV-NNN**
 
   **Every site a citation must reach:** step 4 of "After it runs" in `.claude/skills/release/SKILL.md`, and the docstring of `tests/test_release_is_done_when_promotion_merges.py`.
@@ -6785,3 +6791,32 @@ already decided each needs no invariant of its own. -->
 
   **INV-NNN** — A release MUST NOT be reported or treated as done until its promotion pull request to `Senzing/bootcamp` has merged. `/release` itself still never pushes or publishes (INV-301): the promotion, the pull request and its merge are the maintainer's steps, and the release skill MUST list the merge among them. Enforced by `tests/test_release_is_done_when_promotion_merges.py`, which reads the skill as text; it **cannot** observe the public repository or a maintainer's actions. (Source: GitHub issue #135.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## invariant-review-2026-12-04
+
+- **Commit:** uncommitted
+- **Date:** 2026-12-04 (**Not a spec**: a dated record of one `/review-invariants` session. A review record mints ids and adds citations; it establishes no invariant of its own. Every invariant registered here was established by the earlier implementation named in its Source.)
+- **Registered (15 ids):**
+  - INV-460 and INV-461, from `query-visualize-and-discover-takes-the-serial-comma` (#109). **Amended by splitting:** one draft held two subjects (the serial comma, and a retired module name staying a recap alias). INV-460 needed a shipped site, so a sentence stating the serial comma was added under Bootcamp preparation's module table.
+  - INV-462, from `mapping-fetch-refused-by-the-host-has-one-recovery` (#111).
+  - INV-463, from `sdk-setup-finds-its-container-runtime-with-one-probe` (#110).
+  - INV-464, from `banners-are-emitted-in-a-text-fence` (#107).
+  - INV-465, from `kiro-page-says-how-to-reduce-approval-prompts` (#108).
+  - INV-466 and INV-467, from `headless-chrome-runs-on-a-disposable-profile` (#112). **Amended by splitting** into the disposable profile and the browser's own reason, as the draft itself suggested.
+  - INV-468, from `piper-says-the-terms-every-bootcamp-says` (#116); the draft's missing Source was added.
+  - INV-469, from `chrome-uses-a-mock-keychain-on-macos` (#132); a "why not a note under INV-466" sentence was added.
+  - INV-470, from `scripts-cite-no-specs-path` (#126).
+  - INV-471, from `capture-refuses-a-server-that-does-not-answer` (#127); a "why not a note under INV-122" sentence was added.
+  - INV-472, from `ci-proves-a-browser-is-found` (#131).
+  - INV-473, from `macos-jvm-launcher-avoids-the-java-stub` (#140). The wider protected-launcher list (`nohup`, `env`, `bash -c`) remains unregistered.
+  - INV-474, from `release-is-done-when-promotion-merges` (#135).
+- **Amendments applied (15 dated notes):** INV-065, INV-172, INV-227, INV-239, INV-352, INV-354, INV-357, INV-370, INV-387, INV-390, INV-413 and INV-422 (the #109 rename note; INV-065's mentions the example recap, the other eleven carry identical text, which the maintainer chose to apply together); INV-195 (#110); INV-342 and INV-340 (#115).
+- **Held:** none this session. The four blocks held earlier stay held, their revisit conditions unmet.
+- **Remaining:** pending 0.
+- **Test changes this session forced:**
+  - `tests/test_invariant_enforcer_citations.py` `EXPECTED_PAIRS` 399 → 415, re-derived by the extractor at each step.
+  - `tests/test_supersession_has_one_syntax.py` gained INV-195 in `REVIEWED_NOT_A_SUPERSESSION`: its #110 note withdraws a sentence of its own #613 note.
+  - `tests/test_any_language_contract_complete.py` gained INV-466, INV-467, INV-469 and INV-471 in `APPARATUS_EXEMPT`: each binds `capture_screenshots.py`, plugin-side capture apparatus.
+  - Where a test pins a line's exact opening, the citation was placed beside the pinned text rather than inside it; no assertion was changed.
+- **Verification:** `citations.py verify` clean at 471 invariants; `coverage_reports.py shipped` lists none of the new ids; `python3 -m unittest discover -s tests` `OK (skipped=192)`; `tools.bootcamp_build check` OK.
+- **Not committed:** the session left every change in the working tree (INV-310).

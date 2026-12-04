@@ -1,5 +1,8 @@
 """Step 8 states one recovery for a host that refuses the mapping workflow's `fetch` commands (#111).
 
+Enforces **INV-462**, registered by the maintainer 2026-12-04. ⚠️ It reads the shipped prose and
+**cannot** establish that a live guide follows the recovery or runs the hash check.
+
 `mapping_workflow(action='start')` returns each workflow resource with a `fetch` command (a
 `curl` line), a `dest`, a `hash` and an `on_failure`. Step 8 of
 `module-05-data-quality-mapping/phase2-data-mapping.md` assumed those downloads succeed. On one

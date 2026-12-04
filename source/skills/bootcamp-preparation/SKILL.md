@@ -47,6 +47,10 @@ run unless its prerequisite is also included.
 The **State token** column is the exact value to write into `selected_modules` and
 `modules_completed`. Copy it; never derive a token from a display name.
 
+The **Module** column is the one spelling of each name. **(INV-460)** A name of three or more items
+takes the serial comma before its last "and" or "or" ("Query, Visualize, and Discover"); write
+every name exactly as the table spells it.
+
 | # | Module | Rule | State token | Maps to |
 |---|---|---|---|---|
 | 1 | Bootcamp preparation | Required | `bootcamp_preparation` | this module |

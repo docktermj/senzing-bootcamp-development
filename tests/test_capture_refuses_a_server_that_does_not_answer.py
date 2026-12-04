@@ -1,5 +1,9 @@
 """A `--url` capture of a server that does not answer writes no PNG and exits 2 (#127).
 
+Enforces **INV-471**, registered by the maintainer 2026-12-04. ⚠️ It runs the helper against local
+fake servers and reads the capture step as text; it **cannot** establish that a live guide falls
+back to the snapshot.
+
 On a real Mac (#114) the capture ran against `http://localhost:8080` while nothing was
 listening there: the server had exited at start. The helper still exited 0 and printed six tab
 PNG paths, because headless Chrome writes a PNG of its own error page and the Chrome CLI

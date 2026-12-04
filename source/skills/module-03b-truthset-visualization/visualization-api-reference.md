@@ -1268,7 +1268,7 @@ out of the environment whenever a **protected** binary execs a child, and `/usr/
 `/usr/bin/env` and `/bin/bash` are all protected. So is `/usr/bin/java`, Apple's stub for the JDK,
 along with the other JDK stubs in `/usr/bin` (`javac`, `jshell`, `jar`): launch the JDK's own
 binary, resolved as `../module-02-sdk-setup/SKILL.md` → "macOS + a JVM language" says, never plain
-`java` from `PATH` (#140). The variable is set correctly in the parent shell and simply does not
+`java` from `PATH` (#140, INV-473). The variable is set correctly in the parent shell and simply does not
 survive the wrapper. Demonstrated on Darwin 25.5.0 arm64, 2026-08-25
 (environment observation, INV-080/INV-149):
 

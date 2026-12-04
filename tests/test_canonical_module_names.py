@@ -14,9 +14,10 @@ One spelling per module, and one punctuation rule across them (#109). The table 
 Discover" without it, and `BANNED_VARIANTS` enforced both: it banned the serial-comma Query
 name and the comma-less Data Quality name. The module is now "Query, Visualize, and Discover",
 the old spelling is the banned variant, and every name in the table with three or more items
-must use the serial comma, so the two rules cannot part again. A recap section already headed
-with the old name still counts as the module through `generate_recap_pdf.py`'s
-`MODULE_TITLE_ALIASES`.
+must use the serial comma, so the two rules cannot part again (INV-460, registered by the
+maintainer 2026-12-04; this file **cannot** establish that a live guide spells a name the
+table's way). A recap section already headed with the old name still counts as the module
+through `generate_recap_pdf.py`'s `MODULE_TITLE_ALIASES` (INV-461).
 
 The README also omitted **Bootcamp preparation** — the first *mandatory* module — from its
 list of what the bootcamp covers, which is a completeness defect rather than a naming one
@@ -218,7 +219,7 @@ def missing_serial_comma(name):
 
 
 class TestEveryListedNameUsesTheSerialComma(unittest.TestCase):
-    """One punctuation rule across the table (#109): the table once spelled "Data Quality,
+    """One punctuation rule across the table (INV-460, #109): the table once spelled "Data Quality,
     Mapping, and Transformation" with the serial comma and "Query, Visualize and Discover"
     without it, and `BANNED_VARIANTS` enforced both."""
 

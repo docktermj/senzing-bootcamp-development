@@ -1,4 +1,7 @@
-"""⛔ **Every CI leg proves it found a browser before the suite runs (#131).**
+"""⛔ **(INV-472) Every CI leg proves it found a browser before the suite runs (#131).**
+
+Enforces **INV-472**, registered by the maintainer 2026-12-04. ⚠️ It reads the workflow as text and
+**cannot** show that the runner has a browser or that the step passed; each CI run's log shows that.
 
 Eight test files skip their browser classes with `@skipUnless(has_browser())`, where
 `has_browser()` is `capture_screenshots._chrome_exe() is not None`. A skip is silent in the

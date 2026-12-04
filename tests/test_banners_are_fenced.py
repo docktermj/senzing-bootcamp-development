@@ -1,5 +1,8 @@
 """Every banner is emitted inside a `text` fence, and the completion line keeps its lines apart (#107).
 
+Enforces **INV-464**, registered by the maintainer 2026-12-04. ⚠️ It finds the banners by scan and
+**cannot** establish that a live guide emits the fence, which a walk observes.
+
 In one session the WELCOME banner reached the Bootcamper as one line instead of three: border,
 title, border. Every banner in ``source/`` was given inside a ```` ```text ```` fence, but only as
 an example, and no rule said the fence is part of the output. The guide printed the banner as

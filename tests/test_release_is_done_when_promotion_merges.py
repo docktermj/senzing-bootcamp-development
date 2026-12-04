@@ -1,5 +1,7 @@
 """`/release` says a release is not done until its promotion pull request merges (#135).
 
+Enforces **INV-474**, registered by the maintainer 2026-12-04.
+
 #135 found `Senzing/bootcamp` carrying none of the built output, so
 `copilot plugin marketplace add Senzing/bootcamp` found no marketplace. The release skill
 listed running the suite, `/propagate-to-public` and pushing the tag as next steps, but
@@ -46,7 +48,7 @@ class TheReleaseIsNotDoneUntilThePromotionMerges(unittest.TestCase):
     def test_it_is_a_numbered_step_the_maintainer_runs(self):
         section = after_it_runs()
         self.assertRegex(
-            section, r"\b4\. ⛔ \*\*A release is not done",
+            section, r"\b4\. ⛔ \*\*\(INV-474\) A release is not done",
             "the statement is a step in the numbered list, not a note beside it",
         )
         self.assertIn(

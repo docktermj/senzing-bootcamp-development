@@ -1294,7 +1294,7 @@ Query Completeness Gate below, in a turn of its own.
 
 ⛔ **(INV-001, INV-002) On macOS, start it as a DIRECT CHILD of the shell that sourced the env script — never
 through `nohup`, `env`, or a nested `bash -c`, and never through the `/usr/bin/java` stub.** SIP strips `DYLD_*` when a protected binary execs a child,
-and those four are protected, so the server cannot find the native library even though the parent
+and those four are protected (INV-473 for the JDK stub), so the server cannot find the native library even though the parent
 shell has the variable set. It surfaces as `no Sz in java.library.path`, and adding
 `-Djava.library.path` does not fix it. Full rule and the demonstration:
 `../module-03b-truthset-visualization/visualization-api-reference.md` → "Server lifetime" (INV-001, INV-002).

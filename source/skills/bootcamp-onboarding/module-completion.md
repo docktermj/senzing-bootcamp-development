@@ -438,7 +438,7 @@ a short `{name}`):
      capture is dependency-optional by contract (INV-122), and a Windows machine that carried both
      Edge and Chrome was once told no capability was available, which sent the reader to install
      software they already had.
-     - **A fourth exit-2 reason: the server did not answer** (the message names the URL and the
+     - **A fourth exit-2 reason: the server did not answer** (INV-471) (the message names the URL and the
        failure, such as connection refused). It is the one exit-2 reason that does not skip
        straight away: re-run the same capture against the standalone snapshot (the `--html` form
        above, same `--name` and tab list). Skip screenshots only if that run also exits non-zero.

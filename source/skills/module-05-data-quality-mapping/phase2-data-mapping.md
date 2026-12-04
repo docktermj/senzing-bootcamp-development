@@ -489,7 +489,7 @@ Run each resource's `fetch` command. If the host refuses one, follow "When the h
 `fetch` command" below.
 <!-- host:end -->
 <!-- host:only kiro -->
-Do not run the `fetch` commands yourself. This assistant's command guard refused the guide's
+Do not run the `fetch` commands yourself. **(INV-462)** This assistant's command guard refused the guide's
 `curl` downloads at this step, and a typed approval from the bootcamper did not lift it
 (observed 2026-12-02). So the refusal is expected here, and the bootcamper runs the commands
 instead. Hand them over in this one pinned step (INV-056), then end the turn and wait (INV-007):
@@ -509,7 +509,7 @@ and only after their run: never instead of it.
 
 #### ⛔ When the host refuses a `fetch` command
 
-A **host refusal** is the assistant itself declining to run the command: a command guard, or a
+**(INV-462)** A **host refusal** is the assistant itself declining to run the command: a command guard, or a
 denied permission to run shell commands. It is not a network failure, and it is not a write the
 plugin's write-gate blocked where it runs (both are below). Treat it as a failed fetch. The server
 sanctions its `inline` route only after a fetch has failed: `download_resource`'s declared
@@ -549,7 +549,7 @@ missing files, so each `dest` matches the workflow's paths. Write each file's `c
 `../bootcamp-onboarding/ground-rules.md` → "Three tools answer with a listing instead of content,
 and exactly one of them accepts `inline`" states once (INV-234, INV-300), and do not restate it here.
 
-**Check every recovered file before it runs.** Every file that either recovery route brought in
+**(INV-462) Check every recovered file before it runs.** Every file that either recovery route brought in
 must match its resource's `hash`, which is the file's SHA-256. Compute the digest with
 `sha256sum <dest>` on Linux, `shasum -a 256 <dest>` on macOS, or
 `Get-FileHash -Algorithm SHA256 <dest>` in Windows PowerShell. PowerShell prints the digest in

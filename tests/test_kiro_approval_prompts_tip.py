@@ -1,5 +1,9 @@
 """The Kiro install page says which Kiro settings cut down approval prompts (#108).
 
+Enforces **INV-465**, registered by the maintainer 2026-12-04. ⚠️ It finds the words, the link and
+the record; it **cannot** establish that Kiro still has these settings or that they reduce the
+prompts.
+
 During onboarding and Bootcamp preparation, Kiro asked for approval on shell commands, file
 writes and Senzing MCP calls again and again, and calls canceled at the prompt interrupted the
 hook install and Senzing lookups. Nothing the bootcamper read said how to reduce the prompts,
