@@ -1,5 +1,8 @@
 """A recap section headed with a module's retired name still counts as that module (#109).
 
+Enforces **INV-461**, registered by the maintainer 2026-12-04. ⚠️ It **cannot** establish that
+a future rename adds its alias; it checks only that the aliases already listed resolve.
+
 The module "Query, Visualize and Discover" was renamed "Query, Visualize, and Discover", so
 every module name with three or more items uses the serial comma. The recap belongs to the
 Bootcamper and is never rewritten, so a bootcamp in progress at the rename keeps a section

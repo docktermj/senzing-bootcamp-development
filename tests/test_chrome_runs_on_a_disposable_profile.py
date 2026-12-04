@@ -1,5 +1,10 @@
 """Every headless Chrome run uses a disposable profile, and a failed one says why (#112).
 
+Enforces **INV-466** (the disposable profile) and **INV-467** (the browser's own reason),
+registered by the maintainer 2026-12-04. ⚠️ It reads and runs the script with fake browsers and
+**cannot** establish that a real Chrome on macOS captures with the profile (#114), nor what a real
+Chrome prints when it fails.
+
 On macOS arm64 ``capture_screenshots.py`` found Chrome, every headless capture failed with a
 ``path_service.cc`` error, and the helper exited 2 with no reason. Two defects, both confirmed in
 code: no launch passed ``--user-data-dir``, so Chrome resolved the bootcamper's own default

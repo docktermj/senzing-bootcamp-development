@@ -183,7 +183,7 @@ name the next steps and stop:
 3. Push the branch **and the tag**. ⚠️ `git push` alone does not send tags; an unpushed
    tag is invisible to the downstream repositories that port from it, which is the
    original defect wearing a different hat.
-4. ⛔ **A release is not done until its promotion pull request merges (#135).** The
+4. ⛔ **(INV-474) A release is not done until its promotion pull request merges (#135).** The
    promotion writes `Senzing/bootcamp`'s working tree; the maintainer commits it and opens
    the pull request there, which needs a signed commit and a code-owner review. Until it
    merges, the public repository serves the previous version, or nothing at all, and

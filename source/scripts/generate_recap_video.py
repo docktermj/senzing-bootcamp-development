@@ -102,7 +102,7 @@ Fallbacks, each stated on stderr (INV-111)
   missing, or its config missing) and the platform engine below is used. Piper speaks a
   scene's ``speech`` when it has one, else its narration, through ``piper_text``: numbers are
   spelled out outside ``[[ ... ]]``, and the ``PRONUNCIATIONS`` table says the offered
-  languages, Node.js, Senzing and data as listeners expect; the captions keep the text as
+  languages, Node.js, Senzing and data as listeners expect (INV-468); the captions keep the text as
   written.
 * **Piper fails on any scene:** Piper is dropped for the whole video, and every scene is
   re-voiced with the platform engine, so the video never mixes two voices. stderr says so.
@@ -1059,7 +1059,7 @@ class _KeepEspeakDefault:
 #: A ``PRONUNCIATIONS`` value: the term was checked, and espeak's own reading of it stands.
 KEEP_ESPEAK_DEFAULT = _KeepEspeakDefault()
 
-# ⛔ **Every language the bootcamp offers has an entry, whatever language was chosen.**
+# ⛔ **(INV-468) Every language the bootcamp offers has an entry, whatever language was chosen.**
 #: How Piper says the terms every bootcamp says (#116): each language the bootcamp offers,
 #: Node.js (the bootcamp names it with TypeScript), Senzing and data. A value is a respelling,
 #: Piper phonemes in ``[[ ... ]]``, or ``KEEP_ESPEAK_DEFAULT``. Every entry applies to every

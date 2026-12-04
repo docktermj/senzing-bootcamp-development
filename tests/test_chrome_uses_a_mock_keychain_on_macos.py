@@ -1,5 +1,8 @@
 """Every Chrome launch on macOS passes ``--use-mock-keychain`` (#132).
 
+Enforces **INV-469**, registered by the maintainer 2026-12-04. ⚠️ It finds the launch sites by
+scanning and **cannot** establish that the flag prevents every keychain stall on a real Mac.
+
 Headless Chrome on macOS can block on the login keychain, most visibly when ``HOME`` is an
 empty or test directory, as in the local CI mirror: a full-suite run under an empty ``HOME``
 hung with a half-built profile left in ``data/temp/`` (#128). ``_chrome_platform_args()`` in

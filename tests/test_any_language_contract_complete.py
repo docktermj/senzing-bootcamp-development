@@ -84,6 +84,15 @@ APPARATUS_EXEMPT = {
     "INV-424": "Module 7's agent-side check of a capped snapshot with capture_screenshots.py "
                "--verify-scale — plugin-side apparatus; the behaviors it checks are stated in "
                "the contract under INV-299, INV-407 and INV-423",
+    "INV-466": "the disposable browser profile capture_screenshots.py launches Chrome on — "
+               "plugin-side capture apparatus, not a behavior of the server the Bootcamper builds",
+    "INV-467": "capture_screenshots.py quoting Chrome's own reason when a capture writes "
+               "nothing — plugin-side capture apparatus, not a server behavior",
+    "INV-469": "capture_screenshots.py passing --use-mock-keychain to Chrome on macOS — "
+               "plugin-side capture apparatus, not a server behavior",
+    "INV-471": "capture_screenshots.py refusing a --url capture when the server does not "
+               "answer, and the guide's fallback to the snapshot — plugin-side capture "
+               "apparatus, not a server behavior",
 }
 
 

@@ -82,6 +82,7 @@ REVIEWED_NOT_A_SUPERSESSION = {
     "INV-198": "partly supersedes INV-040's parenthetical",
     "INV-352": "its 2026-12-01 note (#99) supersedes clauses of INV-352 itself, not another invariant",
     "INV-065": "its 2026-12-01 note (#99) withdraws one of INV-065's own recap elements, not another invariant",
+    "INV-195": "its 2026-12-02 note (#110), applied 2026-12-04, withdraws a sentence of INV-195's own #613 note, not another invariant",
     # -- explicit NEGATIVES: the entry says it supersedes nothing, or is not superseded --
     "INV-107": "states 'Nothing here is superseded'",
     "INV-161": "forward pointer: 'nothing here is superseded'",

@@ -657,7 +657,7 @@ def _normalize_heading(name: str) -> str:
 
 
 #: Retired module names a recap may still carry as a ``## `` heading, each mapped to the
-#: module's current name (#109). The recap belongs to the Bootcamper, so a section written
+#: module's current name (INV-461, #109). The recap belongs to the Bootcamper, so a section written
 #: under a retired name is never rewritten: it keeps its heading and renders under it. Every
 #: comparison of a recap heading with a module name goes through ``_module_title_key``, so
 #: that section still counts as its module — for ``--expect-modules``, for duplicate-section

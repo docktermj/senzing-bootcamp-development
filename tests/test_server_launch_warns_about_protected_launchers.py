@@ -1,5 +1,9 @@
 """Starting a server is documented as a direct child, because macOS strips DYLD_* otherwise.
 
+Enforces **INV-473** (on macOS a JVM program runs through the JDK's own `java`, never the
+`/usr/bin/java` stub), registered by the maintainer 2026-12-04. ⚠️ It reads the guidance as text
+and **cannot** observe SIP, which CI on Linux does not have.
+
 macOS System Integrity Protection sanitizes `DYLD_*` out of the environment whenever a
 **protected** binary execs a child, and `/usr/bin/nohup`, `/usr/bin/env` and `/bin/bash` are
 all protected. Demonstrated on Darwin 25.5.0 arm64, 2026-08-25:
