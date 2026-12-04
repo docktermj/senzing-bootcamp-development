@@ -14,13 +14,15 @@ the DOM at all (``wkhtmltoimage``). Reporting a backend limitation as an unsettl
 the artifact for the instrument, which is the reverse of what INV-129 asks for -- so an animated
 tab starts at ``unknown`` and only a backend that actually read the attribute may downgrade it.
 
-⚠️ **Why this matters more than it looks.** Measured 2026-09-03 through this helper's own path on
-the 85-entity Truth Set, the force layout advances about **five of the ~300 ticks** it needs, at
-every virtual-time budget from 5s to 300s, because d3's timer is driven by
-``requestAnimationFrame`` and headless virtual time does not advance it. So today this reports
-``unsettled`` on every real graph capture -- correctly. The image is still written, because
-capture is best-effort by contract (INV-122) and an unfinished layout is still the best available
-view; what changed is that it no longer ships silently (``specs/INVARIANTS.md`` INV-298).
+⚠️ **A missing signal has two causes, and the warning names both (#125).** Either the layout did
+not settle, or the server or snapshot predates the signal: it entered ``source/`` on 2026-11-14,
+so anything generated before then never sets it. The attribute alone cannot tell these apart,
+because INV-298 removes it while a layout runs, so the warning names both and tells the reader to
+regenerate from a current build and capture again. The capture render (INV-299) finishes the
+layout synchronously, so a current server is expected to report ``settled``. The image is still
+written either way, because capture is best-effort by contract (INV-122) and an unfinished layout
+is still the best available view; what matters is that it never ships silently
+(``specs/INVARIANTS.md`` INV-298).
 
 Stdlib only; the script is run as a subprocess and never imported from ``source/`` (INV-108).
 
@@ -136,6 +138,23 @@ class TheCaptureReportsWhatItActuallySaw(unittest.TestCase):
         self.assertIn(
             "INV-298", stderr,
             "the message must name the rule it enforces, so a reader can look it up",
+        )
+
+    def test_the_warning_names_both_causes_and_how_to_tell_them_apart(self):
+        """#125: a missing signal is either an unsettled layout or a server that predates it."""
+        stderr, _ = run_capture(_PAGE.replace("__SETTLE__", ""), "graph")
+        text = " ".join(stderr.split())
+        for phrase in (
+            "the layout did not settle",
+            "predates INV-298 (generated before 2026-11-14)",
+            "Regenerate the server or snapshot from a current build and capture again",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text, stderr)
+        self.assertNotIn(
+            "Do NOT re-run", text,
+            "the old advice predates the capture render (INV-299): re-running against a "
+            "regenerated server is exactly how the two causes are told apart",
         )
 
     def test_the_image_is_still_written_when_unsettled(self):

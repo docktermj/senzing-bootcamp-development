@@ -2266,13 +2266,13 @@ def _main(argv=None) -> int:
     if unsettled:
         sys.stderr.write(
             "capture_screenshots: captured %s BEFORE the layout reported itself settled "
-            "(INV-298) — the image shows an unfinished layout, which looks like nodes "
-            "clumped rather than spread. The `settled` field in the tab manifest records "
-            "this per tab. Do NOT re-run expecting a different result: measured 2026-09-03, "
-            "the layout advances ~5 of the ~300 ticks it needs regardless of the "
-            "virtual-time budget, because the simulation is driven by requestAnimationFrame "
-            "and headless virtual time does not advance it "
-            "(INV-298, INV-299).\n"
+            "(INV-298): the page never set `data-graph-settled`. A missing signal has two "
+            "possible causes and cannot tell them apart: the layout did not settle, so the "
+            "image may show nodes clumped rather than spread; or the server or snapshot "
+            "predates INV-298 (generated before 2026-11-14) and never sets the signal. "
+            "Regenerate the server or snapshot from a current build and capture again: if it "
+            "still warns, the layout did not settle. The `settled` field in the tab manifest "
+            "records this per tab (INV-298, INV-299).\n"
             % ", ".join(unsettled)
         )
     unknown = sorted(t for t, s in _SETTLE_BY_TAB.items() if s == SETTLED_UNKNOWN)
