@@ -183,8 +183,14 @@ name the next steps and stop:
 3. Push the branch **and the tag**. ⚠️ `git push` alone does not send tags; an unpushed
    tag is invisible to the downstream repositories that port from it, which is the
    original defect wearing a different hat.
+4. ⛔ **A release is not done until its promotion pull request merges (#135).** The
+   promotion writes `Senzing/bootcamp`'s working tree; the maintainer commits it and opens
+   the pull request there, which needs a signed commit and a code-owner review. Until it
+   merges, the public repository serves the previous version, or nothing at all, and
+   `copilot plugin marketplace add Senzing/bootcamp` finds no marketplace: #135 found
+   `Senzing/bootcamp` carrying none of the built output.
 
-Steps 2 and 3 are the maintainer's to run. Do not run them as part of a release unless
+Steps 2 to 4 are the maintainer's to run. Do not run them as part of a release unless
 asked.
 
 ## Guardrails

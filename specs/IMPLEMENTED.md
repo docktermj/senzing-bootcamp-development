@@ -6761,3 +6761,27 @@ already decided each needs no invariant of its own. -->
 
   **INV-NNN** — On macOS, every JVM program the bootcamp starts MUST be launched through the JDK's own `java`: `$JAVA_HOME/bin/java` when `JAVA_HOME` is set and that file is executable, otherwise `$(/usr/libexec/java_home)/bin/java`. When neither yields an executable, the launcher MUST stop before starting Java with a message naming the fix, and MUST NOT fall back to `java` on `PATH`. `/usr/bin/java` and the other JDK stubs in `/usr/bin` MUST NOT be used, because each is a protected binary and System Integrity Protection strips `DYLD_*` when it execs the JDK, so the native library is not found even in the foreground. Enforced by `tests/test_server_launch_warns_about_protected_launchers.py`, which reads the guidance as text; it **cannot** observe SIP, which CI on Linux does not have. (Source: GitHub issue #140.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## release-is-done-when-promotion-merges
+
+- **Implemented:** 2026-12-04 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #135, spec revision 2; this run delivers one acceptance criterion only, chosen by the maintainer, and the pull request refers to #135 without closing it)
+- **Commit:** uncommitted
+- **Files changed:** `.claude/skills/release/SKILL.md`, `tests/test_release_is_done_when_promotion_merges.py`, `specs/IMPLEMENTED.md`. `specs/INVARIANTS.md` is unchanged.
+- **MCP re-check:** n/a (no Senzing fact). Confirmed: the change is one step in the maintainer's release checklist, about the public repository's pull request; it states nothing about the Senzing SDK, the MCP server or entity resolution.
+- **Approach:** implemented directly (Phase 5a). The rest of #135 (tag a release, `/propagate-to-public`, the promotion pull request to `Senzing/bootcamp`, the post-merge install checks) waits on a tagged release; none exists on 2026-12-04, and the issue's open question (which version, and when) is the maintainer's.
+- **Summary:** the release skill's "After it runs" list gains step 4: ⛔ a release is not done until its promotion pull request to `Senzing/bootcamp` merges (signed commit, code-owner review). Until then the public repository serves the previous version or nothing, and `copilot plugin marketplace add Senzing/bootcamp` finds no marketplace. "Steps 2 and 3 are the maintainer's to run" becomes "Steps 2 to 4". `/release` still never pushes or publishes (INV-301).
+  - **The guard:** `tests/test_release_is_done_when_promotion_merges.py` (4 tests) reads the "After it runs" section, whitespace-flattened, and requires the statement as numbered step 4, the public repository's name, "Steps 2 to 4 are the maintainer's to run", and no wording that has `/release` push, open or merge. Against the pre-change skill it fails 3 tests.
+- **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because no workflow file changed.
+- **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
+
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** A release is not done until its promotion pull request to the public repository merges. The rule already shipping, quoted:
+    - ⛔ **A release is not done until its promotion pull request merges (#135).** — in `.claude/skills/release/SKILL.md` — **cite INV-NNN**
+
+  **Every site a citation must reach:** step 4 of "After it runs" in `.claude/skills/release/SKILL.md`, and the docstring of `tests/test_release_is_done_when_promotion_merges.py`.
+
+  **Why it is not an existing invariant:** INV-301 says `/release` does not publish, and stays true; it says nothing about when a release counts as finished. No registered invariant ties a release's completion to the public repository.
+
+  The drafted wording:
+
+  **INV-NNN** — A release MUST NOT be reported or treated as done until its promotion pull request to `Senzing/bootcamp` has merged. `/release` itself still never pushes or publishes (INV-301): the promotion, the pull request and its merge are the maintainer's steps, and the release skill MUST list the merge among them. Enforced by `tests/test_release_is_done_when_promotion_merges.py`, which reads the skill as text; it **cannot** observe the public repository or a maintainer's actions. (Source: GitHub issue #135.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
