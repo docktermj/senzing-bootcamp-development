@@ -429,8 +429,9 @@ a short `{name}`):
      uncapturable: **correct the tab list and run it again.** Do **not** take the skip path — that
      would drop **every** screenshot from the recap while all of them were available, which is the
      loss INV-146 exists to prevent, reached through a typo instead of a cap.
-   - **exit 2 — nothing was captured**: skip screenshots, keep the visualization's HTML link in
-     the recap, and continue. Honor verbosity (say nothing at the `minimal` preset). **Read which
+   - **exit 2 — nothing was captured.** For the first three reasons below, skip screenshots, keep
+     the visualization's HTML link in the recap, and continue; the fourth has its own response,
+     stated in its bullet. Honor verbosity (say nothing at the `minimal` preset). **Read which
      of the three reasons it gave** — they are not interchangeable and only one is about a missing
      install: no requested tab exists in this app; **no browser was found** (the message names
      every location searched); or **a browser was found but every capture failed** (the message

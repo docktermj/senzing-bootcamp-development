@@ -15,7 +15,9 @@ backend runs. No answer (connection refused, reset, a timeout, or no HTTP respon
 means no PNG, a message naming the URL and the failure, and exit 2, which callers already
 handle. Any HTTP response, 4xx and 5xx included, counts as answering. `--html` never checks.
 `module-completion.md` gives this exit-2 reason its own response: re-run against the `--html`
-snapshot, and skip screenshots only if that also exits non-zero.
+snapshot, and skip screenshots only if that also exits non-zero. Since #147 no shipped `.md` may
+say this case loses every image: the snapshot still shows every tab, and only the live Search /
+Probe results are lost.
 
 Every server here binds 127.0.0.1 on a port the OS picks, and nothing leaves the machine.
 
@@ -319,6 +321,75 @@ class TheCaptureStepFallsBackToTheSnapshot(unittest.TestCase):
             re.search(r"(?i)\b(claude|copilot|kiro|chatgpt|gemini)\b", self.block),
             "source text names no assistant; use a host value where assistants differ",
         )
+
+    def test_the_exit_two_heading_does_not_skip_for_every_reason(self):
+        """#147: the heading opened with "skip screenshots", which the fourth reason contradicts."""
+        flat = re.sub(r"\s+", " ", self.block.replace("**", ""))
+        heading = flat[flat.index("exit 2 — nothing was captured"):]
+        heading = heading[:heading.index("Read which of the three reasons")]
+        self.assertNotRegex(heading, r"^exit 2 — nothing was captured\s*:\s*skip screenshots")
+        self.assertIn("fourth", heading,
+                      "the exit-2 heading must say the fourth reason has its own response")
+
+
+#: A sentence saying the server did not answer (INV-471's exit-2 reason).
+NOT_ANSWERING = re.compile(
+    r"(?i)nothing (?:is|was) listening|(?:did|does) not answer|not answering"
+    r"|(?:wrong|dead)[ -]port"
+)
+#: A sentence saying every image is lost, which INV-471's `--html` re-run makes untrue.
+TOTAL_LOSS = re.compile(
+    r"(?i)\blos(?:e|es|t|ing) every (?:image|screenshot)|\ball (?:the )?(?:images|screenshots)\b"
+    r"|\bevery screenshot\b"
+)
+
+
+def sentences(text):
+    """Split markdown prose into sentences; emphasis and line breaks are not boundaries."""
+    flat = re.sub(r"\s+", " ", text.replace("**", ""))
+    return re.split(r"(?<=[.!?])\s+(?=[A-Z⛔⚠`(\[])", flat)
+
+
+class NoCaptureSiteLosesEveryImageToADeadServer(unittest.TestCase):
+    """#147: a server that did not answer still leaves the `--html` snapshot (INV-471, INV-300).
+
+    ⚠️ Scanned across every shipped `.md`, not pinned to the module 3b line that had the defect:
+    the same overstatement can be written again at any capture site.
+    """
+
+    def test_no_sentence_pairs_a_dead_server_with_a_total_loss(self):
+        bad = []
+        for path in sorted((REPO_ROOT / "source").rglob("*.md")):
+            for sentence in sentences(path.read_text(encoding="utf-8")):
+                if NOT_ANSWERING.search(sentence) and TOTAL_LOSS.search(sentence):
+                    bad.append("%s: %s" % (path.relative_to(REPO_ROOT), sentence[:240]))
+        self.assertEqual(
+            [], bad,
+            "a server that did not answer exits 2 and the capture re-runs against the `--html` "
+            "snapshot (INV-471); only the live-only Search / Probe results are lost",
+        )
+
+    def test_the_scan_catches_the_wording_it_exists_for(self):
+        """Guard the guard: the #147 sentence, and its variants, are flagged."""
+        for text in (
+            "Capturing from a port nothing is listening on exits 2 and loses every image for "
+            "this module, and those images cannot be re-taken after teardown.",
+            "If the server did not answer, all images are gone.",
+            "A dead port loses every screenshot for the module.",
+        ):
+            with self.subTest(text=text):
+                (sentence,) = sentences(text)
+                self.assertTrue(NOT_ANSWERING.search(sentence) and TOTAL_LOSS.search(sentence))
+
+    def test_module_3b_sends_a_dead_server_to_the_snapshot(self):
+        text = (REPO_ROOT / "source" / "skills" / "module-03b-truthset-visualization"
+                / "phase1-visualization.md").read_text(encoding="utf-8")
+        hits = [s for s in sentences(text) if NOT_ANSWERING.search(s)]
+        self.assertTrue(hits, "module 3b no longer says what a port nothing answers on does")
+        joined = " ".join(hits)
+        self.assertIn("INV-471", joined)
+        self.assertIn("--html", joined)
+        self.assertIn("Search / Probe", joined)
 
 
 if __name__ == "__main__":
