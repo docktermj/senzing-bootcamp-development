@@ -633,10 +633,11 @@ Truth Set carries, or they resolved no shared entity — investigate that before
 **Capture screenshots for the recap (optional, non-blocking).** Capture from the running server,
 **`--url http://localhost:<port>`** — substituting the port the server was **actually started on**
 in 2.3, which is `8080` only when that port was free (INV-172).
-Capturing from a port nothing is listening on exits 2 and loses every image for this module, and
-those images cannot be re-taken after teardown. One image per tab, so the
-Search / Probe tab shows real results — the standalone snapshot has no engine, so its search box is
-inert. `{name}` = `truthset_verification`. Follow
+Capturing from a port nothing is listening on exits 2, and the capture is re-run against the
+standalone snapshot (`--html`), as the section named below states (INV-471): the snapshot still shows every tab, so
+what is lost is the live Search / Probe results, and those cannot be re-taken after teardown. One
+image per tab, so the Search / Probe tab shows real results — the standalone snapshot has no engine,
+so its search box is inert. `{name}` = `truthset_verification`. Follow
 `../bootcamp-onboarding/module-completion.md` → "Capturing visualization screenshots", including its
 rule that every caption is derived from the opened image and its tab label, never from the plan.
 
