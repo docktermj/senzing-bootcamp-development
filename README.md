@@ -45,7 +45,7 @@ is why a test that passes on `source/` holds for every assistant.
 
 ## Everyday commands
 
-Run these from the repository root. They need only Python 3.
+Run these from the repository root. They need Python 3.11 or newer.
 
 ```console
 python3 -m tools.bootcamp_build build                 # write every package, catalog and page under dist/

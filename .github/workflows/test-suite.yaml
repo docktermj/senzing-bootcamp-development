@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   test-suite:
-    name: tests (fpdf2 ${{ matrix.fpdf2 }})
+    name: tests (Python ${{ matrix.python }}, fpdf2 ${{ matrix.fpdf2 }})
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -32,6 +32,10 @@ jobs:
         #              the only thing that catches it, because the omission is invisible to
         #              anyone whose machine has fpdf2 installed (#30, #33).
         fpdf2: [present, absent]
+        # The suite's floor and the version CI has always run. 3.11 is the minimum that
+        # tests/test_000_python_version.py enforces and README.md states (#146): running
+        # it is what proves the floor is real, not just declared.
+        python: ["3.11", "3.12"]
     timeout-minutes: 30
 
     steps:
@@ -50,7 +54,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
 
       - name: Install fpdf2
         if: matrix.fpdf2 == 'present'
