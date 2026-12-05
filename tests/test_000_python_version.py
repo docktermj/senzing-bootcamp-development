@@ -1,5 +1,8 @@
 """The test suite stops at once, with one message, on a Python older than it supports (#146).
 
+Enforces **INV-476**, registered by the maintainer 2026-12-05. ⚠️ It reads the workflow as text, so
+it does not establish that the CI jobs run or pass, only that the matrix names ``MIN_PYTHON``.
+
 The suite needs Python 3.11 or newer: four files call ``unittest.TestCase.enterContext``, which is
 new in 3.11. On the Python 3.9 that macOS ships as ``/usr/bin/python3`` the suite used to run
 10,581 tests and report 74 ``AttributeError`` errors that said nothing about the version.
@@ -26,7 +29,7 @@ the section states none. The phrase is prose, so it is matched across a line wra
 ``_wrapped_text`` (INV-346); only the section's bounds are found line by line, because a heading
 is a line.
 
-⛔ **The test suite MUST stop before running any test on a Python older than `MIN_PYTHON`, and `README.md`'s "Everyday commands" MUST state that same version (#146).**
+⛔ **(INV-476) The test suite MUST stop before running any test on a Python older than `MIN_PYTHON`, and `README.md`'s "Everyday commands" MUST state that same version (#146).**
 
 Stdlib only (INV-108).
 

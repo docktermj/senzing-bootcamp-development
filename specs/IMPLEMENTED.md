@@ -6876,7 +6876,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** on the real Python 3.9.6, `python3 -m unittest discover -s tests` printed `The test suite needs Python 3.11 or newer, but this is Python 3.9 (/Library/Developer/CommandLineTools/usr/bin/python3).` and exited 2. The README pin finds no version in the README before this change, so it would fail there, and finds `(3, 11)` after. The verdict lines of both CI legs on 3.12 and of `citations.py verify` (run after this entry was written) are in the PR. Not run locally: the 3.11 jobs (no 3.11 interpreter on this machine) and `lint-workflows` (a remote reusable workflow); both run on the PR.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** The test suite states and enforces its minimum Python. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-476, registered by the maintainer 2026-12-05).** The test suite states and enforces its minimum Python. The rule already shipping, quoted:
     - ⛔ **The test suite MUST stop before running any test on a Python older than `MIN_PYTHON`, and `README.md`'s "Everyday commands" MUST state that same version (#146).** — in `tests/test_000_python_version.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the docstring of `tests/test_000_python_version.py`; the comment above the `python:` matrix axis in `.github/workflows/test-suite.yaml`.

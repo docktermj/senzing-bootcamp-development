@@ -33,7 +33,7 @@ jobs:
         #              anyone whose machine has fpdf2 installed (#30, #33).
         fpdf2: [present, absent]
         # The suite's floor and the version CI has always run. 3.11 is the minimum that
-        # tests/test_000_python_version.py enforces and README.md states (#146): running
+        # tests/test_000_python_version.py enforces and README.md states (#146, INV-476): running
         # it is what proves the floor is real, not just declared.
         python: ["3.11", "3.12"]
     timeout-minutes: 30
