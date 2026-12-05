@@ -6848,7 +6848,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the new test fails 2 of 8 tests against the pre-change script (restored by stash) and passes after. The verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** No maintainer script under `.claude/skills/` cites a `specs/<name>.md` that is absent from this repository's `specs/`. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-475, registered by the maintainer 2026-12-05).** No maintainer script under `.claude/skills/` cites a `specs/<name>.md` that is absent from this repository's `specs/`. The rule already shipping, quoted:
     - ⛔ **A script under `.claude/skills/` MAY name a `specs/<name>.md` only if the file exists here, or is listed in the guard's `ARCHIVED` map (#145).** — in `tests/test_skill_scripts_cite_only_existing_specs.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the docstring of `tests/test_skill_scripts_cite_only_existing_specs.py`, and the docstring of `tests/test_scripts_cite_no_specs_path.py`, its sibling for `source/scripts/`.

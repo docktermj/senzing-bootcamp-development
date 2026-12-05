@@ -1,5 +1,9 @@
 """A maintainer script under ``.claude/skills/`` names no ``specs/<name>.md`` that is absent here (#145).
 
+Enforces **INV-475**, registered by the maintainer 2026-12-05. ⚠️ It reads the scripts as text and
+the local ``specs/`` only, so it does not establish that a cited spec says what the script claims,
+only that the file exists here or is listed in ``ARCHIVED``.
+
 Sibling of ``tests/test_scripts_cite_no_specs_path.py`` (INV-470, #126), which guards the
 bootcamper-facing scripts in ``source/scripts/``. This one guards the maintainer tools. The
 reader here is a maintainer, so the scan covers docstrings, comments and string literals alike:
@@ -18,7 +22,7 @@ example. Each is pinned to its file, and a stale entry fails, so the list cannot
 Line-scoped by design (#145): a citation is one path on one line, and the finding names that
 line; the pattern has no phrase-level form that a wrapped line could split.
 
-⛔ **A script under `.claude/skills/` MAY name a `specs/<name>.md` only if the file exists here, or is listed in the guard's `ARCHIVED` map (#145).**
+⛔ **(INV-475) A script under `.claude/skills/` MAY name a `specs/<name>.md` only if the file exists here, or is listed in the guard's `ARCHIVED` map (#145).**
 
 Stdlib only. The scripts are read as text, never imported (INV-108).
 
