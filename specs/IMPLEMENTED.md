@@ -6848,7 +6848,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the new test fails 2 of 8 tests against the pre-change script (restored by stash) and passes after. The verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** No maintainer script under `.claude/skills/` cites a `specs/<name>.md` that is absent from this repository's `specs/`. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-475, registered by the maintainer 2026-12-05).** No maintainer script under `.claude/skills/` cites a `specs/<name>.md` that is absent from this repository's `specs/`. The rule already shipping, quoted:
     - ⛔ **A script under `.claude/skills/` MAY name a `specs/<name>.md` only if the file exists here, or is listed in the guard's `ARCHIVED` map (#145).** — in `tests/test_skill_scripts_cite_only_existing_specs.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the docstring of `tests/test_skill_scripts_cite_only_existing_specs.py`, and the docstring of `tests/test_scripts_cite_no_specs_path.py`, its sibling for `source/scripts/`.
@@ -6876,7 +6876,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** on the real Python 3.9.6, `python3 -m unittest discover -s tests` printed `The test suite needs Python 3.11 or newer, but this is Python 3.9 (/Library/Developer/CommandLineTools/usr/bin/python3).` and exited 2. The README pin finds no version in the README before this change, so it would fail there, and finds `(3, 11)` after. The verdict lines of both CI legs on 3.12 and of `citations.py verify` (run after this entry was written) are in the PR. Not run locally: the 3.11 jobs (no 3.11 interpreter on this machine) and `lint-workflows` (a remote reusable workflow); both run on the PR.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** The test suite states and enforces its minimum Python. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-476, registered by the maintainer 2026-12-05).** The test suite states and enforces its minimum Python. The rule already shipping, quoted:
     - ⛔ **The test suite MUST stop before running any test on a Python older than `MIN_PYTHON`, and `README.md`'s "Everyday commands" MUST state that same version (#146).** — in `tests/test_000_python_version.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the docstring of `tests/test_000_python_version.py`; the comment above the `python:` matrix axis in `.github/workflows/test-suite.yaml`.
@@ -6887,3 +6887,17 @@ already decided each needs no invariant of its own. -->
 
   **INV-NNN** — The test suite's minimum Python is `MIN_PYTHON` in `tests/test_000_python_version.py`. Run through `python3 -m unittest discover -s tests` on an older interpreter, the suite MUST stop before running any test, with one message naming the minimum, the running version and the interpreter, and exit status 2. `README.md`'s "Everyday commands" MUST state that same version, and CI MUST run the suite on that version as well as the newer one it pins. Enforced by `tests/test_000_python_version.py`, which runs its guard under a faked `sys.version_info` pins the README's stated version, and checks that the CI matrix's `python:` axis includes `MIN_PYTHON`; it **cannot** see a run that bypasses discovery (`python3 -m unittest tests.test_x`), and it reads the workflow as text, so it cannot establish that the jobs run or pass. (Source: `the-test-suite-states-and-enforces-its-minimum-python`, GitHub issue #146.)
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## invariant-review-2026-12-05
+
+- **Commit:** uncommitted
+- **Date:** 2026-12-05 (**Not a spec**: a dated record of one `/review-invariants` session. A review record mints ids and adds citations; it establishes no invariant of its own. Every invariant registered here was established by the earlier implementation named in its Source.)
+- **Registered (2 ids):**
+  - INV-475, from `skill-scripts-cite-only-existing-specs` (#145). Registered as drafted; a "why not a note under INV-470" sentence carries the block's rejected-citation reasoning. Cited at the rule in `tests/test_skill_scripts_cite_only_existing_specs.py`, which cites it back, and in the docstring of its sibling `tests/test_scripts_cite_no_specs_path.py`.
+  - INV-476, from `the-test-suite-states-and-enforces-its-minimum-python` (#146). Registered as drafted, the three conditions kept in one invariant because they state one fact, the suite's floor; the maintainer chose this over splitting the CI half into a note under INV-305. Cited at the rule in `tests/test_000_python_version.py`, which cites it back, and in the comment above the `python:` matrix axis in `.github/workflows/test-suite.yaml`.
+- **Amendments applied:** none.
+- **Held:** none this session. The four blocks held earlier stay held, their revisit conditions unmet.
+- **Remaining:** pending 0.
+- **Test changes this session forced:** `tests/test_invariant_enforcer_citations.py` `EXPECTED_PAIRS` 415 → 417, re-derived by the extractor at each step. No assertion was changed.
+- **Verification:** `citations.py verify` clean at 474 invariants; `coverage_reports.py shipped` lists neither new id; `python3 -m unittest discover -s tests` on Python 3.12 with an empty `HOME`, fpdf2 absent: `Ran 10604 tests` / `OK (skipped=192)`; `tools.bootcamp_build check` OK. The system `python3` here is 3.9, which INV-476's guard now stops by design.
+- **Not committed:** the session left every change in the working tree (INV-310).

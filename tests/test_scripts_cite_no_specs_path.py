@@ -2,7 +2,8 @@
 
 Enforces **INV-470**, registered by the maintainer 2026-12-04. ⚠️ It **cannot** see a path assembled
 at run time from parts that do not each contain ``specs/``, nor scripts outside ``source/scripts/``
-or in other languages.
+or in other languages. Its sibling for the maintainer scripts under ``.claude/skills/``, where
+docstrings are scanned too, is ``tests/test_skill_scripts_cite_only_existing_specs.py`` (INV-475).
 
 ``specs/`` lives in this development repository only. A bootcamper's project has no ``specs/``
 folder, and a script that tells the reader to "see specs/<file>.md" sends them to a file they
