@@ -6835,3 +6835,27 @@ already decided each needs no invariant of its own. -->
   - **Not changed.** `capture_screenshots.py`; module 7 (`phase1-query-visualize.md`) and module 3b's later exit-2 paragraph, which defer to `module-completion.md` and state no loss claim; the failure message in `tests/test_module_instructions_do_not_hardcode_the_port.py`, which says a dead port "loses every screenshot" but is test text, outside `source/` and outside the issue's scope.
 - **Verification:** the verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
 - **Invariant answer:** this work establishes no new invariant. The new scan enforces INV-471 together with INV-300: INV-471 already requires the `--html` re-run for a server that did not answer, so a sentence saying that case loses every image contradicts it, and INV-300 keeps the procedure stated once, in `module-completion.md`. INV-471's wording needs no change, and its `Enforced by` already names the extended test file.
+
+## skill-scripts-cite-only-existing-specs
+
+- **Implemented:** 2026-12-04 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #145, spec revision 1)
+- **Commit:** uncommitted
+- **Files changed:** `.claude/skills/dry-run/measure_label_occlusion.py`, `tests/test_skill_scripts_cite_only_existing_specs.py`, `specs/IMPLEMENTED.md`. `specs/INVARIANTS.md` is unchanged.
+- **MCP re-check:** n/a (no Senzing fact). Confirmed: the change replaces one citation in a maintainer script's docstring and adds a test over `.claude/skills/**/*.py`; it states nothing about the Senzing SDK, the MCP server or entity resolution. The cited INV-298 and INV-299 are the plugin's own rules, read from `specs/INVARIANTS.md`.
+- **Approach:** implemented directly (Phase 5a), following #126. The docstring's trap-1 note now ends `— INV-298, INV-299.)` and keeps the rest of its wording.
+- **Summary:** `.claude/skills/dry-run/measure_label_occlusion.py` no longer names `specs/graph-capture-budget-does-not-converge-at-truth-set-density.md`, which is not in this repository's `specs/`. A new sibling of the INV-470 guard scans every `.py` under `.claude/skills/` line by line, docstrings and comments included, and fails naming file and line on any `specs/<name>.md` absent from the local `specs/`.
+  - **Assumption, where the issue and the tree differ:** the issue puts the other non-local `specs/` paths out of scope because they resolve in the archive. Three more archive slugs sit in `.claude/skills/` scripts (`coverage_reports.py`, `widened_scope.py`, `transcript_lint.py`) and one placeholder (`foo.md`, in a `--help` example in `feedback_ledger.py`); a guard that failed on them would be red on the fixed tree. They are listed in the test's `ARCHIVED` map, pinned to their file, and a stale entry fails the test. Citing them differently is left to a later issue.
+- **Verification:** the new test fails 2 of 8 tests against the pre-change script (restored by stash) and passes after. The verdict lines of both CI legs and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because no workflow file changed.
+- **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
+
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** No maintainer script under `.claude/skills/` cites a `specs/<name>.md` that is absent from this repository's `specs/`. The rule already shipping, quoted:
+    - ⛔ **A script under `.claude/skills/` MAY name a `specs/<name>.md` only if the file exists here, or is listed in the guard's `ARCHIVED` map (#145).** — in `tests/test_skill_scripts_cite_only_existing_specs.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the docstring of `tests/test_skill_scripts_cite_only_existing_specs.py`, and the docstring of `tests/test_scripts_cite_no_specs_path.py`, its sibling for `source/scripts/`.
+
+  **Why it is not an existing invariant:** INV-470 bars a `specs/` path from a string literal in `source/scripts/*.py`, because a bootcamper has no `specs/` folder; it exempts docstrings and comments and does not reach `.claude/skills/`. The maintainer-tool rule is the opposite shape: the reader has `specs/`, and the fault is a citation that resolves to nothing. The maintainer may prefer to register it as a note under INV-470.
+
+  The drafted wording:
+
+  **INV-NNN** — A `.py` file under `.claude/skills/` MUST NOT name a `specs/<name>.md` path, in a docstring, comment or string literal, unless that file exists under this repository's `specs/` or the guard lists it as an archive citation or a placeholder. A citation to a record that is not here cites the invariant or ledger entry instead. Enforced by `tests/test_skill_scripts_cite_only_existing_specs.py`, which reads the scripts as text and the local `specs/` only; it **cannot** see a path assembled at run time, a spec named without the `specs/` prefix, or scripts outside `.claude/skills/`. (Source: `skill-scripts-cite-only-existing-specs`, GitHub issue #145.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*

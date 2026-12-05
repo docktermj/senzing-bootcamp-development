@@ -48,7 +48,7 @@ caught. Check all three before trusting any number.**
    pixels in the same "lost text" sense — larger than any effect being measured. 120s was
    byte-identical. Always run the same file twice first and require 0 differing pixels; a diff
    below the noise floor is not a finding. (The 30s shortfall is a plugin defect in its own
-   right, not just a measurement nuisance — `specs/graph-capture-budget-does-not-converge-at-truth-set-density.md`.)
+   right, not just a measurement nuisance — INV-298, INV-299.)
 2. **A hand-built "before" variant must be shown to RENDER.** Editing the tick handler to remove
    the label positioning left `<g class="node">` elements with no `transform` at all — nodes
    created, never positioned — and diffing a working render against a broken one shows a large,
