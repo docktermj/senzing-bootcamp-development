@@ -35,8 +35,7 @@ What must hold:
   recorded), `platforms` (the platforms the pages state, or that they state none), `source` (the
   `docs.github.com` pages searched, and that no recorded run observed the settings) and `date`.
 - No assistant other than Copilot and Kiro carries an `approval-prompts` tip (INV-465 keeps it from
-  every other page; its Kiro-only wording awaits the maintainer's verdict as a `PROPOSED AMENDMENT` in
-  `specs/IMPLEMENTED.md`, `github-copilot-page-says-how-to-reduce-approval-prompts`).
+  every other page; its Kiro-only wording was amended 2026-12-07, issues #154 and #155).
 
 The assistants come from the build's own list (INV-246), and every check has a negative control
 that runs on every pass (INV-265). Text is matched with whitespace collapsed (INV-346).
