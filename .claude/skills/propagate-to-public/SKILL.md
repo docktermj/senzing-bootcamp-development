@@ -34,6 +34,15 @@ path to the public repository's working tree: pass it to `promote` as `--to`.
 | Each assistant's catalog (`.claude-plugin/marketplace.json`, `.github/plugin/marketplace.json`, `.agents/plugins/marketplace.json`) | The host profiles | Written |
 | `docs/` | `site/` | Mirrored, except the paths `site/promote.json` lists under `preserve`, which exist only in the public repository (the promo video) |
 | Files under `public/`, such as `README.md` and `assets/` | `public/` | Written at the same path from the root |
+| `PROVENANCE.json` | This repository's git state at promotion | Written at the root |
+
+**`PROVENANCE.json`** records where the published build came from, so anyone reading the
+public repository can trace it to one release here. It holds three keys and nothing else:
+`version` (the build's version from `source/`), `tag` (the git tag at this repository's
+`HEAD`, preferring the one that names the version) and `commit` (the full `HEAD` commit hash).
+It carries no timestamp, so promoting the same release again leaves it unchanged, and no
+secret or bootcamper data. It sits at the root, outside the mirrored `plugins/` and `docs/`,
+and shows in the plan as added or changed like any other promoted file.
 
 Nothing else in the public repository is touched: its workflows, its license, its contribution
 files and its own `.claude/` stay as they are.
@@ -48,6 +57,9 @@ it is never promoted.
 1. **Release first.** `/release` bumps the version, writes the changelog entry and tags the
    commit. Promote the tagged commit, with a clean working tree, so the public change is
    exactly one version.
+   ⛔ `promote --apply` enforces this: it refuses, writing nothing, when `HEAD` has no tag or
+   the working tree has uncommitted or untracked changes, and says which. A plan without
+   `--apply` still runs and prints a warning for each.
 2. **Run every check.** `python3 -m tools.bootcamp_build check` and the test suite must pass.
    The check refuses a build in which any assistant's package names another assistant.
 3. **Read the plan.** Run `promote` without `--apply`. It lists what would be added, changed

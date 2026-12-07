@@ -13,10 +13,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
+from _dev_repo import dev_repo  # noqa: E402
+from tools.bootcamp_build import __main__ as cli  # noqa: E402
 from tools.bootcamp_build.__main__ import main  # noqa: E402
 from tools.bootcamp_build.model import SOURCE_DIR, host_ids, load_declaration, load_host  # noqa: E402
 from tools.bootcamp_build.site import verification_note  # noqa: E402
@@ -77,6 +80,12 @@ class PromotionGate(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.public = Path(scratch.name)
+        # Promote from a tagged clean repository, so the gate tested here is the only one in play.
+        dev = tempfile.TemporaryDirectory()
+        self.addCleanup(dev.cleanup)
+        patch = mock.patch.object(cli, "REPO_ROOT", dev_repo(Path(dev.name), tag=VERSION))
+        patch.start()
+        self.addCleanup(patch.stop)
         subprocess.run(["git", "-C", str(self.public), "init", "-q"], check=True)
         subprocess.run(["git", "-C", str(self.public), "remote", "add", "origin",
                         "git@github.com:Senzing/bootcamp.git"], check=True)

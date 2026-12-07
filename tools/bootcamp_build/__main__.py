@@ -18,7 +18,7 @@ from pathlib import Path
 
 from .emit import HostBuild, build_host, unmapped_hooks, write_catalogs
 from .model import REPO_ROOT, SOURCE_DIR, BuildError, host_ids, load_declaration, load_hosts
-from .promote import promote
+from .promote import promote, provenance, provenance_problems
 from .site import build_public, build_site
 from .validate import compare_trees, lint_source, residue, skill_problems
 
@@ -145,6 +145,14 @@ def _command_compare(arguments: argparse.Namespace) -> int:
 def _command_promote(arguments: argparse.Namespace) -> int:
     """Build every host fresh, then plan or apply the change to the public working tree."""
     public = Path(arguments.to).expanduser().resolve()
+    problems = provenance_problems(REPO_ROOT)
+    if arguments.apply and problems:
+        raise BuildError(
+            f"refusing to promote: {'; '.join(problems)}. PROVENANCE.json must name one tagged "
+            "commit, so promote the commit /release tagged, with a clean working tree"
+        )
+    for problem in problems:
+        print(f"warning: {problem}; --apply will refuse to promote this build", file=sys.stderr)
     with tempfile.TemporaryDirectory() as scratch:
         declaration, builds = _build_all(None, Path(scratch))
         catalogs = write_catalogs(declaration, [build.host for build in builds], Path(scratch))
@@ -163,7 +171,8 @@ def _command_promote(arguments: argparse.Namespace) -> int:
             )
         ]
         writing = arguments.apply and not refused
-        plan = promote(Path(scratch), catalogs, site, public, apply=writing, root_files=root_files)
+        plan = promote(Path(scratch), catalogs, site, public, apply=writing, root_files=root_files,
+                       record=provenance(REPO_ROOT, version))
     version = declaration["version"]
     unchecked = []
     print(f"On-assistant checks recorded for version {version}:")
