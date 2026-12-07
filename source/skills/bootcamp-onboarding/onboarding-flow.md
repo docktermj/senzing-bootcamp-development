@@ -90,10 +90,36 @@ code in the chosen language, looks up Senzing facts, and provides working exampl
 
 Do this silently:
 
-1. Create the working directory structure: `src/`, `data/`, `docs/`, `config/`, `database/`
-   (and subfolders as modules need them - see file placement in `ground-rules.md`).
-2. Create `config/bootcamp_progress.json` and `config/bootcamp_preferences.yaml` if they do not
-   exist.
+1. **Create the five project directories first, with one command, before writing any file.**
+   Run it from the project root. A file tool does not always create a missing parent directory,
+   so a config file written first fails with "Parent directory does not exist". Use the POSIX
+   form in a POSIX shell (Linux, macOS, Git Bash):
+
+   ```bash
+   mkdir -p src data docs config database
+   ```
+
+   Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../bootcamp-onboarding/ground-rules.md#guide-run-blocks)).
+
+   Use the Windows PowerShell form where the guide's shell is PowerShell:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path src, data, docs, config, database -ErrorAction Stop | Out-Null
+   ```
+
+   Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../bootcamp-onboarding/ground-rules.md#guide-run-blocks)).
+
+   Both forms succeed when a directory already exists. **Confirm the command succeeded** (it
+   reported no error) before step 2 writes any file. Subfolders are created later, as modules
+   need them (see file placement in `ground-rules.md`).
+
+   **If the command fails** (for example a read-only folder, a full disk, or a file already
+   named `config`), run it once more. **If the retry fails too, stop project setup:** write no
+   config file and no other file, tell the bootcamper in plain words what failed (the
+   directory and the error the command gave), and go no further until they say it is fixed;
+   then start again at this command. This is the one part of project setup that is not silent.
+2. Only after step 1 succeeded: Create `config/bootcamp_progress.json` and
+   `config/bootcamp_preferences.yaml` if they do not exist.
 3. Create the project `README.md` if it does not exist, with the two headings Module 1 Step 12
    fills in and a placeholder line under each. It is the **only** `.md` permitted at the project
    root besides the generated `production/` deliverable (INV-017, and the root whitelist in
