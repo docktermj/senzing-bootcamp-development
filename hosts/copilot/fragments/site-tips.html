@@ -2,6 +2,14 @@
               <h3>Model</h3>
               <p>One model is fine for the whole bootcamp. A high-capability model suits it well, and which models you can pick depends on your plan and client. The bootcamp never asks you to switch models or change settings along the way.</p>
             </div>
+            <div class="tip" id="approval-prompts">
+              <h3>Approval prompts</h3>
+              <p>This tip covers the Copilot CLI only. The CLI asks before it reads outside the working directory, runs shell commands, edits files or calls MCP tools, and the bootcamp’s rules files live in the plugin directory, outside your project. The options below cut down those prompts. They are optional, you set them before you start, and the bootcamp does not ask you to change them. They come from the CLI’s own help, and this page has not verified them in an interactive run. For everything else, run <code>copilot help permissions</code>.</p>
+              <p><strong>Plugin directory.</strong> <code>--add-dir &lt;plugin directory&gt;</code> lets the CLI read the plugin’s files without a prompt.</p>
+              <p><strong>Don’t ask again.</strong> Answering a prompt with <strong>Yes, and don’t ask again</strong> saves the approval for that repository in <code>~/.copilot/permissions-config.json</code>.</p>
+              <p><strong>Everything at once.</strong> <code>--allow-all</code> (or <code>--yolo</code>) equals <code>--allow-all-tools --allow-all-paths --allow-all-urls</code>: it covers tools, paths and URLs. It is the blunt option, and the one seen to start the bootcamp.</p>
+              <p><strong>Non-interactive runs.</strong> In a run such as <code>copilot -p …</code>, a request that no rule allows is denied instead of asked, so the bootcamp cannot start without options like these.</p>
+            </div>
             <div class="tip" id="update-uninstall">
               <h3>Update or uninstall</h3>
               <p>In the GitHub Copilot app, open <strong>Customize</strong> &gt; <strong>Installed</strong>. In the Copilot CLI, update the plugin:</p>
