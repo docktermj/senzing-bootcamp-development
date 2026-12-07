@@ -78,6 +78,23 @@
       "shell_dialects": {
         "powershell": "powershell"
       }
+    },
+    "approval_tip_sources": {
+      "linux": {
+        "status": "documented",
+        "source": "Documented, not observed: no recorded run in hosts/copilot/checks.json observed these options on Linux. `copilot help permissions` (GitHub Copilot CLI 1.0.112) names that the CLI asks before it runs shell commands, edits files, uses paths or URLs outside what is allowed, or calls MCP tools; --add-dir for adding a directory to the allowed paths; the approval answer \"Yes, and don't ask again\" saved for that repository or directory in ~/.copilot/permissions-config.json; --allow-all and --yolo as equal to --allow-all-tools --allow-all-paths --allow-all-urls; and that in autopilot and -p runs a tool permission request that would prompt is denied.",
+        "date": "2026-12-07"
+      },
+      "macos": {
+        "status": "documented",
+        "source": "Documented, not observed: no recorded run in hosts/copilot/checks.json observed these options on macOS. `copilot help permissions` (GitHub Copilot CLI 1.0.112) names that the CLI asks before it runs shell commands, edits files, uses paths or URLs outside what is allowed, or calls MCP tools; --add-dir for adding a directory to the allowed paths; the approval answer \"Yes, and don't ask again\" saved for that repository or directory in ~/.copilot/permissions-config.json; --allow-all and --yolo as equal to --allow-all-tools --allow-all-paths --allow-all-urls; and that in autopilot and -p runs a tool permission request that would prompt is denied.",
+        "date": "2026-12-07"
+      },
+      "windows": {
+        "status": "documented",
+        "source": "Documented, not observed: no recorded run in hosts/copilot/checks.json observed these options on Windows. `copilot help permissions` (GitHub Copilot CLI 1.0.112) names that the CLI asks before it runs shell commands, edits files, uses paths or URLs outside what is allowed, or calls MCP tools; --add-dir for adding a directory to the allowed paths; the approval answer \"Yes, and don't ask again\" saved for that repository or directory in ~/.copilot/permissions-config.json; --allow-all and --yolo as equal to --allow-all-tools --allow-all-paths --allow-all-urls; and that in autopilot and -p runs a tool permission request that would prompt is denied. The help states no Windows path for the saved-approvals file: the tip's ~/.copilot/permissions-config.json is the path as the help gives it, not a documented Windows path.",
+        "date": "2026-12-07"
+      }
     }
   },
   "catalog": {
