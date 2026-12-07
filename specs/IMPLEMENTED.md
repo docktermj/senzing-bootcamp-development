@@ -36,6 +36,34 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## project-directories-exist-before-any-write
+
+- **Implemented:** 2026-12-07 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #152, spec revision 2)
+- **Commit:** uncommitted
+- **Files changed:** `source/skills/bootcamp-onboarding/onboarding-flow.md`, `source/skills/bootcamp-onboarding/SKILL.md`, `tests/test_project_directories_exist_before_any_write.py` (new), `specs/IMPLEMENTED.md`. `specs/INVARIANTS.md` is unchanged (INV-365). No `hosts/*/checks.json` record: no real assistant was run.
+- **MCP re-check:** n/a (no Senzing fact), 2026-12-07, server `sz-mcp-coworker` 1.48.6, tool called: `get_capabilities`. Re-confirmed by reading the change: it orders project setup's directory creation before its config-file writes and names a shell command for each platform; it names no SDK method, attribute, flag, error code or server tool. No absence claim is made, so no `owner-checked:` is owed. Nothing goes upstream.
+- **Approach:** implemented directly (Phase 5a), as the issue specified it. Run unattended.
+- **Summary:** on Copilot, the first writes of the two `config/` files failed with "Parent directory does not exist" because "1. Project setup" described the directories in prose, with no command, and the model wrote the files first.
+  - **The command.** Step 1 now says to create the five directories first, with one command, before writing any file: `mkdir -p src data docs config database` in a POSIX shell, and `New-Item -ItemType Directory -Force -Path src, data, docs, config, database -ErrorAction Stop | Out-Null` where the guide's shell is PowerShell. Both succeed on an existing directory. Each fence is followed by the guide-run pointer line, so the INV-163 disclosure ships with it. The text carries no host marker, so every assistant gets the same step; no `{{host.*}}` value was needed.
+  - **The order.** The guide confirms the command succeeded before step 2, and step 2 now opens "Only after step 1 succeeded:" and keeps its "Create `config/bootcamp_progress.json`" wording, which `tests/test_env_script_shell_portability.py` pins as the root marker project setup creates.
+  - **The failure rule (spec revision 2).** A failed command is run once more; if that fails too, setup stops, no file is written, and the bootcamper is told in plain words what failed. Setup resumes at the command once they say it is fixed. The SKILL.md overview line says the same in short.
+  - **Not changed, as the issue scoped it:** no bundled script, no general rule in `ground-rules.md`, no other skill.
+- **Verification:** `tests/test_project_directories_exist_before_any_write.py` reads `source/` and checks the two commands (all five directories, `-p` / `-Force`, no `&&`), that the command and its confirmation come before the config-file step, and the failure rule, with negative controls for each. The CI-mirror verdict lines (four suite legs, `bootcamp_build check`, and `citations.py verify` run after this entry was written) are in the PR. **Not run:** a real Copilot session in an empty folder (the acceptance criterion that depends on it stays open), and the PowerShell form on Windows PowerShell 5.1 (INV-163).
+- **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
+
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Project setup creates its directories before it writes any file into them, and a failure stops setup. The rule already shipping, quoted:
+    - ⛔ **Create the five project directories first, with one command, before writing any file.** — in `source/skills/bootcamp-onboarding/onboarding-flow.md` — **cite INV-NNN**
+    - ⛔ **write no config file and no other file, tell the bootcamper in plain words what failed (the directory and the error the command gave), and go no further until they say it is fixed; then start again at this command.** — in `source/skills/bootcamp-onboarding/onboarding-flow.md` — **cite INV-NNN**
+
+  **Every site a citation must reach:** step 1 of "1. Project setup" in `source/skills/bootcamp-onboarding/onboarding-flow.md`; the "Project setup" line of `source/skills/bootcamp-onboarding/SKILL.md`; the docstring of `tests/test_project_directories_exist_before_any_write.py`.
+
+  **Why it is not an existing invariant:** INV-012 makes setup silent and says nothing about order or failure. INV-227 decides what the progress file means, not when it is written. INV-167 governs the PowerShell form's syntax, not that one exists here. No invariant names project setup's directories.
+
+  The drafted wording:
+
+  **INV-NNN** — Onboarding's project setup MUST create `src`, `data`, `docs`, `config` and `database` with one command, given in a POSIX form and a Windows PowerShell form that both succeed on an existing directory, and MUST confirm it succeeded before writing any file into the project. If the command fails it MUST be run once more; if that fails, setup MUST stop, write no file, and tell the Bootcamper in plain words what failed. Enforced by `tests/test_project_directories_exist_before_any_write.py`, which reads `source/`; it **cannot** see that a live guide runs the command first, or that the PowerShell form behaves so on Windows PowerShell 5.1. (Source: `project-directories-exist-before-any-write`, GitHub issue #152.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id — read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
 ## oversized-response-schemas-reply-is-searched-not-skipped
 
 - **Implemented:** 2026-12-01 (issue #98)
