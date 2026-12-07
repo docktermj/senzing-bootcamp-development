@@ -157,11 +157,12 @@ For reference, the published steps are on the
     ```console
     mkdir -p ~/tmp/test-copilot-plugin-${TEST_NUMBER}
     cd       ~/tmp/test-copilot-plugin-${TEST_NUMBER}
-    COPILOT_PLUGIN_DIR_ONLY=true copilot --plugin-dir "$DEV/dist/plugins/copilot/senzing-bootcamp"
+    export COPILOT_HOME=$(mktemp -d)
+    copilot plugin marketplace add /Users/bootcamptesting/github.com/docktermj/senzing-bootcamp-development/dist
+    copilot plugin install senzing-bootcamp@senzing-bootcamp
+    copilot plugin list
+    copilot
     ```
-
-    `COPILOT_PLUGIN_DIR_ONLY=true` makes Copilot load only the named folder, so an installed
-    published plugin stays out of the run (checked on Copilot CLI 1.0.111).
 
 1. Go to [Each run](#each-run).
 
