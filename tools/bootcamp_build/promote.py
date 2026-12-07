@@ -13,6 +13,7 @@ Managed paths in the public repository:
 - ``docs/``                 from ``site/`` (mirrored, except the paths ``site/promote.json``
                             lists under ``preserve``, which live only in the public repository)
 - each file under ``public/`` at the same path from the root, such as ``README.md``
+- ``PROVENANCE.json``       the version, tag and commit of this repository the build came from
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from .model import BuildError
 
 PUBLIC_REMOTE_RE = re.compile(r"[:/]senzing/bootcamp(?:\.git)?/?$", re.IGNORECASE)
 SITE_CONFIG = "promote.json"
+PROVENANCE = "PROVENANCE.json"
 
 
 @dataclass
@@ -60,6 +62,36 @@ def check_public_clone(public: Path) -> None:
             f"{public}: origin is {url or 'not set'!r}, not Senzing/bootcamp; "
             "promotion writes only into a clone of the public repository"
         )
+
+
+def _git(repo: Path, *arguments: str) -> str | None:
+    done = subprocess.run(["git", "-C", str(repo), *arguments], capture_output=True, text=True, check=False)
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def _head_tag(repo: Path, version: str | None = None) -> str | None:
+    """The tag at HEAD, preferring one that names ``version`` when several point there."""
+    tags = sorted((_git(repo, "tag", "--points-at", "HEAD") or "").split())
+    named = [tag for tag in tags if tag in (version, f"v{version}")]
+    return (named or tags or [None])[0]
+
+
+def provenance(repo: Path, version: str) -> dict[str, str | None]:
+    """What ``PROVENANCE.json`` records: the version built, the tag at HEAD and the full commit."""
+    return {"version": version, "tag": _head_tag(repo, version), "commit": _git(repo, "rev-parse", "HEAD")}
+
+
+def provenance_problems(repo: Path) -> list[str]:
+    """Why a build of ``repo`` cannot be traced to one release: an untagged commit or a dirty tree."""
+    commit = _git(repo, "rev-parse", "HEAD")
+    if commit is None:
+        return [f"{repo} is not a git repository with a commit, so the build has no commit to record"]
+    problems = []
+    if _head_tag(repo) is None:
+        problems.append(f"commit {commit[:12]} has no tag")
+    if _git(repo, "status", "--porcelain"):
+        problems.append(f"the working tree of {repo} has uncommitted changes")
+    return problems
 
 
 def _files(root: Path) -> dict[str, Path]:
@@ -114,31 +146,39 @@ def _prune_empty(root: Path) -> None:
             directory.rmdir()
 
 
-def _single(source: Path, target_root: Path, relative: str, plan: Plan, apply: bool) -> None:
+def _single(source: Path | bytes, target_root: Path, relative: str, plan: Plan, apply: bool) -> None:
+    """Write one file, given as a path to copy or as its content."""
     destination = target_root / relative
+    content = source if isinstance(source, bytes) else source.read_bytes()
     if not destination.exists():
         plan.added.append(relative)
-    elif destination.read_bytes() != source.read_bytes():
+    elif destination.read_bytes() != content:
         plan.changed.append(relative)
     else:
         return
     if apply:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, destination)
+        if isinstance(source, bytes):
+            destination.write_bytes(source)
+        else:
+            shutil.copy2(source, destination)
 
 
 def promote(dist: Path, catalogs: list[str], site_dir: Path, public: Path, *, apply: bool,
-            root_files: Path | None = None) -> Plan:
+            root_files: Path | None = None, record: dict[str, str | None] | None = None) -> Plan:
     """Plan (and with ``apply``, perform) a promotion of ``dist`` and ``site_dir`` into ``public``.
 
     ``root_files`` is a directory whose files are written to the same paths at the root of the
     public repository. Only those files are managed there; nothing else at the root is touched.
+    ``record`` is written as ``PROVENANCE.json`` at the root (see :func:`provenance`).
     """
     check_public_clone(public)
     plan = Plan()
     if root_files is not None:
         for name, path in _files(root_files).items():
             _single(path, public, name, plan, apply)
+    if record is not None:
+        _single((json.dumps(record, indent=2) + "\n").encode("utf-8"), public, PROVENANCE, plan, apply)
     _mirror(dist / "plugins", public, "plugins", plan, apply)
     for catalog in catalogs:
         _single(dist / catalog, public, catalog, plan, apply)
