@@ -1,9 +1,9 @@
 """The Copilot install page says which options cut down approval prompts (#154, #155).
 
-⚠️ **Awaiting the maintainer's verdict.** The rules below are queued as a `DEFERRED INVARIANT` block in
-`specs/IMPLEMENTED.md` (`github-copilot-page-says-how-to-reduce-approval-prompts`); no id is
-registered yet. ⚠️ The checks find the words, the pointer and the record; they **cannot** establish
-that the Copilot CLI still has these options or that they reduce the prompts.
+Enforces **INV-477**, registered by the maintainer 2026-12-07. ⚠️ The checks find the words, the
+pointer and the record; they **cannot** establish that the Copilot CLI or the GitHub Copilot app
+still has these settings or that they reduce the prompts. Only a run recorded in
+`hosts/copilot/checks.json` would show that.
 
 Testing the Copilot plugin from `dist/`, the CLI asked for approval on every read of the bootcamp's
 rules files, which live in the plugin directory outside the project, and a non-interactive run
@@ -13,29 +13,30 @@ bootcamp starts. It follows the Kiro tip (`tests/test_kiro_approval_prompts_tip.
 
 What must hold:
 
-- ⛔ **The Copilot tips fragment holds exactly one tip with the id `approval-prompts`, headed "Approval prompts".**
+- ⛔ **(INV-477) The Copilot tips fragment holds exactly one tip with the id `approval-prompts`, headed "Approval prompts".**
   It says it covers the Copilot CLI and, in its last paragraph, the GitHub Copilot app (#155), names `--add-dir`, "Yes, and don't ask again" with
   `~/.copilot/permissions-config.json`, `--allow-all` / `--yolo` with what they equal, and that a
   `copilot -p` run denies what no rule allows. It says the options are optional, set before you
   start, and never asked for by the bootcamp.
-- ⛔ **The tip points to `copilot help permissions`, says its options come from the CLI's own help, and says this page has not verified them in an interactive run.**
+- ⛔ **(INV-477) The tip points to `copilot help permissions`, says its options come from the CLI's own help, and says this page has not verified them in an interactive run.**
   The principle INV-444 states for the update-uninstall tip: a page gives steps that were
   followed, or says it has none.
-- ⛔ **`options.approval_tip_sources` in `hosts/copilot/host.json` records the documentation check for `linux`, `macos` and `windows`.**
+- ⛔ **(INV-477) `options.approval_tip_sources` in `hosts/copilot/host.json` records the documentation check for `linux`, `macos` and `windows`.**
   Each entry has a status, its source and a date. `documented` names `copilot help permissions` and
   the CLI version and claims no run; `observed` would point at a run in `hosts/copilot/checks.json`.
   The `windows` entry says the help states no Windows path. The record never reaches the built package.
-- ⛔ **The tip's app paragraph matches the app entry of the record (#155).**
+- ⛔ **(INV-477) The tip's app paragraph matches the app entry of the record (#155).**
   `documented`: it names the app's three tool permissions (Ask every time, Assisted, Approve all)
   and where they are set, says they come from GitHub's documentation of the app and that this page
   has not verified them in the app, and says that documentation does not say whether reading the
   plugin's files asks for approval. `none-documented`: it carries the one sentence `APP_NONE`.
-- ⛔ **`options.approval_tip_sources` also holds an `app` entry next to the CLI entries (#155).**
+- ⛔ **(INV-477) `options.approval_tip_sources` also holds an `app` entry next to the CLI entries (#155).**
   It has `status` (`documented` or `none-documented`, never `observed`: no run of the app is
   recorded), `platforms` (the platforms the pages state, or that they state none), `source` (the
   `docs.github.com` pages searched, and that no recorded run observed the settings) and `date`.
 - No assistant other than Copilot and Kiro carries an `approval-prompts` tip (INV-465 keeps it from
-  every other page; its Kiro-only wording is amended in the ledger entry named above).
+  every other page; its Kiro-only wording awaits the maintainer's verdict as a `PROPOSED AMENDMENT` in
+  `specs/IMPLEMENTED.md`, `github-copilot-page-says-how-to-reduce-approval-prompts`).
 
 The assistants come from the build's own list (INV-246), and every check has a negative control
 that runs on every pass (INV-265). Text is matched with whitespace collapsed (INV-346).
