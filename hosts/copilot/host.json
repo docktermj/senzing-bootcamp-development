@@ -94,6 +94,12 @@
         "status": "documented",
         "source": "Documented, not observed: no recorded run in hosts/copilot/checks.json observed these options on Windows. `copilot help permissions` (GitHub Copilot CLI 1.0.112) names that the CLI asks before it runs shell commands, edits files, uses paths or URLs outside what is allowed, or calls MCP tools; --add-dir for adding a directory to the allowed paths; the approval answer \"Yes, and don't ask again\" saved for that repository or directory in ~/.copilot/permissions-config.json; --allow-all and --yolo as equal to --allow-all-tools --allow-all-paths --allow-all-urls; and that in autopilot and -p runs a tool permission request that would prompt is denied. The help states no Windows path for the saved-approvals file: the tip's ~/.copilot/permissions-config.json is the path as the help gives it, not a documented Windows path.",
         "date": "2026-12-07"
+      },
+      "app": {
+        "status": "documented",
+        "platforms": "Not stated: the pages searched list no operating systems. The quickstart says to download the app for your operating system, and the agent-sessions page names Windows only for running sessions in a WSL 2 distribution. No platform is claimed.",
+        "source": "Documented, not observed: no recorded run in hosts/copilot/checks.json observed these settings in the GitHub Copilot app. Searched the official GitHub documentation: https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions, https://docs.github.com/en/copilot/concepts/customizations/allowing-safe-commands, https://docs.github.com/en/copilot/get-started/quickstart-copilot-app and https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app. The first two name the app's tool permissions: Ask every time (manual approval), Assisted (a model approves the requests it judges safe and prompts for the rest) and Approve all (unconditional approval); each is set for one session under Tool permissions in the mode menu below the prompt box, and as the default for new local sessions in Settings > Sessions > Tool permissions. The pages do not say where the app stores the default, and they disagree on whether a choice made in a session also becomes the default, so the tip leaves that out. None of the four says whether reading files outside the connected folder, such as the plugin's files, asks for approval. No page shows a date; the date below is the date of the search.",
+        "date": "2026-12-07"
       }
     }
   },
