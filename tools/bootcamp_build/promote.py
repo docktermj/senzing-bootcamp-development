@@ -82,7 +82,10 @@ def provenance(repo: Path, version: str) -> dict[str, str | None]:
 
 
 def provenance_problems(repo: Path) -> list[str]:
-    """Why a build of ``repo`` cannot be traced to one release: an untagged commit or a dirty tree."""
+    """Why a build of ``repo`` cannot be traced to one release: an untagged commit or a dirty tree.
+
+    ``promote --apply`` refuses on any of these, and a dry run warns (INV-479).
+    """
     commit = _git(repo, "rev-parse", "HEAD")
     if commit is None:
         return [f"{repo} is not a git repository with a commit, so the build has no commit to record"]

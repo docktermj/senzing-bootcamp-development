@@ -187,7 +187,13 @@ class ProvenanceProblems(unittest.TestCase):
 
 
 class PromoteCommand(unittest.TestCase):
-    """``promote --apply`` refuses an untagged or dirty build; a dry run warns and still plans."""
+    """``promote --apply`` refuses an untagged or dirty build; a dry run warns and still plans.
+
+    Enforces INV-479, registered by the maintainer 2026-12-07, with ``Provenance`` and
+    ``ProvenanceProblems``. ⚠️ It runs the real CLI against throwaway tagged repositories; it
+    **cannot** see whether the tag at ``HEAD`` names the version being built, or a promotion
+    done by hand outside the tool.
+    """
 
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()

@@ -124,6 +124,8 @@ REVIEWED_NOT_A_SUPERSESSION = {
     "INV-357": "its 2026-11-10 note (#889) says its own #856 and #857 notes are superseded for "
                "the removed step 4a-pairs; the invariant supersedes nothing and is superseded "
                "by nothing",
+    "INV-465": "its 2026-12-07 dated amendment (issues #154 and #155) lets the Copilot page carry "
+               "its own approval-prompts tip; it supersedes nothing and is superseded by nothing",
 }
 
 

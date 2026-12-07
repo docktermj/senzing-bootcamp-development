@@ -57,7 +57,7 @@ it is never promoted.
 1. **Release first.** `/release` bumps the version, writes the changelog entry and tags the
    commit. Promote the tagged commit, with a clean working tree, so the public change is
    exactly one version.
-   ⛔ `promote --apply` enforces this: it refuses, writing nothing, when `HEAD` has no tag or
+   ⛔ (INV-479) `promote --apply` enforces this: it refuses, writing nothing, when `HEAD` has no tag or
    the working tree has uncommitted or untracked changes, and says which. A plan without
    `--apply` still runs and prints a warning for each.
 2. **Run every check.** `python3 -m tools.bootcamp_build check` and the test suite must pass.

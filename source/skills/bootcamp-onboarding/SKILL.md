@@ -95,7 +95,7 @@ Bootcamp preparation module, not the preface.**
 
 - **MCP health check** - confirm the Senzing MCP server is reachable. It is required; the
   bootcamp cannot proceed without it.
-- **Project setup** - create the five project directories with one command and confirm it
+- **Project setup** (INV-478) - create the five project directories with one command and confirm it
   succeeded, then write the `config/` files, silently. A failure is retried once, then stops
   setup with no file written and is reported to the bootcamper.
 - **Prerequisite check** - detect OS/architecture and required tooling. The preface writes no
