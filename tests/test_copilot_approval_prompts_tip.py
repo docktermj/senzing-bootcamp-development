@@ -1,4 +1,4 @@
-"""The Copilot install page says which Copilot CLI options cut down approval prompts (#154).
+"""The Copilot install page says which options cut down approval prompts (#154, #155).
 
 ⚠️ **Awaiting the maintainer's verdict.** The rules below are queued as a `DEFERRED INVARIANT` block in
 `specs/IMPLEMENTED.md` (`github-copilot-page-says-how-to-reduce-approval-prompts`); no id is
@@ -14,7 +14,7 @@ bootcamp starts. It follows the Kiro tip (`tests/test_kiro_approval_prompts_tip.
 What must hold:
 
 - ⛔ **The Copilot tips fragment holds exactly one tip with the id `approval-prompts`, headed "Approval prompts".**
-  It says it covers the Copilot CLI only, names `--add-dir`, "Yes, and don't ask again" with
+  It says it covers the Copilot CLI and, in its last paragraph, the GitHub Copilot app (#155), names `--add-dir`, "Yes, and don't ask again" with
   `~/.copilot/permissions-config.json`, `--allow-all` / `--yolo` with what they equal, and that a
   `copilot -p` run denies what no rule allows. It says the options are optional, set before you
   start, and never asked for by the bootcamp.
@@ -25,6 +25,15 @@ What must hold:
   Each entry has a status, its source and a date. `documented` names `copilot help permissions` and
   the CLI version and claims no run; `observed` would point at a run in `hosts/copilot/checks.json`.
   The `windows` entry says the help states no Windows path. The record never reaches the built package.
+- ⛔ **The tip's app paragraph matches the app entry of the record (#155).**
+  `documented`: it names the app's three tool permissions (Ask every time, Assisted, Approve all)
+  and where they are set, says they come from GitHub's documentation of the app and that this page
+  has not verified them in the app, and says that documentation does not say whether reading the
+  plugin's files asks for approval. `none-documented`: it carries the one sentence `APP_NONE`.
+- ⛔ **`options.approval_tip_sources` also holds an `app` entry next to the CLI entries (#155).**
+  It has `status` (`documented` or `none-documented`, never `observed`: no run of the app is
+  recorded), `platforms` (the platforms the pages state, or that they state none), `source` (the
+  `docs.github.com` pages searched, and that no recorded run observed the settings) and `date`.
 - No assistant other than Copilot and Kiro carries an `approval-prompts` tip (INV-465 keeps it from
   every other page; its Kiro-only wording is amended in the ledger entry named above).
 
@@ -53,10 +62,17 @@ PLATFORMS = ("linux", "macos", "windows")
 STATUSES = ("observed", "documented", "unchecked")
 NO_RUN = "no recorded run in hosts/copilot/checks.json observed these options"
 VERSION = re.compile(r"GitHub Copilot CLI \d+\.\d+\.\d+")
+APP = "app"
+APP_KEYS = ["date", "platforms", "source", "status"]
+APP_STATUSES = ("documented", "none-documented")
+APP_NO_RUN = "no recorded run in hosts/copilot/checks.json observed these settings in the GitHub Copilot app"
+APP_DOCS = "https://docs.github.com/"
+APP_NONE = ("The GitHub Copilot app documents no approval settings this page could verify; "
+            "the options above are for the Copilot CLI")
 
 #: What the tip's text must say, each as a fragment of its visible text.
 REQUIRED = (
-    "This tip covers the Copilot CLI only",
+    "This tip covers the Copilot CLI, and its last paragraph covers the GitHub Copilot app",
     "reads outside the working directory, runs shell commands, edits files or calls MCP tools",
     "outside your project",
     "--add-dir <plugin directory>",
@@ -75,6 +91,19 @@ REQUIRED = (
     "They come from the CLI’s own help",
     "this page has not verified them in an interactive run",
     HELP_COMMAND,
+)
+
+#: What the tip's app paragraph must say when the app entry is ``documented`` (#155).
+APP_REQUIRED = (
+    "GitHub Copilot app.",
+    "Ask every time",
+    "Assisted",
+    "Approve all",
+    "Tool permissions",
+    "the default for new local sessions",
+    "These settings come from GitHub’s documentation of the app",
+    "this page has not verified them in the app",
+    "does not say whether reading the plugin’s files asks for approval",
 )
 
 
@@ -97,13 +126,28 @@ def tip_problems(markup):
     return problems
 
 
+def app_tip_problems(markup, status):
+    """What the tip's app paragraph lacks, given the app entry's ``status``. Empty when nothing."""
+    found = [body for tip_id, _, body in tips(markup) if tip_id == TIP_ID]
+    if len(found) != 1:
+        return ['%d tips with the id "%s"' % (len(found), TIP_ID)]
+    if status == "none-documented":
+        wanted = (APP_NONE,)
+    elif status == "documented":
+        wanted = APP_REQUIRED
+    else:
+        return ["app: unknown status %r" % (status,)]
+    return ["app paragraph does not say %r" % text for text in wanted if text not in found[0]]
+
+
 def record(host_json_text):
     return json.loads(host_json_text)["options"].get(RECORD, {})
 
 
 def record_problems(entries, runs):
     """What is wrong with ``approval_tip_sources``; ``runs`` is ``hosts/copilot/checks.json``."""
-    problems = []
+    problems = app_problems(entries.get(APP))
+    entries = {key: value for key, value in entries.items() if key != APP}
     if sorted(entries) != sorted(PLATFORMS):
         problems.append("platforms %s, not %s" % (sorted(entries), sorted(PLATFORMS)))
     for platform in sorted(entries):
@@ -130,6 +174,26 @@ def record_problems(entries, runs):
     windows = entries.get("windows", {}).get("source", "")
     if "no Windows path" not in windows:
         problems.append("windows: does not say the help states no Windows path")
+    return problems
+
+
+def app_problems(entry):
+    """What is wrong with the record's ``app`` entry (#155). Empty when nothing is."""
+    if entry is None:
+        return ["no app entry"]
+    if sorted(entry) != APP_KEYS:
+        return ["app: keys %s" % sorted(entry)]
+    problems = []
+    if entry["status"] not in APP_STATUSES:
+        problems.append("app: status %r is not one of %s" % (entry["status"], ", ".join(APP_STATUSES)))
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"]):
+        problems.append("app: date %r" % entry["date"])
+    if APP_DOCS not in entry["source"]:
+        problems.append("app: names no docs.github.com page searched")
+    if APP_NO_RUN not in entry["source"]:
+        problems.append("app: does not say no recorded run observed the settings")
+    if not entry["platforms"].strip():
+        problems.append("app: says nothing about platforms")
     return problems
 
 
@@ -166,6 +230,33 @@ class TheCopilotPageHasTheTip(unittest.TestCase):
         self.assertEqual([], tip_problems(rewrapped))
 
 
+class TheTipCoversTheApp(unittest.TestCase):
+    """#155: the app paragraph says what the app entry of the record found."""
+
+    def test_the_app_paragraph_matches_the_record(self):
+        status = record(read(HOSTS / COPILOT / "host.json"))[APP]["status"]
+        self.assertEqual([], app_tip_problems(fragment(COPILOT), status))
+
+    def test_a_missing_app_paragraph_is_reported(self):
+        """Negative controls on the real fragment (INV-265)."""
+        real = fragment(COPILOT)
+        paragraph = re.search(r"\s*<p><strong>GitHub Copilot app\.</strong>.*?</p>", real, re.S).group(0)
+        self.assertTrue(app_tip_problems(real.replace(paragraph, ""), "documented"))
+        for wanted in APP_REQUIRED:
+            with self.subTest(wanted=wanted[:40]):
+                self.assertIn(wanted, real, "written inside one tag, so taking it out is one edit")
+                self.assertIn("app paragraph does not say %r" % wanted,
+                              app_tip_problems(real.replace(wanted, ""), "documented"))
+
+    def test_the_none_found_outcome_needs_its_sentence(self):
+        real = fragment(COPILOT)
+        self.assertEqual(["app paragraph does not say %r" % APP_NONE], app_tip_problems(real, "none-documented"))
+        paragraph = re.search(r"<p><strong>GitHub Copilot app\.</strong>.*?</p>", real, re.S).group(0)
+        self.assertEqual([], app_tip_problems(real.replace(paragraph, "<p>%s.</p>" % APP_NONE),
+                                              "none-documented"))
+        self.assertEqual(["app: unknown status 'observed'"], app_tip_problems(real, "observed"))
+
+
 class NoOtherAssistantHasTheTip(unittest.TestCase):
     def test_no_other_tips_fragment_carries_it(self):
         others = [host for host in host_ids() if host not in OWN_TIP_HOSTS]
@@ -189,6 +280,28 @@ class TheDocumentationCheckIsRecorded(unittest.TestCase):
 
     def test_every_platform_has_a_checked_entry(self):
         self.assertEqual([], record_problems(record(self.host_json), self.runs))
+
+    def test_the_app_entry_as_it_stands(self):
+        entry = record(self.host_json)[APP]
+        self.assertEqual("documented", entry["status"])
+        self.assertEqual("2026-12-07", entry["date"])
+
+    def test_a_missing_or_thin_app_entry_is_reported(self):
+        """Negative controls (INV-265)."""
+        entries = record(self.host_json)
+        app = entries[APP]
+        without_app = {k: v for k, v in entries.items() if k != APP}
+        self.assertEqual(["no app entry"], record_problems(without_app, self.runs))
+        self.assertEqual(["app: keys %s" % ["date", "source", "status"]],
+                         app_problems({k: v for k, v in app.items() if k != "platforms"}))
+        self.assertIn("app: status 'observed' is not one of documented, none-documented",
+                      app_problems(dict(app, status="observed")))
+        self.assertIn("app: names no docs.github.com page searched",
+                      app_problems(dict(app, source=app["source"].replace(APP_DOCS, "https://example.com/"))))
+        self.assertIn("app: does not say no recorded run observed the settings",
+                      app_problems(dict(app, source=app["source"].replace(APP_NO_RUN, ""))))
+        self.assertIn("app: says nothing about platforms", app_problems(dict(app, platforms=" ")))
+        self.assertIn("app: date 'today'", app_problems(dict(app, date="today")))
 
     def test_the_record_as_it_stands(self):
         entries = record(self.host_json)
