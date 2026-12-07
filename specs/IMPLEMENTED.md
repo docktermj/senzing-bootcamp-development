@@ -7012,7 +7012,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of the four CI legs (Python 3.11 and 3.12, fpdf2 present and absent) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** A promotion is applied only from a tagged commit with a clean working tree, and records which. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-479, registered by the maintainer 2026-12-07).** A promotion is applied only from a tagged commit with a clean working tree, and records which. The rule already shipping, quoted:
     - ⛔ **`promote --apply` enforces this: it refuses, writing nothing, when `HEAD` has no tag or the working tree has uncommitted or untracked changes, and says which.** — in `.claude/skills/propagate-to-public/SKILL.md` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ line in `.claude/skills/propagate-to-public/SKILL.md` → "How to run" step 1; the docstring of `provenance_problems` in `tools/bootcamp_build/promote.py`; the docstring of `PromoteCommand` in `tests/test_bootcamp_build_promote.py`.
