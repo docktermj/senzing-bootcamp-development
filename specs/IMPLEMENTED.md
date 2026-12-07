@@ -80,7 +80,7 @@ line and holds no copy of it, so changing the line changes the range.
 - **Verification:** `tests/test_project_directories_exist_before_any_write.py` reads `source/` and checks the two commands (all five directories, `-p` / `-Force`, no `&&`), that the command and its confirmation come before the config-file step, and the failure rule, with negative controls for each. The CI-mirror verdict lines (four suite legs, `bootcamp_build check`, and `citations.py verify` run after this entry was written) are in the PR. **Not run:** a real Copilot session in an empty folder (the acceptance criterion that depends on it stays open), and the PowerShell form on Windows PowerShell 5.1 (INV-163).
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365).
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Project setup creates its directories before it writes any file into them, and a failure stops setup. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-478, registered by the maintainer 2026-12-07).** Project setup creates its directories before it writes any file into them, and a failure stops setup. The rule already shipping, quoted:
     - ⛔ **Create the five project directories first, with one command, before writing any file.** — in `source/skills/bootcamp-onboarding/onboarding-flow.md` — **cite INV-NNN**
     - ⛔ **write no config file and no other file, tell the bootcamper in plain words what failed (the directory and the error the command gave), and go no further until they say it is fixed; then start again at this command.** — in `source/skills/bootcamp-onboarding/onboarding-flow.md` — **cite INV-NNN**
 

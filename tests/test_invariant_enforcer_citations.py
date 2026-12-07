@@ -1090,7 +1090,9 @@ NAMED_TEST = re.compile(r"tests/(test_[a-z0-9_]+\.py)")
 #: Re-derived by running the extractor, which found 417, the new pair present by name.
 #: Review 2026-12-07: INV-477 registered (issues #154 and #155), enforced by one test that cites
 #: it back. Re-derived by running the extractor, which found 418, the new pair present by name.
-EXPECTED_PAIRS = 418
+#: Same review: INV-478 registered (issue #152), enforced by one test that cites it back.
+#: Re-derived by running the extractor, which found 419, the new pair present by name.
+EXPECTED_PAIRS = 419
 
 
 #: Adapted (one-repository migration, 2026-11-14): enforcers the register names that were not

@@ -90,7 +90,7 @@ code in the chosen language, looks up Senzing facts, and provides working exampl
 
 Do this silently:
 
-1. **Create the five project directories first, with one command, before writing any file.**
+1. **(INV-478) Create the five project directories first, with one command, before writing any file.**
    Run it from the project root. A file tool does not always create a missing parent directory,
    so a config file written first fails with "Parent directory does not exist". Use the POSIX
    form in a POSIX shell (Linux, macOS, Git Bash):
@@ -114,7 +114,7 @@ Do this silently:
    need them (see file placement in `ground-rules.md`).
 
    **If the command fails** (for example a read-only folder, a full disk, or a file already
-   named `config`), run it once more. **If the retry fails too, stop project setup:** write no
+   named `config`), run it once more. **(INV-478) If the retry fails too, stop project setup:** write no
    config file and no other file, tell the bootcamper in plain words what failed (the
    directory and the error the command gave), and go no further until they say it is fixed;
    then start again at this command. This is the one part of project setup that is not silent.

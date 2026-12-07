@@ -1,5 +1,9 @@
 """Project setup creates the five project directories, with one command, before any file write (#152).
 
+Enforces **INV-478**, registered by the maintainer 2026-12-07. ⚠️ It reads `source/`; it **cannot**
+see that a live guide runs the command first, or that the PowerShell form behaves so on Windows
+PowerShell 5.1. Only a recorded run on a real assistant would show that.
+
 Starting the bootcamp in an empty folder, the first writes of `config/bootcamp_preferences.yaml`
 and `config/bootcamp_progress.json` failed with "Parent directory does not exist": the agent's
 file tool did not create the missing parent, and "1. Project setup" described the directories in
@@ -172,8 +176,8 @@ class NegativeControls(unittest.TestCase):
 
     def test_a_config_write_before_the_command_is_reported(self):
         moved = self.section.replace(
-            "1. **Create the five project directories first",
-            "0. Create `config/bootcamp_progress.json`.\n1. **Create the five project directories first",
+            "1. **(INV-478) Create the five project directories first",
+            "0. Create `config/bootcamp_progress.json`.\n1. **(INV-478) Create the five project directories first",
             1)
         self.assertNotEqual(moved, self.section)
         self.assertTrue(order_problems(moved))
