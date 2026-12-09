@@ -589,7 +589,7 @@ class EveryPackageStatesTheOffSwitch(unittest.TestCase):
     def test_the_event_check_reports_an_event_name(self):
         """Negative control: an event name is found as a word, and the switch names are not one."""
         self.assertEqual(["Stop"], events_named("The plugin's `Stop` hook is a safety net", self.events))
-        self.assertEqual(["agentStop"], events_named("the `agentStop` event", self.events))
+        self.assertEqual(["userPromptSubmitted"], events_named("the `userPromptSubmitted` event", self.events))
         self.assertEqual([], events_named("`%s` and `%s` stop it" % (OFF_SWITCH_VARIABLE, OFF_SWITCH_KEY),
                                           self.events))
 

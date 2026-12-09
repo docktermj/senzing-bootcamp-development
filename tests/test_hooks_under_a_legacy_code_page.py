@@ -549,6 +549,7 @@ class ThroughEachBuiltPackage(ProjectCase):
 
     def test_a_held_stop_reaches_the_assistant_with_its_pointer(self):
         """The adapter's own output: a 👉 in a result it writes."""
+        held = 0
         for host in ADAPTED_HOSTS:
             adapter, config = adapter_of(host)
             dialect = config["result_dialect"]
@@ -559,10 +560,15 @@ class ThroughEachBuiltPackage(ProjectCase):
                 reason = held_stop(dialect, result)
                 if dialect == "text":  # an assistant that cannot hold a stop is left alone
                     self.assertEqual(result, (0, b"", b""))
+                elif not config.get("hooks", {}).get("stop"):
+                    # #161: a package that registers no stop hook (Copilot) runs nothing on one.
+                    self.assertEqual(result, (0, b"", b""))
                 else:
                     self.assertIsNotNone(reason, "the stop was not held: %r" % (result,))
                     self.assertIn(POINTER, reason)
                     self.assertTrue(result[1].isascii(), result[1])
+                    held += 1
+        self.assertGreater(held, 0, "no adapted package holds a stop, so nothing above was checked")
 
     def test_an_event_data_transcript_that_is_not_utf8_ends_the_stop_quietly(self):
         """Criterion 10. Debug output is on, so a swallowed traceback would show."""

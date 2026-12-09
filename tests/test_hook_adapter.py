@@ -19,6 +19,9 @@ from types import SimpleNamespace
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = REPO_ROOT / "hosts" / "_shared" / "hook_adapter.py"
+# No phrase-level pattern (#161): the lines this file reads are JSON-lines transcripts it writes
+# itself; `source/` is named only to copy the stop hook's scripts, never to read Markdown prose.
+SOURCE_SCRIPTS = REPO_ROOT / "source" / "scripts"
 
 _spec = importlib.util.spec_from_file_location("hook_adapter", ADAPTER)
 adapter = importlib.util.module_from_spec(_spec)
@@ -252,6 +255,27 @@ class Transcripts(unittest.TestCase):
             {"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}]}},
         ])
 
+    def test_a_message_that_asks_for_a_tool_ends_in_a_tool_use_block(self):
+        """#161: the scripts' unsettled-turn check reads a trailing ``tool_use`` block."""
+        request = {"toolCallId": "call_1", "name": "bash", "arguments": {"command": "ls"},
+                   "type": "function", "intentionSummary": "List files", "toolTitle": "ls"}
+        with tempfile.TemporaryDirectory() as scratch:
+            source = Path(scratch) / "events.jsonl"
+            source.write_text(
+                json.dumps({"type": "user.message", "data": {"content": "go"}}) + "\n"
+                + json.dumps({"type": "assistant.message",
+                              "data": {"content": "Reading the next step.", "toolRequests": [request]}}) + "\n"
+                + json.dumps({"type": "assistant.message", "data": {"content": "", "toolRequests": []}}) + "\n",
+                encoding="utf-8")
+            path, temporary = adapter.canonical_transcript(str(source), "event-data")
+            self.addCleanup(os.unlink, path)
+            records = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(records[1], {"type": "assistant", "message": {"content": [
+            {"type": "text", "text": "Reading the next step."},
+            {"type": "tool_use", "id": "call_1", "name": "bash", "input": {"command": "ls"}}]}})
+        # An empty toolRequests list asks for nothing, so the message keeps its plain content.
+        self.assertEqual(records[2], {"type": "assistant", "message": {"content": ""}})
+
     def test_a_canonical_transcript_is_used_as_it_is(self):
         self.assertEqual(adapter.canonical_transcript("/x/t.jsonl", "canonical"), ("/x/t.jsonl", False))
 
@@ -291,6 +315,28 @@ class FinalMessage(unittest.TestCase):
 
     def test_other_dialects_are_left_to_the_scripts(self):
         self.assertIsNone(adapter.final_message("/x/t.jsonl", "canonical", 0))
+
+    INTERIM = {"type": "assistant.message", "data": {
+        "content": "Recorded all three. Phase 1 is complete, so I'm reading the next phase's script.",
+        "toolRequests": [{"toolCallId": "call_1", "name": "view", "arguments": {"path": "x.md"}}]}}
+
+    def test_an_interim_message_that_asks_for_a_tool_is_never_the_final_one(self):
+        """#161: the race the bootcamper hit. A turn_end after it does not settle it."""
+        path = self.transcript(
+            {"type": "user.message", "data": {"content": "1, 2, and 3"}},
+            self.INTERIM,
+            {"type": "assistant.turn_end", "data": {}})
+        self.assertIsNone(adapter.final_message(path, "event-data", 0.1))
+
+    def test_the_newest_message_without_tool_requests_is_returned(self):
+        path = self.transcript(
+            {"type": "user.message", "data": {"content": "1, 2, and 3"}},
+            self.INTERIM,
+            {"type": "assistant.turn_end", "data": {}},
+            {"type": "assistant.message", "data": {
+                "content": "👉 **Will your results need to interface with other software?**", "toolRequests": []}})
+        self.assertEqual(adapter.final_message(path, "event-data", 0),
+                         "👉 **Will your results need to interface with other software?**")
 
 
 class ProjectDirectory(unittest.TestCase):
@@ -365,6 +411,33 @@ class EndToEnd(unittest.TestCase):
     def test_an_unknown_event_never_breaks_the_assistant(self):
         done = self.run_adapter("no_such_event", {})
         self.assertEqual((done.returncode, done.stdout), (0, ""))
+
+    def run_stop(self, *events):
+        """The real stop hook behind the adapter, as Copilot's event-data transcript feeds it (#161)."""
+        for name in ("stop-nudge.py", "module_start_apparatus.py"):
+            shutil.copy(SOURCE_SCRIPTS / name, self.scripts / name)
+        (self.scripts / "bootcamp_host.json").write_text(json.dumps({
+            "host": "example", "result_dialect": "flat", "scripts_dir": "scripts",
+            "transcript_dialect": "event-data", "hooks": {"stop": [{"script": "stop-nudge.py"}]}}))
+        (self.project / "config").mkdir(exist_ok=True)
+        (self.project / "config" / "bootcamp_progress.json").write_text("{}", encoding="utf-8")
+        transcript = self.project / "events.jsonl"
+        transcript.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+        return self.run_adapter("stop", {"transcriptPath": str(transcript), "cwd": str(self.project)})
+
+    PROMPT = {"type": "user.message", "data": {"content": "1, 2, and 3"}}
+
+    def test_the_stop_hook_stays_silent_on_an_interim_message(self):
+        """INV-054: the newest message asks for a tool, so the turn is not over and nothing blocks."""
+        done = self.run_stop(self.PROMPT, FinalMessage.INTERIM, {"type": "assistant.turn_end", "data": {}})
+        self.assertEqual((done.returncode, done.stdout), (0, ""), done.stderr)
+
+    def test_the_stop_hook_still_blocks_a_settled_reply_with_no_question(self):
+        """Negative control: the path above is live, so its silence is the fix and not a dead hook."""
+        done = self.run_stop(self.PROMPT, {"type": "assistant.message", "data": {
+            "content": "Recorded all three.", "toolRequests": []}})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Bootcamp is active", done.stdout)
 
 
 if __name__ == "__main__":

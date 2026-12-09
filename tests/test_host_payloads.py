@@ -45,9 +45,25 @@ class CopilotCli(unittest.TestCase):
             payloads[index], self.config, {}, Path("/work/project"))
 
     def test_the_profile_names_every_event_the_capture_saw(self):
-        named = set(self.profile["hooks"]["events"].values())
+        """Every event the capture saw is mapped, unless the profile turns its canonical event off.
+
+        #161: Copilot shows a stop hook's block as a user turn, so the profile maps `stop` to
+        null on purpose. Only an explicit null excuses an event; a key that is missing is not.
+        """
+        events = self.profile["hooks"]["events"]
+        named = set(events.values())
         for record in self.records:
-            self.assertIn(record["event"], named)
+            canonical = COPILOT_EVENTS[record["event"]]
+            with self.subTest(event=record["event"]):
+                if canonical in events and events[canonical] is None:
+                    continue
+                self.assertIn(record["event"], named)
+
+    def test_only_the_stop_event_is_turned_off(self):
+        """Negative control for the exception above: it excuses exactly `agentStop`, no other event."""
+        events = self.profile["hooks"]["events"]
+        excused = sorted({r["event"] for r in self.records if events.get(COPILOT_EVENTS[r["event"]], "") is None})
+        self.assertEqual(["agentStop"], excused)
 
     def test_the_prompt_is_found(self):
         (payload,) = self.canonical("userPromptSubmitted")

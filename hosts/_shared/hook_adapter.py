@@ -273,6 +273,13 @@ def canonical_response(raw):
 # --- transcripts ------------------------------------------------------------------------
 
 
+def tool_requests(event):
+    """The tool calls an ``event-data`` ``assistant.message`` asks for, or an empty list."""
+    data = event.get("data") if isinstance(event, dict) else None
+    requests = data.get("toolRequests") if isinstance(data, dict) else None
+    return [r for r in requests if isinstance(r, dict)] if isinstance(requests, list) else []
+
+
 def canonical_transcript(path, dialect):
     """A transcript the hook scripts can read: ``path`` itself, or a canonical copy of it.
 
@@ -300,6 +307,16 @@ def canonical_transcript(path, dialect):
                 if kind in ("user.message", "assistant.message"):
                     data = event.get("data")
                     content = data.get("content") if isinstance(data, dict) else None
+                    requests = tool_requests(event)
+                    if requests:
+                        # A message that asks for a tool ends in a ``tool_use`` block, as a
+                        # canonical transcript's does, so the scripts can see the turn is still
+                        # running (#161).
+                        blocks = [{"type": "text", "text": content}] if isinstance(content, str) and content else (
+                            list(content) if isinstance(content, list) else [])
+                        blocks += [{"type": "tool_use", "id": r.get("toolCallId"), "name": r.get("name"),
+                                    "input": r.get("arguments")} for r in requests]
+                        content = blocks
                     records.append({"type": kind.split(".")[0], "message": {"content": content}})
     except (OSError, ValueError):
         return None, False
@@ -317,7 +334,14 @@ def final_message(path, dialect, wait_seconds=FINAL_MESSAGE_WAIT_SECONDS):
     Some assistants run the stop hook before the turn's last message is on disk, so a single
     read finds nothing and the closing-question check stays silent (seen in one assistant, where
     the same transcript read a moment later holds the message). This waits briefly for it.
-    Returns None when the dialect is not one this reads, or no message appears in time. A
+
+    A message is the turn's final one only when it is the newest ``assistant.message`` since the
+    last ``user.message`` and asks for no tool (#161). On a tool-using turn the newest message on
+    disk is often an interim note with ``toolRequests``; returning it made the closing-question
+    check block on a turn that went on to end with its question (INV-054). ``assistant.turn_end``
+    is not consulted: one follows a tool-requesting message once its tool has run.
+
+    Returns None when the dialect is not one this reads, or no settled message appears in time. A
     transcript that is not valid UTF-8 is unreadable, as ``canonical_transcript`` treats it:
     ``UnicodeDecodeError`` is a ``ValueError``, not an ``OSError``.
     """
@@ -339,10 +363,10 @@ def final_message(path, dialect, wait_seconds=FINAL_MESSAGE_WAIT_SECONDS):
         except (OSError, ValueError):
             events = []
         last_user = max((i for i, e in enumerate(events) if e.get("type") == "user.message"), default=-1)
-        for event in events[last_user + 1:]:
-            if event.get("type") != "assistant.message":
-                continue
-            content = (event.get("data") or {}).get("content")
+        replies = [e for e in events[last_user + 1:] if e.get("type") == "assistant.message"]
+        newest = replies[-1] if replies else None
+        if newest is not None and not tool_requests(newest):
+            content = (newest.get("data") or {}).get("content")
             if isinstance(content, list):
                 content = "\n".join(
                     block.get("text", "") for block in content
