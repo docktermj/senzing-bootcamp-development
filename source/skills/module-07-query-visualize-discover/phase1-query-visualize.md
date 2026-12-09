@@ -1449,7 +1449,8 @@ announce it in one line (no yes/no gate).
 
 Source every figure through generated SDK code and `reporting_guide` — never direct SQL against
 `database/G2C.db`. Write these seven sections, in this order; the generator checks for them by
-name.
+name. Count any total number of relationships in this document by
+[Discover step 4a's counting rule](phase2-discover.md#relationship-total) (INV-300).
 
 ⛔ **(INV-353) First, `## Your question, answered`**, before any finding: each requirement the Bootcamper
 set out to answer, walked to what this document found. Write it as a Markdown table with exactly
@@ -1708,6 +1709,10 @@ entity as text" (INV-300, INV-355); follow it there rather than restating it.
 reloaded, the verdict that sent them (`from_verdict`), and the indicators before and after.
 ⛔ **(INV-366) This section is the only record of it:** the return wrote no Module 5 or Module 6
 recap section and added nothing to `modules_completed`.
+
+**The Module 7 recap section counts any total number of relationships** by
+[Discover step 4a's counting rule](phase2-discover.md#relationship-total) (INV-300), so it matches
+the console output and the discoveries document.
 
 Because this is the last content module, the completion process ends with the graduation offer
 rather than a next-module transition:
