@@ -48,7 +48,7 @@
       "pre_tool_use": "preToolUse",
       "post_tool_use": "postToolUse",
       "post_tool_use_failure": null,
-      "stop": "agentStop",
+      "stop": null,
       "pre_compact": "preCompact",
       "session_end": "sessionEnd"
     },
