@@ -17,14 +17,19 @@ What these tests pin, in `source/skills/module-02-sdk-setup/SKILL.md`:
    `docker_lifecycle.py` records (`docker`, `podman`, Apple `container`), the closed list of
    backends the guide may start with their exact start commands, a failed or timed-out start
    probed again, the choice among several (the SDK container's recorded runtime, else
-   `docker` → `podman` → `container`, stated not asked), and the guide never running `sudo` or
-   installing a runtime.
+   `docker` → `podman` → `container`, stated not asked except in Step 7, where it is the
+   recommended line), and the guide never running `sudo` or an admin-rights installer.
+   #162 adds `podman machine init` to the closed list and one install table, anchored
+   `installing-a-container-runtime`: a row per runtime and platform, guide-run only where it needs
+   no `sudo` or admin rights (`brew` on macOS), every other row handed off.
 2. **Every site links it and none restates it**: Step 7's PostgreSQL branch, the Windows route
    rule, rule 1's macOS container route, and Step 2's "The SDK container's runtime" paragraph. No
    probe or start command appears anywhere in the file outside the probe statement.
 3. **The pinned PostgreSQL question** stays a neutral lead plus a numbered list (INV-051/INV-056),
-   Option 1 reads "In a container (<runtime>)" with no "Docker", a stopped backend is offered
-   inside it, and a failed start asks the question again without Option 1.
+   with one "In a container (<runtime>, <state>)" line per runtime (#162), no "Docker", the first
+   marked recommended, then the local, existing-server and SQLite options. A stopped backend is
+   offered inside its line, a missing runtime links the install table, and a failed start or
+   install asks the question again with every state refreshed.
 4. **Option 1's commands** use `<pg-runtime>` throughout (no literal `docker run` or
    `--runtime docker`), set `PGDATA` to a subdirectory of the mount, and poll
    `pg_isready -U senzing`.
@@ -109,10 +114,29 @@ def option_1(text):
     return region(text, OPTION_1, "**Option 2", "Option 1")
 
 
+HANDLING_1 = '- **"In a container (<runtime>, …)":**'
+HANDLING_2 = '- **"Install PostgreSQL locally":**'
+INSTALL_ANCHOR = '<a id="installing-a-container-runtime"></a>'
+INSTALL_LINK = "(#installing-a-container-runtime)"
+#: (runtime, platform, a command the row must carry, who runs it). #162.
+INSTALL_ROWS = (
+    ("Docker", "macOS", "`brew install docker colima`", "guide-run"),
+    ("Docker", "Windows", "`winget install -e --id Docker.DockerDesktop`", "handed-off"),
+    ("Docker", "Linux", "Docker Engine", "handed-off"),
+    ("Podman", "macOS", "`brew install podman`", "guide-run"),
+    ("Podman", "Windows", "`winget install -e --id RedHat.Podman`", "handed-off"),
+    ("Podman", "Linux", "`podman` package", "handed-off"),
+    ("Apple `container`", "macOS on Apple silicon only", "signed `.pkg`", "handed-off"),
+)
+
+
 def handling(text):
-    """Answer 1's handling entry, up to answer 2's."""
-    return region(text, '- **1, "In a container":**', '- **2, "Install PostgreSQL locally":**',
-                  "answer 1's handling entry")
+    """The container answers' handling entry, up to the local-install answer's."""
+    return region(text, HANDLING_1, HANDLING_2, "the container answers' handling entry")
+
+
+def install_table(text):
+    return region(text, INSTALL_ANCHOR, '<a id="container-naming"></a>', "the install table")
 
 
 # --- The checks: each returns a list of problems -------------------------------------------------
@@ -141,8 +165,13 @@ def probe_problems(text):
         ("the flag's provenance", "taken from `container system start --help` and has not been run"),
         ("Docker Desktop's timeout", "exits non-zero when it times out"),
         ("a backend off the list", "Any other stopped backend"),
-        ("never sudo, never install", "The guide never runs `sudo` and never installs a container "
-                                      "runtime"),
+        ("never sudo, never admin", "The guide never runs `sudo` or an installer that needs admin "
+                                    "rights"),
+        ("installs only from Step 7, on a yes", "It installs a container runtime only from Step 7's "
+                                                "PostgreSQL question, only after the Bootcamper's "
+                                                "yes, and only by a command the"),
+        ("podman machine init before a first start", "`podman machine init` runs first, on the "
+                                                     "install's yes"),
         ("a start probed again", "After a start, probe that runtime again"),
         ("a failed start", "When the start command fails, times out, or the runtime still does "
                            "not answer afterwards, say so in one line"),
@@ -154,8 +183,10 @@ def probe_problems(text):
     ):
         if needle not in body:
             problems.append("the probe no longer states %s (%r)" % (what, needle))
+    # The closed list is rule 1; the install table repeats the start commands, so it cannot count.
+    closed_list = body.split("2. **After a start")[0]
     for command in START_COMMANDS:
-        if command not in body:
+        if command not in closed_list:
             problems.append("the closed list lost the start command %s" % command)
     if body.count("\U0001f449") != 1:
         problems.append("the probe should carry exactly one 👉 question, the SDK container's "
@@ -200,32 +231,84 @@ def question_problems(text):
     problems = []
     after = branch[branch.index(PG_QUESTION) + len(PG_QUESTION):]
     options = re.findall(r"^(\d)\. (.*)$", after.split("*(Internal:")[0], re.M)
-    if [n for n, _ in options] != ["1", "2", "3", "4"]:
-        problems.append("the question's options are not a numbered list 1 to 4 (INV-051)")
+    if [n for n, _ in options] != ["1", "2", "3", "4", "5", "6"]:
+        problems.append("the question's options are not a numbered list 1 to 6 (INV-051)")
     else:
-        first = options[0][1]
-        if not first.startswith("**In a container (<runtime>)**"):
-            problems.append("Option 1 does not read \"In a container (<runtime>)\"")
-        if re.search(r"(?i)docker", first):
-            problems.append("Option 1 still names Docker")
+        line = "**In a container (<runtime>, <state>)**"
+        for n, option in options[:3]:
+            if not option.startswith(line):
+                problems.append("option %s is not a container line %r (#162)" % (n, line))
+            if re.search(r"(?i)docker", option):
+                problems.append("option %s still names Docker" % n)
+        if "recommended" not in options[0][1] or any("recommended" in o for _, o in options[1:]):
+            problems.append("only the first container line is marked recommended")
+        rest = [o for _, o in options[3:]]
+        if not (rest[0].startswith("**Install PostgreSQL locally.**")
+                and rest[1].startswith("**Use an existing PostgreSQL server.**")
+                and rest[2].startswith("**Switch to SQLite**")):
+            problems.append("the local, existing-server and SQLite options do not follow the "
+                            "container lines")
     body = flat(branch)
     for what, needle in (
-        ("the stopped backend offered inside Option 1", "\"`<backend>`, which I'll start first\""),
-        ("the kernel download named", "for Apple `container` it adds that its first start "
-                                      "downloads a Linux kernel"),
-        ("why Option 1 is left out", "When no runtime is found, or only a stopped one the probe "
-                                     "cannot start, omit option 1 and say why in one line"),
+        ("every runtime for the platform listed", "lists one container line per runtime that runs "
+                                                  "on this platform"),
+        ("Apple container on Apple silicon only", "Apple `container` only on macOS on Apple silicon"),
+        ("the stopped backend offered inside its line", "`<backend>`, which I'll start first"),
+        ("the kernel download named", "for Apple `container` adding that its first start downloads "
+                                      "a Linux kernel"),
+        ("the not-installed state", "\"not installed; I'll show the install steps\""),
+        ("nothing recommended when nothing runs", "When nothing answers and nothing can be started, "
+                                                  "none is marked"),
     ):
         if needle not in body:
             problems.append("Step 7 no longer states %s" % what)
-    if '- **1, "In a container":**' not in text:
-        return problems + ["answer 1 has no handling entry"]
+    if HANDLING_1 not in text:
+        return problems + ["the container answers have no handling entry"]
     rest = flat(handling(text))
-    for what, needle in (("the backend started first", "start its backend first"),
-                         ("the re-ask without Option 1", "ask this question again without Option 1"),
-                         ("a timeout handled", "times out")):
+    for what, needle in (
+        ("the backend started first", "start its backend with the probe's start command"),
+        ("the install table linked", "[installing a container runtime]" + INSTALL_LINK),
+        ("its own recorded runtime", "the PostgreSQL container records its own `runtime` (INV-195)"),
+        ("the re-ask with states refreshed", "ask this question again with every runtime's state "
+                                             "refreshed"),
+        ("a timeout handled", "times out"),
+        ("a declined install handled", "declined"),
+    ):
         if needle not in rest:
-            problems.append("answer 1's handling no longer states %s" % what)
+            problems.append("the container answers' handling no longer states %s" % what)
+    return problems
+
+
+def install_problems(text):
+    """One install table, a row per runtime and platform, guide-run only without sudo or admin."""
+    if text.count(INSTALL_ANCHOR) != 1:
+        return ["the anchor %r is not in the file exactly once" % INSTALL_ANCHOR]
+    table = install_table(text)
+    rows = [r for r in table.splitlines() if r.startswith("| ") and not r.startswith("| Runtime")]
+    problems = []
+    for runtime, platform, command, who in INSTALL_ROWS:
+        found = [r for r in rows if r.startswith("| %s | %s |" % (runtime, platform))]
+        if len(found) != 1:
+            problems.append("no single install row for %s on %s" % (runtime, platform))
+        elif command not in found[0] or not found[0].rstrip(" |").split("|")[-1].strip().startswith(who):
+            problems.append("the %s row on %s lost %r or is not %s" % (runtime, platform, command, who))
+    for row in rows:
+        if "guide-run" in row.split("|")[-2] and re.search(r"sudo|winget|\.pkg|elevation", row):
+            problems.append("a guide-run row needs sudo or admin rights: %s" % row)
+    body = flat(table)
+    for what, needle in (
+        ("the one statement", "This is the one statement of what \"install\" means"),
+        ("guide-run on a yes", "show its commands, ask, and run them only on a yes"),
+        ("handed-off probed again", "probe again when they say it is done"),
+        ("every command unverified", "every command is unverified"),
+        ("a failed install re-asked", "ask Step 7's question again with every state refreshed"),
+    ):
+        if needle not in body:
+            problems.append("the install table no longer states %s" % what)
+    outside = text.replace(table, "")
+    for _, _, command, _ in INSTALL_ROWS:
+        if command.startswith("`") and command in outside:
+            problems.append("%s is restated outside the install table (INV-300)" % command)
     return problems
 
 
@@ -260,7 +343,7 @@ def naming_problems(text):
 
 
 CHECKS = (probe_problems, link_problems, restate_problems, question_problems, option_1_problems,
-          naming_problems)
+          naming_problems, install_problems)
 
 
 class TheShippedTextHoldsEveryPart(unittest.TestCase):
@@ -298,8 +381,8 @@ class EachCheckBites(unittest.TestCase):
         self.assertNotEqual([], probe_problems(mutant))
 
     def test_a_guide_that_runs_sudo_fails(self):
-        mutant = self.mutate("The guide never runs `sudo` and never installs",
-                             "The guide may run `sudo` and never installs")
+        mutant = self.mutate("The guide never runs `sudo` or an installer",
+                             "The guide may run `sudo` or an installer")
         self.assertNotEqual([], probe_problems(mutant))
 
     def test_a_changed_order_fails(self):
@@ -336,17 +419,56 @@ class EachCheckBites(unittest.TestCase):
         self.assertEqual(2, len(restate_problems(mutant)))
 
     def test_the_old_option_1_wording_fails(self):
-        mutant = self.mutate("1. **In a container (<runtime>)** — recommended when a container "
-                             "runtime is available;",
+        mutant = self.mutate("1. **In a container (<runtime>, <state>)** — recommended;",
                              "1. **In a Docker container** — recommended when Docker is available;")
         self.assertNotEqual([], question_problems(mutant))
 
     def test_an_option_that_is_not_numbered_fails(self):
-        mutant = self.mutate("1. **In a container (<runtime>)**", "- **In a container (<runtime>)**")
+        mutant = self.mutate("1. **In a container (<runtime>, <state>)**",
+                             "- **In a container (<runtime>, <state>)**")
         self.assertNotEqual([], question_problems(mutant))
 
     def test_a_failed_start_without_the_re_ask_fails(self):
-        mutant = self.mutate("ask this question again without Option 1", "carry on")
+        mutant = self.mutate("ask this question again with every runtime's state refreshed",
+                             "carry on")
+        self.assertNotEqual([], question_problems(mutant))
+
+    def test_a_single_container_option_fails(self):
+        """#162: the old single Option 1, with the other runtimes hidden."""
+        mutant = self.mutate("2. **In a container (<runtime>, <state>)**\n"
+                             "3. **In a container (<runtime>, <state>)**\n", "")
+        self.assertNotEqual([], question_problems(mutant))
+
+    def test_a_second_recommended_line_fails(self):
+        mutant = self.mutate("2. **In a container (<runtime>, <state>)**",
+                             "2. **In a container (<runtime>, <state>)** — recommended")
+        self.assertNotEqual([], question_problems(mutant))
+
+    def test_a_guide_run_winget_row_fails(self):
+        mutant = self.mutate("(asks for admin elevation) | handed-off |",
+                             "(asks for admin elevation) | guide-run |")
+        self.assertNotEqual([], install_problems(mutant))
+
+    def test_a_guide_run_linux_row_fails(self):
+        mutant = self.mutate("`sudo dnf install podman` | handed-off |",
+                             "`sudo dnf install podman` | guide-run |")
+        self.assertNotEqual([], install_problems(mutant))
+
+    def test_a_dropped_install_row_fails(self):
+        table = install_table(self.text)
+        row = next(r for r in table.splitlines() if r.startswith("| Apple `container` |"))
+        mutant = self.text.replace(row + "\n", "", 1)
+        self.assertNotEqual([], install_problems(mutant))
+
+    def test_an_install_command_restated_in_step_7_fails(self):
+        mutant = self.mutate("**For PostgreSQL** (production): first choose HOW to run it.",
+                             "**For PostgreSQL** (production): first choose HOW to run it. "
+                             "Run `brew install podman`.")
+        self.assertNotEqual([], install_problems(mutant))
+
+    def test_the_handling_without_the_install_link_fails(self):
+        rest = handling(self.text)
+        mutant = self.text.replace(rest, rest.replace(INSTALL_LINK, ""), 1)
         self.assertNotEqual([], question_problems(mutant))
 
     def test_the_old_docker_creation_fails(self):
