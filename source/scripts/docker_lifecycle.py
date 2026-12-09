@@ -61,6 +61,19 @@ FROM THE HOST, and prints the Bootcamper's URL only when the nonce answered ther
 the one printed; a disagreement or an unanswerable probe exits non-zero (INV-260).
 Neither issues any container command at all: they read the progress file and make one
 HTTP request.
+
+And it is the read-only half of the database reachability check (#164), which the guide runs
+before engine work on SDK setup's recorded PostgreSQL container:
+
+    python3 "{{host.scripts_dir}}/docker_lifecycle.py" db-check
+
+``db-check`` prints ONE verdict line and exits 0: ``no-container``, ``runtime-down``,
+``missing``, ``stopped``, ``bad-record``, ``state-unknown``, ``running-port-closed`` (with ``hint=colima``
+when the runtime is ``docker`` on Colima's default profile) or ``running-reachable``. It
+issues only read-only queries (``ps``, ``context show``, ``system status``) and one TCP
+connect to host loopback; it NEVER starts, stops, removes or runs a container (INV-349). The
+guide acts on the verdict as ``module-02-sdk-setup/SKILL.md`` ("The database reachability
+check") says.
 """
 import argparse
 import hashlib
@@ -248,8 +261,11 @@ def resume_summary():
     message = (
         "This bootcamp started container(s) — "
         + "; ".join(clauses)
-        + ". Offer to restart any that are stopped, or regenerate any that are "
-        "missing, before resuming work that needs them."
+        + ". Before resuming work that needs them: "
+        + (DB_CHECK_POINTER + " For any other container, " if postgres_container()
+           else "")
+        + "ask the bootcamper whether to restart one that is stopped, or regenerate one "
+        "that is missing."
     )
     if unavailable:
         seen = sorted(set(unavailable))
@@ -475,6 +491,130 @@ def probe_published_viz(host_port, nonce, timeout=5.0):
     return EXIT_CONFLICT, answered
 
 
+# ---------------------------------------------------------------------------
+# The database reachability check (#164). Read-only: ``ps`` (or Apple ``container``'s
+# ``system status``), ``docker context show`` and one TCP connect to host loopback. It never
+# starts, stops, removes or runs a container (INV-349); the guide acts on the verdict.
+# ---------------------------------------------------------------------------
+
+#: The base SDK setup's Option 1 names its PostgreSQL container with (``container-name
+#: bootcamp-postgres``), so the recorded entry is ``bootcamp-postgres`` (before #461) or
+#: ``bootcamp-postgres-<slug>-<hash6>``.
+POSTGRES_BASE = "bootcamp-postgres"
+
+#: The port an Option 1 entry with no ``host_port`` publishes: the only one earlier projects used.
+POSTGRES_DEFAULT_PORT = 5432
+
+#: Seconds the host-side TCP connect may take.
+CONNECT_TIMEOUT = 3.0
+
+#: The verdicts ``db-check`` prints, in the order the check reaches them.
+DB_VERDICTS = ("no-container", "runtime-down", "missing", "stopped", "bad-record",
+               "state-unknown", "running-port-closed", "running-reachable")
+
+#: The pointer every hook message uses for the check. ASCII-only, as hook text is.
+DB_CHECK_POINTER = (
+    "for the recorded PostgreSQL container, run the database reachability check "
+    "(module-02-sdk-setup/SKILL.md, \"The database reachability check\"), which restarts "
+    "it when it is stopped.")
+
+
+def postgres_container():
+    """The most recently recorded PostgreSQL entry of SDK setup's Option 1, or None.
+
+    Matched by the name ``container-name bootcamp-postgres`` gives. The last match wins: a
+    container recreated after the first was recorded is appended after it."""
+    found = None
+    for entry in tracked_containers():
+        name = entry.get("name")
+        if name == POSTGRES_BASE or str(name).startswith(POSTGRES_BASE + "-"):
+            found = entry
+    return found
+
+
+def _port_open(port, host=LOOPBACK, timeout=CONNECT_TIMEOUT):
+    """Whether a TCP connection to ``host:port`` succeeds from the host. Standard library
+    only, so it holds on Linux, macOS and Windows alike (INV-052)."""
+    try:
+        sock = socket.create_connection((host, port), timeout=timeout)
+    except OSError:
+        return False
+    sock.close()
+    return True
+
+
+def _runtime_answers(runtime):
+    """Whether ``runtime``'s CLI is present and its service answers a read-only query.
+    For ``docker`` and ``podman`` the ``ps`` probe already answers this; Apple
+    ``container`` has no verified ``ps``, so its ``system status`` is read instead."""
+    cli = runtime_cli(runtime)
+    if not cli:
+        return False
+    if runtime == "container":
+        return _run([cli, "system", "status"])[0]
+    return True
+
+
+def _on_colima_default():
+    """True when ``docker context show`` prints ``colima``: Colima's default profile. Any
+    other profile prints ``colima-<profile>`` and gets no hint."""
+    cli = runtime_cli("docker")
+    if not cli:
+        return False
+    ok, out = _run([cli, "context", "show"])
+    return ok and out.strip() == "colima"
+
+
+def db_check():
+    """Return ``(verdict, entry, host_port, hints)`` for the recorded PostgreSQL container.
+
+    ``verdict`` is one of ``DB_VERDICTS``. ``entry`` is None and ``host_port`` None only
+    for ``no-container``; ``host_port`` is the integer port, else the raw value when it is
+    not a TCP port. ``hints`` holds ``colima`` when the port is closed on Colima's default
+    profile. Never raises, and never changes a container's state (INV-349).
+    """
+    entry = postgres_container()
+    if entry is None:
+        return "no-container", None, None, []
+    runtime = entry_runtime(entry)
+    raw = entry.get("host_port")
+    host_port = POSTGRES_DEFAULT_PORT
+    if raw is not None and raw != "":
+        try:
+            host_port = int(raw)
+        except (TypeError, ValueError):
+            host_port = raw
+        if isinstance(raw, bool) or not isinstance(host_port, int) \
+                or not 1 <= host_port <= 65535:
+            host_port = raw
+    if not _runtime_answers(runtime):
+        return "runtime-down", entry, host_port, []
+    if runtime in STATE_PROBE_RUNTIMES:
+        state = _container_state(entry["name"], runtime)
+        if state == "unknown":
+            return "runtime-down", entry, host_port, []
+        if state in ("missing", "stopped"):
+            return state, entry, host_port, []
+    if not isinstance(host_port, int):
+        return "bad-record", entry, host_port, []
+    if _port_open(host_port):
+        return "running-reachable", entry, host_port, []
+    if runtime not in STATE_PROBE_RUNTIMES:
+        return "state-unknown", entry, host_port, []
+    hints = ["colima"] if runtime == "docker" and _on_colima_default() else []
+    return "running-port-closed", entry, host_port, hints
+
+
+def db_check_line(verdict, entry, host_port, hints):
+    """The one line ``db-check`` prints: the verdict first, then ``key=value`` fields."""
+    if entry is None:
+        return verdict
+    fields = [verdict, "container=%s" % entry["name"], "runtime=%s" % entry_runtime(entry),
+              "host_port=%s" % host_port]
+    fields += ["hint=%s" % hint for hint in hints]
+    return " ".join(fields)
+
+
 def bootcamper_url(host_port):
     """The URL handed to the Bootcamper: always built from the recorded ``host_port``."""
     return "http://localhost:%d" % host_port
@@ -517,6 +657,10 @@ def main(argv=None):
                          help="seconds to wait for the startup line in --log (default: 0)")
     confirm.add_argument("--timeout", type=float, default=5.0,
                          help="seconds the HTTP probe may take (default: 5)")
+    sub.add_parser(
+        "db-check",
+        help="print one verdict on the recorded PostgreSQL container (read-only: never "
+             "starts anything)")
     args = parser.parse_args(argv)
 
     if args.command == "container-name":
@@ -590,6 +734,10 @@ def main(argv=None):
                 % (host_port, nonce, answered or "(no server_nonce in the response)"))
             return code
         print(bootcamper_url(host_port))
+        return EXIT_OK
+
+    if args.command == "db-check":
+        print(db_check_line(*db_check()))
         return EXIT_OK
 
     parser.print_usage(sys.stderr)

@@ -63,6 +63,9 @@ When the bootcamper hits an error during this module:
 1. **SENZ error code** (INV-414; message contains `SENZ` + digits, e.g. `SENZ2027`): call
    `explain_error_code(error_code="<code>", version="current")` and include the explanation in the
    fix guidance. If it returns nothing, continue to step 2.
+   A `SENZ1001` while `docker_containers` records SDK setup's PostgreSQL container goes first to
+   [the database reachability check](../module-02-sdk-setup/SKILL.md#database-reachability-check) (INV-300), which says when
+   `explain_error_code` applies to it.
 2. **Known pitfalls** (port conflicts on 8080, database lock contention, MCP proxy connectivity):
    use `search_docs` to look up the symptom.
 3. **Timeouts:** Truth Set acquisition 30s, SDK/load per `phase1-visualization.md`, web service 10s
