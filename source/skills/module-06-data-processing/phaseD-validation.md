@@ -930,6 +930,14 @@ shortfall, 80–89% and <80% — pinned (INV-056) as a neutral lead and a number
 On the <80% branch and on the accuracy-shortfall branch, option 1 ends with *(recommended)*;
 nothing else in the question changes, the lead included.
 
+**After a round that changed nothing.** Before asking this question or the UAT-not-established
+question, run
+[the unchanged test](../module-07-query-visualize-discover/phase1-query-visualize.md#the-unchanged-test)
+with `module_6_phase_d`. On `unchanged <N>`, its statement and line take the place of the branch's
+"I recommend …" sentence where it has one, before the 👉, and on every branch that asks, option 1
+carries no *(recommended)* and option 2 carries it. On `changed` or `none`, each question reads as
+above.
+
 **Handling each answer (INV-284).** These entries serve the gate question and the
 UAT-not-established question alike.
 

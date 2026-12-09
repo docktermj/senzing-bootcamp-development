@@ -787,7 +787,9 @@ Then route on what the evidence shows:
 1. **Mapping-actionable** — near-misses concentrated on one match-key pattern that a mapping change
    would affect. Report it and give recommendations. Then, on a **Poor** verdict, offer the Module 5
    feedback loop below; on a **Marginal** verdict, ask [the Marginal question](#the-marginal-question)
-   below instead.
+   below instead. Before either question, run [the unchanged test](#the-unchanged-test) with
+   `module_7_step_3b`, and on `unchanged <N>` give its statement and line before the 👉. Neither
+   question gains a *(recommended)* marker, since neither carries one.
 2. **Not mapping-actionable** — the cause is a data characteristic. **Say plainly that remapping
    would not change it**, record the finding, and continue to **3c**. Two causes are common enough to
    name so they are recognized rather than rediscovered:
@@ -923,8 +925,8 @@ route is the same for both.
    to `"3b"` in one write. Then re-run step 3b in full on the reloaded data: the sampled entities,
    the quality summary and the verdict. ⛔ **(INV-284) That is a new state, NOT an INV-006
    repeat**, so present whichever branch the new indicators select. The return may be offered again,
-   with no cap, because each return measures a new state. At step 3b's checkpoint, record the new
-   indicators as `after` on the latest `module_7_query.quality_iterations` entry.
+   with no cap, because each return measures a new state. Before presenting the verdict, record the
+   new indicators as `after` on the latest `module_7_query.quality_iterations` entry.
 
    **On a Module 6 Phase D return**, clear `quality_iteration` and set `current_step` to `21` in one
    write. Then re-run Phase D in full on the reloaded data: steps 21–28, the match-key and how-state
@@ -943,6 +945,39 @@ route is the same for both.
 5. **The recap.** The offering module's own recap section records the iteration: Module 7's, as
    "Module completion" at the end of this file says, and Module 6's, as Phase D's "Module completion
    and transition to Module 7" says.
+
+<a id="the-unchanged-test"></a>
+
+**The unchanged test: did the last round change anything?** ⛔ **(INV-300) This is the one statement
+of the test, for both return points;** Module 6 Phase D's gate and this step's Poor and Marginal
+questions link here and do not restate it. Each gate reads only its own list, the one step 1's table
+names. A round is **unchanged** when its `after` equals its `before` on every field `before` holds,
+by exact equality, so a round that changed a few mapped records but none of those figures is
+unchanged. N counts the consecutive unchanged rounds at the end of the list, so the latest round
+decides. Each time either gate is about to ask, run this from the project root, with the gate's
+`return_to` value:
+
+```bash
+python3 "{{host.scripts_dir}}/quality_iteration_rounds.py" <return_to>
+```
+
+Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../bootcamp-onboarding/ground-rules.md#guide-run-blocks)).
+
+The helper is `{{host.scripts_dir}}/quality_iteration_rounds.py` (fallback
+`{{host.scripts_relative}}/quality_iteration_rounds.py` relative to this skill, INV-252). It only
+reads the progress file, and prints one line:
+
+- **`unchanged <N>`:** before the 👉, say first, as a statement, "The last N rounds didn't change
+  your results." ("The last round didn't change your results." when N is 1), then one line naming
+  what would have to change for another round to help: "Another round can only change them with
+  something new to work from: a different source or attribute, or adjusted expectations." Each gate
+  says what this does to its question's *(recommended)* marker.
+- **`changed` or `none`:** no statement. `none` covers no earlier round, a latest entry with no
+  `after`, and a missing or unreadable progress file. The gate reads as it does without this test.
+
+⛔ **(INV-284) The test changes what a gate recommends, never what it offers:** the question keeps
+its neutral lead and its two numbered options, no third option is added, and the return is still
+offered with no cap.
 
 Outcomes 2 and 3 of [the cause check](#the-cause-check) never reach this route, on either band
 (INV-264, above).
