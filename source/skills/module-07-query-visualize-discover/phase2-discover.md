@@ -113,6 +113,18 @@ unloaded file ([what `skipped` means](../module-04-data-collection/SKILL.md#mapp
    not anything about the Bootcamper's data, and suggest `{{host.invoke_bootcamp_feedback}}`. Adapt the
    demonstrations as above.
 
+<a id="relationship-total"></a>
+
+**Counting a total number of relationships.** One relationship can appear in the
+`RELATED_ENTITIES` of each of its two entities, so adding up every entity's relationships can count
+it twice. Whenever any output gives a total number of relationships (the console output, the
+Module 7 recap section, or `docs/bootcamp_data_discoveries.md`), count each unordered pair of
+entity IDs once, and call the unit "relationships", never "pairs" or "link-ends". A disclosed or
+discovered subtotal is counted the same way. The same data then gives the same total everywhere.
+A count per entity ("Entity 5678 has 3 relationships") and the checkpoint's K below are not totals
+and do not change. This is the one statement of the rule; the recap and the discoveries document
+link here rather than restate it (INV-300).
+
 **Checkpoint:** write step 4a to `config/bootcamp_progress.json` under
 `module_7_query.steps.4a`, using this structure:
 `{"status": "completed", "patterns_found": {"multi_record": N, "cross_source": M, "relationships": K}}`
