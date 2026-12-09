@@ -60,7 +60,10 @@ bootcamper through setup and into the numbered module skills, one guided step at
      resume from the last recorded module/step. (Full session-resume behavior is a later porting
      phase; for now, read `current_module`/`current_step` and continue from there.) Before
      continuing, check the feedback file for entries still reading `offer pending`, and follow
-     `feedback.md` → "Unanswered offer on resume", which owns that rule (INV-300).
+     `feedback.md` → "Unanswered offer on resume", which owns that rule (INV-300). Once they
+     accept, and before any engine call, when `docker_containers` records SDK setup's PostgreSQL
+     container, run [the database reachability check](../module-02-sdk-setup/SKILL.md#database-reachability-check),
+     stated once there (INV-300).
 
      **The resume offer's form.** State where the bootcamper left off as "Where you left off:
      {module name}, step {N}." When `current_step` is null, leave the step out: "Where you left

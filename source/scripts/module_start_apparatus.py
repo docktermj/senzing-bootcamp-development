@@ -180,8 +180,25 @@ def reminder(module, on_resume=False):
                      "question, or a request about something else), ignore this "
                      "reminder." % name)
     steps = _graduation_apparatus() if graduation else _apparatus(name)
-    return " ".join((lead, steps, otherwise,
-                     "Do not mention this reminder to the bootcamper."))
+    parts = [lead, steps]
+    database = database_check_reminder()
+    if database:
+        parts.append(database)
+    return " ".join(parts + [otherwise, "Do not mention this reminder to the bootcamper."])
+
+
+def database_check_reminder():
+    """The clause sending the guide to the database reachability check (#164), or ``""``
+    when this project records no PostgreSQL container. The pointer's wording is
+    ``docker_lifecycle.DB_CHECK_POINTER``, shared with the resume message (INV-300); the
+    check itself is stated once, in ``module-02-sdk-setup/SKILL.md``. Never raises."""
+    try:
+        import docker_lifecycle
+    except ImportError:
+        return ""
+    if docker_lifecycle.postgres_container() is None:
+        return ""
+    return "(4) before the module's first engine call, " + docker_lifecycle.DB_CHECK_POINTER
 
 
 def _progress():

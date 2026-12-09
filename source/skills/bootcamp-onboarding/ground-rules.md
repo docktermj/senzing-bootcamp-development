@@ -1629,6 +1629,10 @@ the 👉 protocol above).
   journey map shown afterwards marks every row `✅ done`, Bootcamp graduation included, and no
   row 🔄 or ⬜, so N equals M. `current_module` still reads `graduation` then, and it is not the
   current module.
+- **The database before engine work.** At every module start, when `docker_containers` in
+  `config/bootcamp_progress.json` records SDK setup's PostgreSQL container, run
+  [the database reachability check](../module-02-sdk-setup/SKILL.md#database-reachability-check)
+  before the module's first engine call. It is stated once, there (INV-300).
 - **Module selection drives the journey map.** The bootcamp is a sequence of named modules chosen
   in the **Bootcamp preparation** module (`../bootcamp-preparation/SKILL.md`): **Core** includes
   every module in order; **Customized** includes the required modules plus whichever optional

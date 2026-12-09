@@ -55,6 +55,9 @@ When the bootcamper hits an error during this module:
 1. **SENZ error code** (INV-414; message contains `SENZ` + digits, e.g. `SENZ2027`): call
    `explain_error_code(error_code="<code>", version="current")` and present the explanation and
    recommended fix. If it returns nothing, continue to step 2.
+   A `SENZ1001` while `docker_containers` records SDK setup's PostgreSQL container goes first to
+   [the database reachability check](#database-reachability-check) (INV-300), which says when
+   `explain_error_code` applies to it.
 2. Present the matching pitfall/fix for this module (full `common-pitfalls` reference is a
    later porting phase; for now, use `search_docs` to look up the symptom).
 3. If no match, use `search_docs` against the Troubleshooting-by-Symptom guidance and general
@@ -2332,22 +2335,56 @@ config with `sdk_guide(topic='configure', ...)` — never hand-construct
    PostgreSQL container created before this keeps its layout, since it is restarted, never
    recreated.
 
-   On a later resume, restart the recorded container with `<pg-runtime> start <pg-container>`
-   (which preserves the baked-in password) rather than a fresh `<pg-runtime> run`, where `<pg-runtime>`
-   is the `runtime` its `docker_containers` entry records (INV-195; an entry with no `runtime`
-   means `docker`). If that start fails because the recorded `host_port` is now in use, say so
-   and ask the Bootcamper: a published port cannot be changed on an existing container, and
-   recreating it is their call, never a silent fix.
+   <a id="database-reachability-check"></a>
+
+   **The database reachability check.** This is the one statement of what the guide does before
+   engine work on this recorded container (INV-300). Module start, resume, and a `SENZ1001` on
+   PostgreSQL in any module's Error Handling link here and restate none of it. Run it on the
+   host, from the project root, once item 3's ready check passes after this container is
+   created or restarted, at each module
+   start before the first engine call, on resume, and when an engine call fails with `SENZ1001`
+   while `docker_containers` records this container:
+
+   ```bash
+   python3 "{{host.scripts_dir}}/docker_lifecycle.py" db-check
+   # or, if {{host.plugin_root_var}} is unset: python3 {{host.scripts_fallback}}/docker_lifecycle.py db-check
+   ```
+
+   Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../bootcamp-onboarding/ground-rules.md#guide-run-blocks)).
+
+   ⛔ **(INV-349) The helper only reads.** It prints one line, the verdict first, then
+   `container=`, `runtime=` and `host_port=` (an entry with no `host_port` means `5432`), and it never starts, stops or removes anything. The guide acts
+   on the verdict:
+
+   | Verdict | What the guide does |
+   |---|---|
+   | `running-reachable` | Nothing to say. Go on. After a `SENZ1001`, the database is reachable, so that error now takes the module's Error Handling from `explain_error_code` on. |
+   | `stopped` | Restart it without asking, since it is the bootcamp's own recorded container (INV-101): say "Restarting the PostgreSQL container `<pg-container>`." in one line and restart the recorded container with `<pg-runtime> start <pg-container>`, where `<pg-runtime>` is the `runtime` its `docker_containers` entry records (INV-195; an entry with no `runtime` means `docker`), never a fresh `<pg-runtime> run`, which would lose the baked-in password. Wait with item 3's ready check below for up to 60 seconds, then run `db-check` again and act on its verdict. When the ready check never succeeds, say so in one line and stop the engine work. If the start fails because the recorded `host_port` is now in use, say so and ask the Bootcamper: a published port cannot be changed on an existing container, and recreating it is their call, never a silent fix. A visualization server that was running may need restarting too: say so, and restart nothing else. |
+   | `state-unknown` | The runtime (Apple `container`) has no verified `ps`, and the port does not answer. Act as for `stopped`. |
+   | `runtime-down` | The runtime does not answer. Follow [the container-runtime probe](#container-runtime-probe) (INV-463) for `<pg-runtime>`, then run `db-check` again. |
+   | `missing` | The recorded container is gone. Say so and ask the Bootcamper whether to recreate it with Option 1 here, under its recorded name and port; recreating is their call. |
+   | `running-port-closed` | The container runs, but its port does not reach the host. Say the runtime is not forwarding `127.0.0.1:<host_port>` to the container; never say the database is down. With `hint=colima` (Colima's default profile), explain that and offer to ask Colima's VM to forward the port again, and only after the Bootcamper says yes run `ssh -F ~/.colima/_lima/colima/ssh.config -f -N -L 127.0.0.1:<host_port>:127.0.0.1:<host_port> lima-colima`, then run `db-check` again. Without the hint (Docker Desktop, a Podman machine, another Colima profile), name the problem and ask the Bootcamper; run no fix of your own. |
+   | `bad-record` | The recorded `host_port` is not a TCP port. Say so and ask the Bootcamper. |
+   | `no-container` | No PostgreSQL container is recorded: nothing to do. |
+
+   The Senzing MCP server's `explain_error_code` for `SENZ1001` (server 1.48.6, 2026-12-09)
+   gives "Critical Database Error" and, first among its resolution steps, "Verify database is
+   running and accessible", which this check does for this container. The Colima forward is an
+   observation (Colima on macOS, 2026-12-09).
 
 2. Record the container for lifecycle tracking (INV-101): append it to `docker_containers` in
    `config/bootcamp_progress.json` — its `name` (`<pg-container>`), the `runtime` you actually used
    (`<pg-runtime>`: `docker`, `podman` or `container`, whichever created it), and `host_port`
    (`<host_port>`) — so that, whether or not a hook backs it on this assistant, `session-end.py`
-   stops it at close-out and `session-start.py` offers to restart it.
+   stops it at close-out and `session-start.py` sends the guide to
+   [the database reachability check](#database-reachability-check) on resume.
    An entry with no `host_port` means `5432`, the only port earlier projects used. From here on,
    `<pg-runtime>` is that recorded `runtime` (INV-195).
 3. Wait until the server is ready (poll `<pg-runtime> exec <pg-container> pg_isready -U senzing`).
    Without `-U` the check connects as `root`, and every poll logs `role "root" does not exist`.
+   That check runs inside the container, so it passes whether or not `<host_port>` reaches it
+   from the host. Then run [the database reachability check](#database-reachability-check),
+   which tests the host port the engine configuration uses.
 4. Apply the Senzing PostgreSQL schema DDL **before any SDK use** — the SDK does NOT auto-create it.
    ⛔ **(INV-080, INV-300) SQLite is no exception.** This step does not restate why: Step 7's
    SQLite branch above carries that rule and its three rungs once.
