@@ -114,8 +114,8 @@ def option_1(text):
     return region(text, OPTION_1, "**Option 2", "Option 1")
 
 
-HANDLING_1 = '- **"In a container (<runtime>, …)":**'
-HANDLING_2 = '- **"Install PostgreSQL locally":**'
+HANDLING_1 = '- **1, "In a container":**'
+HANDLING_2 = '- **2, "In a container":**'
 INSTALL_ANCHOR = '<a id="installing-a-container-runtime"></a>'
 INSTALL_LINK = "(#installing-a-container-runtime)"
 #: (runtime, platform, a command the row must carry, who runs it). #162.

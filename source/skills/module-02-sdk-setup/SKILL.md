@@ -962,6 +962,8 @@ Apple's `container`) is in one of three states:
    ⛔ **(INV-463) The guide never runs `sudo` or an installer that needs admin rights.** It installs
    a container runtime only from Step 7's PostgreSQL question, only after the Bootcamper's yes, and
    only by a command the [install table](#installing-a-container-runtime) marks guide-run.
+   Everywhere else (the SDK container's offer and Step 2) #110's rule holds unchanged: The guide
+   never runs `sudo` and never installs a container runtime.
 2. **After a start, probe that runtime again.** When the start command fails, times out, or the
    runtime still does not answer afterwards, say so in one line. The runtime then counts as stopped
    and not startable, and the step that offered it carries on without the container option.
@@ -2487,7 +2489,7 @@ is the production-style path. INV-037 is satisfied by any of these paths.
 **Handling each answer (INV-284).** Once the option's setup is finished, checkpoint step 7 and
 continue to Step 8.
 
-- **"In a container (<runtime>, …)":** the picked runtime is `<pg-runtime>`, whichever the SDK
+- **1, "In a container":** the picked runtime is `<pg-runtime>`, whichever the SDK
   container records; the PostgreSQL container records its own `runtime` (INV-195).
   - *Running:* **Option 1** above.
   - *Stopped, startable:* start its backend with the probe's start command, then probe again.
@@ -2499,9 +2501,12 @@ continue to Step 8.
   When a start or install fails, times out, or is declined, or the runtime still does not answer,
   say so in one line and ask this question again with every runtime's state refreshed; the runtime
   stays listed and selectable. Once it answers, **Option 1** above.
-- **"Install PostgreSQL locally":** **Option 2** above.
-- **"Use an existing PostgreSQL server":** **Option 3** above.
-- **"Switch to SQLite":** **Option 4** above, which rewrites `database_type` and runs the SQLite
+- **2, "In a container":** as answer 1, for the runtime on that line.
+- **3, "In a container":** as answer 1, for the runtime on that line. Off Apple silicon there is
+  no third container line, and answers 4 to 6 below are 3 to 5.
+- **4, "Install PostgreSQL locally":** **Option 2** above.
+- **5, "Use an existing PostgreSQL server":** **Option 3** above.
+- **6, "Switch to SQLite":** **Option 4** above, which rewrites `database_type` and runs the SQLite
   setup (on a `setup_detour`, as Option 4 says).
 
 ## Step 8: Create Engine Configuration
