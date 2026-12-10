@@ -7070,7 +7070,7 @@ already decided each needs no invariant of its own. -->
 - **Verification:** the verdict lines of the CI mirror (both test-suite legs, fpdf2 present and absent) and of `citations.py verify` (run after this entry was written) are in the PR. `lint-workflows` was not run locally, because it is a remote reusable workflow and no workflow file changed.
 - **Invariant answer:** this work ships one new rule and queues it for `/review-invariants` (INV-365). Nothing was registered here.
 
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off.** A quality-iteration gate never recommends repeating a round that changed nothing. The rules already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-480, registered by the maintainer 2026-12-10).** A quality-iteration gate never recommends repeating a round that changed nothing. The rules already shipping, quoted:
     - ⛔ **On `unchanged <N>`, its statement and line take the place of the branch's "I recommend …" sentence where it has one, before the 👉** — in `source/skills/module-06-data-processing/phaseD-validation.md` — **cite INV-NNN**
     - ⛔ **Before either question, run [the unchanged test](#the-unchanged-test) with `module_7_step_3b`, and on `unchanged <N>` give its statement and line before the 👉.** — in `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md` — **cite INV-NNN**
     - ⛔ **(INV-284) The test changes what a gate recommends, never what it offers:** — in `source/skills/module-07-query-visualize-discover/phase1-query-visualize.md` — **cite INV-NNN**
@@ -7100,14 +7100,14 @@ already decided each needs no invariant of its own. -->
   - ⚠️ **What the guard cannot establish:** that a live guide runs the check at each site, restarts without asking, or waits for a yes before the forward; nor that the forward fixes a real Colima VM.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify` (run after this entry was written); their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow and no workflow file changed. Not run on a real assistant.
 - **Invariant answer:** ships one new rule and touches one invariant already in force, so it queues a `DEFERRED INVARIANT` block and a `PROPOSED AMENDMENT` block for `/review-invariants` (INV-365). Nothing was registered here.
-- **PROPOSED AMENDMENT to INV-349 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-349 — applied 2026-12-10 by the maintainer.**
     - ⛔ **Never remove, stop, start or reuse a container that this project's `docker_containers` does not record.** — in `source/skills/module-02-sdk-setup/SKILL.md`
 
   INV-349 says "the helper issues no container command but the read-only `ps` probe". `db-check` also reads `docker context show` (for the Colima hint) and Apple `container`'s `container system status` (whether its service answers), both read-only, so the sentence is narrower than what ships. This change keeps INV-349's point as is: the helper starts nothing, and the restart a `stopped` verdict calls for is run by the guide. If the maintainer would rather the helper start the recorded container itself (the issue's wording), that is a different amendment and a code change; it is not made here.
 
   **INV-349** — (Amended 2026-12-09, #164: the helper's read-only container commands are `ps`, `docker context show` and `container system status`, the last two read by `db-check`. It still never starts, stops, removes or runs a container: the restart its `stopped` verdict calls for is run by the guide on the recorded container, never by the helper.)
   *(The id above is real, since INV-349 exists. Where the deferral below needs one, it is written as NNN deliberately; for the next free one, read it off `INVARIANTS.md`.)*
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT registered.** Before engine work on SDK setup's recorded PostgreSQL container, the guide checks it from the host with one read-only helper and acts on its verdict as one anchored statement says. The rules already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-481, registered by the maintainer 2026-12-10).** Before engine work on SDK setup's recorded PostgreSQL container, the guide checks it from the host with one read-only helper and acts on its verdict as one anchored statement says. The rules already shipping, quoted:
     - ⛔ **(INV-349) The helper only reads.** — in `source/skills/module-02-sdk-setup/SKILL.md` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ line and the "The database reachability check" paragraph in `source/skills/module-02-sdk-setup/SKILL.md`; the `db-check` section comment and `db_check()` docstring in `source/scripts/docker_lifecycle.py`; `database_check_reminder()` in `source/scripts/module_start_apparatus.py`; the "The database before engine work" bullet in `source/skills/bootcamp-onboarding/ground-rules.md`; and the module docstring of `tests/test_database_reachability_check.py`. **Checked, not a site:** the `SENZ1001` clauses and the resume link point at the anchor and carry no rule of their own.
@@ -7134,7 +7134,7 @@ already decided each needs no invariant of its own. -->
   - ⚠️ **What the guard cannot establish:** the reports came from the GitHub Copilot app; the run was in the CLI.
 - **Verification:** `tools.bootcamp_build check`, both CI legs on Python 3.11 and 3.12 (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no new invariant. It changes how one already in force is met on one assistant, so it queues a `PROPOSED AMENDMENT` to INV-054 for `/review-invariants` (INV-365). Nothing was registered here.
-- **PROPOSED AMENDMENT to INV-054 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-054 — applied 2026-12-10 by the maintainer.**
     - ⛔ **A message is the turn's final one only when it is the newest ``assistant.message`` since the last ``user.message`` and asks for no tool (#161).** — in `hosts/_shared/hook_adapter.py`
 
   INV-054 makes the hook silent whenever the final text is not decisive, and its 2026-11-06 note makes a `last_assistant_message` string decisive by itself. On Copilot that string is filled in by the adapter, not the assistant, so the note let an interim message through as decisive. The amendment says what the adapter may hand over as final, and records that an assistant which shows a stop block to the Bootcamper does not register the hook.
@@ -7158,10 +7158,25 @@ already decided each needs no invariant of its own. -->
   - ⚠️ **What the guard cannot establish:** that a live guide lists the states correctly, waits for a yes, or hands off what it must; nor that any install command works on a real host. None was run.
 - **Verification:** `tools.bootcamp_build check`, both CI legs on Python 3.11 and 3.12 (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no new invariant. It changes INV-463, already in force, so it queues a `PROPOSED AMENDMENT` to INV-463 for `/review-invariants` (INV-365). Nothing was registered here.
-- **PROPOSED AMENDMENT to INV-463 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-463 — applied 2026-12-10 by the maintainer.**
     - ⛔ **The guide never runs `sudo` or an installer that needs admin rights.** — in `source/skills/module-02-sdk-setup/SKILL.md`
 
   INV-463 says the guide "MUST NOT run `sudo` or install a container runtime", names `podman machine start` alone for Podman, has Step 7 ask again "without Option 1", and has the choice "never asked". #162 reverses #110's no-install decision for Step 7 only, so without the amendment the invariant contradicts the shipped text.
 
   **INV-463** — (Amended 2026-12-09, #162: in Step 7's PostgreSQL question the guide MUST list one numbered line per runtime that runs on the platform (Apple `container` on Apple silicon only), each with its state, and mark the rule-3 choice recommended rather than impose it; the SDK container's offer and Step 2 keep the original rule and never offer an absent runtime. A runtime that is not installed MAY be installed from the one table anchored `installing-a-container-runtime`: the guide MUST run only a row marked guide-run (needing no `sudo` or admin rights, today the macOS `brew` rows), only after the Bootcamper's yes, and MUST hand every other row to the Bootcamper and probe again when told it is done. `podman machine init` joins the closed list, run on the install's yes before a first `podman machine start`. A failed, declined or unfinished start or install MUST be reported in one line and the question asked again with every state refreshed, in place of "without Option 1". The guide still MUST NOT run `sudo` or an admin-rights installer. Enforced by `tests/test_container_runtime_probe_is_shared.py`.)
   *(The id above is real, since INV-463 exists, so no id is written as NNN deliberately here; for any new one, read it off `INVARIANTS.md`.)*
+
+## invariant-review-2026-12-10
+
+- **Commit:** uncommitted
+- **Reviewed:** 2026-12-10 (**Not a spec**: a dated record of one `/review-invariants` session)
+- **Registered:**
+  - **INV-480**, from `quality-iteration-gates-read-earlier-rounds` (#163). Cited in Module 6 Phase D's "After a round that changed nothing." paragraph, in Module 7 step 3b (the cause check's outcome 1, the `#the-unchanged-test` heading, and its ⛔ line), in `quality_iteration_rounds.py`'s docstring, and back from `tests/test_quality_iteration_unchanged_rounds.py`.
+  - **INV-481**, from `postgres-container-is-checked-from-the-host-before-engine-work` (#164). Cited in SDK setup's reachability-check paragraph and ⛔ line, `docker_lifecycle.py` (the `db-check` comment and `db_check()`), `module_start_apparatus.database_check_reminder()`, the `ground-rules.md` bullet, and back from `tests/test_database_reachability_check.py`.
+- **Amendments applied** (dated notes beneath the original; nothing rewritten):
+  - **INV-349** (#164): `db-check`'s read-only container commands.
+  - **INV-054** (#161): what the adapter may hand over as the final message, and Copilot registering no stop hook. `tests/test_host_payloads.py` now cites INV-054 back.
+  - **INV-463** (#162): Step 7 lists every runtime and may install a guide-run row after a yes.
+- **Held:** none. The four blocks already held were not re-offered.
+- **Remaining:** pending 0. `EXPECTED_PAIRS` re-derived by the extractor: 420 → 424.
+- **Invariant answer:** a review record mints ids and adds citations; it establishes no invariant of its own.

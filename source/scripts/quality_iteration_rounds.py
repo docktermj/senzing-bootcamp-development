@@ -12,6 +12,8 @@ consecutive unchanged rounds at the end of the list.
 
 It only reads the progress file. It never writes, and the gate's wording stays in the skill.
 
+INV-480: never recommend repeating a quality-iteration round that changed nothing.
+
 Usage::
 
     python3 quality_iteration_rounds.py module_6_phase_d|module_7_step_3b [--progress PATH]

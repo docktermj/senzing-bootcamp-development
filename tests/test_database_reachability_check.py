@@ -1,5 +1,9 @@
 """The recorded PostgreSQL container is checked from the host before engine work (#164).
 
+Enforces **INV-481**, registered by the maintainer 2026-12-10. ⚠️ It mocks every runtime call and
+**cannot** establish that a live guide runs the check at each site, restarts without asking or
+waits for the yes, nor what a real Colima VM does.
+
 Before #164 SDK setup checked its PostgreSQL container only from inside the container
 (`pg_isready` through `<pg-runtime> exec`) and only when it created it. Two failures followed on
 Docker under Colima: the host port was not forwarded, which `pg_isready` inside the container

@@ -1,6 +1,6 @@
 """SDK setup finds its container runtime with one shared probe, and Step 7 offers what it finds (#110).
 
-Enforces **INV-463**, registered by the maintainer 2026-12-04. ⚠️ It reads the shipped text and
+Enforces **INV-463**, registered by the maintainer 2026-12-04, and its #162 note, applied 2026-12-10. ⚠️ It reads the shipped text and
 **cannot** establish that a live guide probes, reads a state correctly or waits for agreement, nor
 what a real runtime does.
 

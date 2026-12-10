@@ -47,8 +47,9 @@ class CopilotCli(unittest.TestCase):
     def test_the_profile_names_every_event_the_capture_saw(self):
         """Every event the capture saw is mapped, unless the profile turns its canonical event off.
 
-        #161: Copilot shows a stop hook's block as a user turn, so the profile maps `stop` to
-        null on purpose. Only an explicit null excuses an event; a key that is missing is not.
+        #161, INV-054 (its 2026-12-09 note, applied 2026-12-10): Copilot shows a stop hook's block
+        as a user turn, so the profile maps `stop` to null on purpose. This reads the profile; it
+        cannot establish what a live Copilot shows. Only an explicit null excuses an event; a key that is missing is not.
         """
         events = self.profile["hooks"]["events"]
         named = set(events.values())

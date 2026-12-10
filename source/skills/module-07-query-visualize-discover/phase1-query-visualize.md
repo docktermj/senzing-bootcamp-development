@@ -787,7 +787,7 @@ Then route on what the evidence shows:
 1. **Mapping-actionable** — near-misses concentrated on one match-key pattern that a mapping change
    would affect. Report it and give recommendations. Then, on a **Poor** verdict, offer the Module 5
    feedback loop below; on a **Marginal** verdict, ask [the Marginal question](#the-marginal-question)
-   below instead. Before either question, run [the unchanged test](#the-unchanged-test) with
+   below instead. (INV-480) Before either question, run [the unchanged test](#the-unchanged-test) with
    `module_7_step_3b`, and on `unchanged <N>` give its statement and line before the 👉. Neither
    question gains a *(recommended)* marker, since neither carries one.
 2. **Not mapping-actionable** — the cause is a data characteristic. **Say plainly that remapping
@@ -948,7 +948,7 @@ route is the same for both.
 
 <a id="the-unchanged-test"></a>
 
-**The unchanged test: did the last round change anything?** ⛔ **(INV-300) This is the one statement
+**The unchanged test: did the last round change anything? (INV-480)** ⛔ **(INV-300) This is the one statement
 of the test, for both return points;** Module 6 Phase D's gate and this step's Poor and Marginal
 questions link here and do not restate it. Each gate reads only its own list, the one step 1's table
 names. A round is **unchanged** when its `after` equals its `before` on every field `before` holds,
@@ -975,7 +975,7 @@ reads the progress file, and prints one line:
 - **`changed` or `none`:** no statement. `none` covers no earlier round, a latest entry with no
   `after`, and a missing or unreadable progress file. The gate reads as it does without this test.
 
-⛔ **(INV-284) The test changes what a gate recommends, never what it offers:** the question keeps
+⛔ **(INV-284, INV-480) The test changes what a gate recommends, never what it offers:** the question keeps
 its neutral lead and its two numbered options, no third option is added, and the return is still
 offered with no cap.
 

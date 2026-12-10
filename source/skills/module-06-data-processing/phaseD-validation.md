@@ -935,7 +935,7 @@ question, run
 [the unchanged test](../module-07-query-visualize-discover/phase1-query-visualize.md#the-unchanged-test)
 with `module_6_phase_d`. On `unchanged <N>`, its statement and line take the place of the branch's
 "I recommend …" sentence where it has one, before the 👉, and on every branch that asks, option 1
-carries no *(recommended)* and option 2 carries it. On `changed` or `none`, each question reads as
+carries no *(recommended)* and option 2 carries it (INV-480). On `changed` or `none`, each question reads as
 above.
 
 **Handling each answer (INV-284).** These entries serve the gate question and the

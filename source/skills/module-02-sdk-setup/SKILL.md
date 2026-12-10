@@ -2377,7 +2377,7 @@ config with `sdk_guide(topic='configure', ...)` — never hand-construct
    <a id="database-reachability-check"></a>
 
    **The database reachability check.** This is the one statement of what the guide does before
-   engine work on this recorded container (INV-300). Module start, resume, and a `SENZ1001` on
+   engine work on this recorded container (INV-300, INV-481). Module start, resume, and a `SENZ1001` on
    PostgreSQL in any module's Error Handling link here and restate none of it. Run it on the
    host, from the project root, once item 3's ready check passes after this container is
    created or restarted, at each module
@@ -2391,7 +2391,7 @@ config with `sdk_guide(topic='configure', ...)` — never hand-construct
 
    Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../bootcamp-onboarding/ground-rules.md#guide-run-blocks)).
 
-   ⛔ **(INV-349) The helper only reads.** It prints one line, the verdict first, then
+   ⛔ **(INV-349, INV-481) The helper only reads.** It prints one line, the verdict first, then
    `container=`, `runtime=` and `host_port=` (an entry with no `host_port` means `5432`), and it never starts, stops or removes anything. The guide acts
    on the verdict:
 

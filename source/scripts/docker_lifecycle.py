@@ -67,7 +67,7 @@ before engine work on SDK setup's recorded PostgreSQL container:
 
     python3 "{{host.scripts_dir}}/docker_lifecycle.py" db-check
 
-``db-check`` prints ONE verdict line and exits 0: ``no-container``, ``runtime-down``,
+``db-check`` (INV-481) prints ONE verdict line and exits 0: ``no-container``, ``runtime-down``,
 ``missing``, ``stopped``, ``bad-record``, ``state-unknown``, ``running-port-closed`` (with ``hint=colima``
 when the runtime is ``docker`` on Colima's default profile) or ``running-reachable``. It
 issues only read-only queries (``ps``, ``context show``, ``system status``) and one TCP
@@ -566,7 +566,7 @@ def _on_colima_default():
 
 
 def db_check():
-    """Return ``(verdict, entry, host_port, hints)`` for the recorded PostgreSQL container.
+    """Return ``(verdict, entry, host_port, hints)`` for the recorded PostgreSQL container (INV-481).
 
     ``verdict`` is one of ``DB_VERDICTS``. ``entry`` is None and ``host_port`` None only
     for ``no-container``; ``host_port`` is the integer port, else the raw value when it is
