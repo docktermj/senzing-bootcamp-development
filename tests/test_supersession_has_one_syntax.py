@@ -83,6 +83,9 @@ REVIEWED_NOT_A_SUPERSESSION = {
     "INV-352": "its 2026-12-01 note (#99) supersedes clauses of INV-352 itself, not another invariant",
     "INV-065": "its 2026-12-01 note (#99) withdraws one of INV-065's own recap elements, not another invariant",
     "INV-195": "its 2026-12-02 note (#110), applied 2026-12-04, withdraws a sentence of INV-195's own #613 note, not another invariant",
+    "INV-054": "its 2026-12-09 note (#161), applied 2026-12-10, narrows its own 2026-11-06 note, not another invariant",
+    "INV-349": "its 2026-12-09 note (#164), applied 2026-12-10, widens its own read-only clause, not another invariant",
+    "INV-463": "its 2026-12-09 note (#162), applied 2026-12-10, replaces clauses of INV-463 itself for Step 7, not another invariant",
     # -- explicit NEGATIVES: the entry says it supersedes nothing, or is not superseded --
     "INV-107": "states 'Nothing here is superseded'",
     "INV-161": "forward pointer: 'nothing here is superseded'",

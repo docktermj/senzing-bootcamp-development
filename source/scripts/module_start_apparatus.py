@@ -188,7 +188,7 @@ def reminder(module, on_resume=False):
 
 
 def database_check_reminder():
-    """The clause sending the guide to the database reachability check (#164), or ``""``
+    """The clause sending the guide to the database reachability check (#164, INV-481), or ``""``
     when this project records no PostgreSQL container. The pointer's wording is
     ``docker_lifecycle.DB_CHECK_POINTER``, shared with the resume message (INV-300); the
     check itself is stated once, in ``module-02-sdk-setup/SKILL.md``. Never raises."""

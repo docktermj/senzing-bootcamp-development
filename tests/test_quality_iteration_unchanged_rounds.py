@@ -1,5 +1,8 @@
 """A quality-iteration gate must not recommend repeating a round that changed nothing (#163).
 
+Enforces **INV-480**, registered by the maintainer 2026-12-10. ⚠️ It reads the shipped text and runs
+the helper; it **cannot** establish that a live guide runs the helper or reads its line correctly.
+
 Data Processing's Phase D gate (UAT 100%, match accuracy 86%) sent a Bootcamper back through four
 remap-and-reload rounds. No round changed the figures the gate presented, and each time the gate
 offered "Iterate now" again, marked *(recommended)*, until the Bootcamper asked whether they were
