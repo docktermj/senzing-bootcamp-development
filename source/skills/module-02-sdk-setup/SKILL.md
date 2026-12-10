@@ -944,7 +944,9 @@ Apple's `container`) is in one of three states:
 1. ⛔ **(INV-463) Only a backend on this closed list is ever started by the guide, and only once the
    Bootcamper has agreed.** Each serves a runtime that is installed but stopped:
    - Colima, which serves `docker`: `colima start`.
-   - Podman's machine, which serves `podman`: `podman machine start`.
+   - Podman's machine, which serves `podman`: `podman machine start`. On macOS and Windows a fresh
+     Podman install has no machine yet, so `podman machine init` runs first, on the install's yes
+     ([installing a runtime](#installing-a-container-runtime)).
    - Apple `container`'s service: `container system start --enable-kernel-install`. Plain
      `container system start` stops on first use to ask whether to install a default kernel,
      which the guide cannot answer; the flag answers it. The kernel is a download, so the offer
@@ -957,7 +959,11 @@ Apple's `container`) is in one of three states:
    Any other stopped backend (a Linux daemon that needs `sudo`, OrbStack, Rancher Desktop, …) is
    not startable: say the daemon is not running and name what the Bootcamper should start (for
    example, `sudo systemctl start docker`), and leave starting it to them.
-   ⛔ **(INV-463) The guide never runs `sudo` and never installs a container runtime.**
+   ⛔ **(INV-463) The guide never runs `sudo` or an installer that needs admin rights.** It installs
+   a container runtime only from Step 7's PostgreSQL question, only after the Bootcamper's yes, and
+   only by a command the [install table](#installing-a-container-runtime) marks guide-run.
+   Everywhere else (the SDK container's offer and Step 2) #110's rule holds unchanged: The guide
+   never runs `sudo` and never installs a container runtime.
 2. **After a start, probe that runtime again.** When the start command fails, times out, or the
    runtime still does not answer afterwards, say so in one line. The runtime then counts as stopped
    and not startable, and the step that offered it carries on without the container option.
@@ -966,7 +972,8 @@ Apple's `container`) is in one of three states:
    answering runtime in the order `docker` → `podman` → `container`; when none answers, the first
    installed-but-stopped runtime with a startable backend, in the same order. When more than one
    answers, say in one line which was chosen and what else was found, e.g. "Using podman; Apple
-   container is also running." The choice is stated, never asked (INV-006).
+   container is also running." The choice is stated, never asked (INV-006), except in Step 7's
+   PostgreSQL question, which lists every runtime and marks this choice recommended (item 5).
 4. **The SDK container** (Step 2's "The SDK container's runtime"). Say in one line which runtime
    it will use. When the runtime chosen is stopped with a startable backend, offer to start it
    before Step 3, so Step 3's install runs without stopping:
@@ -978,8 +985,34 @@ Apple's `container`) is in one of three states:
    **No**, a failed start, or no runtime that answers or can be started: say in one line what is
    installed and what the Bootcamper needs to start, and that the SDK container is created once a
    runtime answers; probe again when they say it is running.
-5. **Step 7's PostgreSQL Option 1** carries the offer inside its own question, as that step
-   states, and starts the backend only when Option 1 is picked.
+5. **Step 7's PostgreSQL question** lists every runtime for this platform, each with its state
+   (running, installed but stopped, or not installed), and marks item 3's choice recommended. It
+   starts a backend only when that runtime is picked, and offers an install only for a runtime
+   that is not installed, as that step states. Item 4 and Step 2 never offer an absent runtime.
+
+<a id="installing-a-container-runtime"></a>
+
+**Installing a container runtime.** This is the one statement of what "install" means for each
+runtime (INV-300); Step 7 links it. Only Step 7's PostgreSQL question offers it. A **guide-run**
+row needs no `sudo` or admin rights: show its commands, ask, and run them only on a yes. A
+**handed-off** row needs `sudo` or admin rights: show its commands or link for the Bootcamper to
+run in their own terminal, and probe again when they say it is done. No row has been run by the
+maintainer; every command is unverified.
+
+| Runtime | Platform | Install | Who runs it |
+|---|---|---|---|
+| Docker | macOS | `brew install docker colima`, then `colima start` (no Docker Desktop) | guide-run |
+| Docker | Windows | `winget install -e --id Docker.DockerDesktop` (asks for admin elevation) | handed-off |
+| Docker | Linux | Docker Engine from the distribution's package or <https://docs.docker.com/engine/install/> (needs `sudo`) | handed-off |
+| Podman | macOS | `brew install podman`, then `podman machine init` and `podman machine start` | guide-run |
+| Podman | Windows | `winget install -e --id RedHat.Podman`, then `podman machine init` and `podman machine start` (the installer may ask for admin elevation) | handed-off |
+| Podman | Linux | the distribution's `podman` package, e.g. `sudo apt install podman` or `sudo dnf install podman` | handed-off |
+| Apple `container` | macOS on Apple silicon only | Apple's signed `.pkg` from <https://github.com/apple/container/releases>, then `container system start --enable-kernel-install` | handed-off (the `.pkg` needs admin rights) |
+
+After any install, probe again. A runtime now installed but stopped follows rule 1's start (after
+a guide-run install, on the same yes); one that answers is used. When the Bootcamper declines, a
+command fails, or a handed-off install is reported done but the probe still finds it absent, say
+so in one line and ask Step 7's question again with every state refreshed.
 
 <a id="container-naming"></a>
 
@@ -2255,26 +2288,32 @@ This is INV-200-compatible, not in tension with it: the file still lives **insid
 what Step 8a closes. `SENZ1001 (14: unable to open database file)` means rung 2 has **not** been
 done; do not diagnose it as a permissions or path problem.
 
-**For PostgreSQL** (production): first choose HOW to run it. Find the runtime with
+**For PostgreSQL** (production): first choose HOW to run it. Probe every runtime with
 [the container-runtime probe](#container-runtime-probe) (INV-463) in Step 3, its choice among several
-included. When a runtime answers, or the one chosen is stopped with a backend the probe can start,
-offer the container option **first and recommended** — a real, production-style PostgreSQL with
-no system-wide install or admin rights, easy to tear down. Option 1 names the runtime as
-`<runtime>`. When the runtime chosen is stopped with a startable backend, `<runtime>` is
-"`<backend>`, which I'll start first", and for Apple `container` it adds that its first start
-downloads a Linux kernel. Pin this 👉 question verbatim (neutral lead + numbered list,
-INV-051/INV-056):
+included. The question lists one container line per runtime that runs on this platform, in the
+order `docker` → `podman` → `container`: Docker and Podman everywhere, Apple `container` only on
+macOS on Apple silicon (`uname -m` prints `arm64`). The probe's choice comes first and is marked
+recommended — a real, production-style PostgreSQL with no system-wide install or admin rights,
+easy to tear down. When nothing answers and nothing can be started, none is marked. Each line
+names its runtime as `<runtime>` and its state as `<state>`: "running"; "installed but stopped,
+`<backend>`, which I'll start first" (for Apple `container` adding that its first start downloads a
+Linux kernel); "installed but stopped; you start it" for a backend not on the closed list; or "not
+installed; I'll show the install steps". The container lines are numbered first, then the three
+options below them continue the numbering. Pin this 👉 question verbatim (neutral lead + numbered
+list, INV-051/INV-056):
 
 👉 **How would you like to run PostgreSQL? Reply with a number:**
 
-1. **In a container (<runtime>)** — recommended when a container runtime is available; self-contained and production-style.
-2. **Install PostgreSQL locally.**
-3. **Use an existing PostgreSQL server.**
-4. **Switch to SQLite** (the bootcamp default).
+1. **In a container (<runtime>, <state>)** — recommended; self-contained and production-style.
+2. **In a container (<runtime>, <state>)**
+3. **In a container (<runtime>, <state>)**
+4. **Install PostgreSQL locally.**
+5. **Use an existing PostgreSQL server.**
+6. **Switch to SQLite** (the bootcamp default).
 
-*(Internal: end the turn on this question and wait.)* When no runtime is found, or only a stopped
-one the probe cannot start, omit option 1 and say why in one line, naming what is installed and
-what to start.
+*(Internal: end the turn on this question and wait.)* Off Apple silicon the list has two container
+lines and the rest renumber. "Option 1" to "Option 4" below name the setup sections, not reply
+numbers.
 
 **MCP-first (INV-080):** confirm the current PostgreSQL connection-URL format, the schema-DDL path,
 and the engine-config wiring from the Senzing MCP server at runtime — do not treat the values below
@@ -2450,13 +2489,24 @@ is the production-style path. INV-037 is satisfied by any of these paths.
 **Handling each answer (INV-284).** Once the option's setup is finished, checkpoint step 7 and
 continue to Step 8.
 
-- **1, "In a container":** when the probe chose a stopped runtime, start its backend first with
-  the probe's start command, then probe again. When the start fails, times out, or the runtime
-  still does not answer, say so in one line and ask this question again without Option 1.
-  Otherwise, or once it answers, **Option 1** above.
-- **2, "Install PostgreSQL locally":** **Option 2** above.
-- **3, "Use an existing PostgreSQL server":** **Option 3** above.
-- **4, "Switch to SQLite":** **Option 4** above, which rewrites `database_type` and runs the SQLite
+- **1, "In a container":** the picked runtime is `<pg-runtime>`, whichever the SDK
+  container records; the PostgreSQL container records its own `runtime` (INV-195).
+  - *Running:* **Option 1** above.
+  - *Stopped, startable:* start its backend with the probe's start command, then probe again.
+  - *Stopped, not startable:* name what the Bootcamper should start, and probe again when they say
+    it is running.
+  - *Not installed:* follow [installing a container runtime](#installing-a-container-runtime) for
+    this runtime and platform.
+
+  When a start or install fails, times out, or is declined, or the runtime still does not answer,
+  say so in one line and ask this question again with every runtime's state refreshed; the runtime
+  stays listed and selectable. Once it answers, **Option 1** above.
+- **2, "In a container":** as answer 1, for the runtime on that line.
+- **3, "In a container":** as answer 1, for the runtime on that line. Off Apple silicon there is
+  no third container line, and answers 4 to 6 below are 3 to 5.
+- **4, "Install PostgreSQL locally":** **Option 2** above.
+- **5, "Use an existing PostgreSQL server":** **Option 3** above.
+- **6, "Switch to SQLite":** **Option 4** above, which rewrites `database_type` and runs the SQLite
   setup (on a `setup_detour`, as Option 4 says).
 
 ## Step 8: Create Engine Configuration
