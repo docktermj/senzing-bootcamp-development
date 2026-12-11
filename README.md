@@ -1,7 +1,7 @@
 # Senzing Agentic AI Bootcamp: development
 
 This repository is where the Senzing Agentic AI Bootcamp is developed for every AI assistant
-it runs in: Claude, GitHub Copilot, Kiro, ChatGPT and Gemini.
+it runs in: Claude, GitHub Copilot, Kiro, ChatGPT and Google Antigravity.
 Bootcampers install from the public repository, [Senzing/bootcamp].
 
 ## One source, every assistant

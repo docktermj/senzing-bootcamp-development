@@ -12,6 +12,12 @@ the version, this file and the tag are written together on purpose.
 > first created. They were not authored at release time, so they list commit subjects
 > rather than curated release notes.
 
+## [Unreleased]
+
+### refactor
+
+- refactor(hosts): rename the Gemini host to Google Antigravity; the host id and the install page URL change from gemini to antigravity, and the old gemini URL no longer exists
+
 ## [0.7.0] - 2026-10-15
 
 ### docs

@@ -318,7 +318,7 @@ class TheCaptureStepFallsBackToTheSnapshot(unittest.TestCase):
 
     def test_the_text_names_no_assistant(self):
         self.assertIsNone(
-            re.search(r"(?i)\b(claude|copilot|kiro|chatgpt|gemini)\b", self.block),
+            re.search(r"(?i)\b(claude|copilot|kiro|chatgpt|antigravity)\b", self.block),
             "source text names no assistant; use a host value where assistants differ",
         )
 

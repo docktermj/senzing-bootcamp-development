@@ -49,7 +49,7 @@ from test_bootcamp_build_emit import Workspace
 from tools.bootcamp_build.emit import READ_CUT_CHARACTERS, READ_TO_THE_END_NOTE, TEXT_SUFFIXES
 from tools.bootcamp_build.model import HOSTS_DIR, SOURCE_DIR, host_ids, load_host
 
-HOSTS = ("claude", "copilot", "kiro", "chatgpt", "gemini")
+HOSTS = ("claude", "copilot", "kiro", "chatgpt", "antigravity")
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
 #: What the instruction must say, with whitespace collapsed.
 PARTS = (

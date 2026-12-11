@@ -81,7 +81,7 @@ it is never promoted.
   was given, or the destination does not exist, is not a git repo, or its `origin` is not
   `Senzing/bootcamp`, ask for it rather than promoting somewhere uncertain. The promotion
   refuses each of these, and guessing a destination is how a release lands in the wrong tree.
-- The Gemini package installs in Antigravity from a local clone of the public repository, so
-  it needs nothing beyond `plugins/gemini/senzing-bootcamp/`.
+- The Antigravity package installs in Antigravity from a local clone of the public repository, so
+  it needs nothing beyond `plugins/antigravity/senzing-bootcamp/`.
 - After the pull request merges, check that GitHub Pages built:
   `gh api repos/Senzing/bootcamp/pages/builds/latest`, then the live pages.
