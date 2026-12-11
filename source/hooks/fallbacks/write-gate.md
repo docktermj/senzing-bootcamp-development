@@ -1,9 +1,9 @@
 ## Keep files in the project, and secrets out of them
 
-<!-- host:only chatgpt, claude, copilot, gemini, kiro -->
+<!-- host:only chatgpt, claude, copilot, antigravity, kiro -->
 When it runs, a hook checks a write before it happens, but it may not run here.
 <!-- host:end -->
-<!-- host:except chatgpt, claude, copilot, gemini, kiro -->
+<!-- host:except chatgpt, claude, copilot, antigravity, kiro -->
 Nothing checks a write before it happens.
 <!-- host:end -->
 So check every write yourself, every time:

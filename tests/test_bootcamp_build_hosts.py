@@ -42,7 +42,7 @@ from tools.bootcamp_build.model import (  # noqa: E402
 from tools.bootcamp_build.render import render_text  # noqa: E402
 from tools.bootcamp_build.validate import skill_problems  # noqa: E402
 
-EXPECTED_HOSTS = ["chatgpt", "claude", "copilot", "gemini", "kiro"]
+EXPECTED_HOSTS = ["antigravity", "chatgpt", "claude", "copilot", "kiro"]
 MCP_FILES = (".mcp.json", "mcp.json", "mcp_config.json")
 HOOK_FILES = ("hooks/hooks.json", "com.github.copilot/hooks/hooks.json", "hooks.json")
 INSTALLER = "install_hooks.py"

@@ -67,7 +67,7 @@ Feedback is usually a series of `## Improvement: <title>` blocks with subsection
 (**What happened**, **Why it matters**, **Suggested fix**, **Context when
 reported**), plus **Date**, **Module**, **Priority**, and **Source** lines. The context
 block's **AI assistant** line names the assistant the bootcamper ran (Claude, GitHub Copilot,
-Kiro, ChatGPT or Gemini) and is read in Step 6. An entry written before 2026-11-14 has no such
+Kiro, ChatGPT or Google Antigravity) and is read in Step 6. An entry written before 2026-11-14 has no such
 line; it came from the Claude plugin unless the file name says otherwise. Handle
 free-form prose too — bootcampers do not always follow the template.
 
@@ -212,7 +212,7 @@ For every parsed item:
    - **Unknown:** the entry names no assistant and the evidence does not settle it. Say so.
    Put the verdict in the issue's Source section, and label the issue `assistant:<id>`
    (`assistant:claude`, `assistant:copilot`, `assistant:kiro`, `assistant:chatgpt`,
-   `assistant:gemini`) only when it affects that one assistant. ⛔ A report from one assistant is
+   `assistant:antigravity`) only when it affects that one assistant. ⛔ A report from one assistant is
    not evidence the defect is limited to it: most are not.
 2. **Confirm the root cause in the codebase**, don't just restate the report. Open the code the feedback implicates — `source/hooks/`, `scripts/`, `skills/`, `commands/` — and verify what actually causes the symptom. Cite `file:line`. If you cannot confirm it, label the root cause "Unverified — needs investigation" rather than asserting one.
 3. **Reconcile the code against what Step 5 returned.** Where the plugin's text or code states a Senzing fact the server now answers differently, the plugin is the defect — even when the entry blamed the server, and even when the plugin's claim was correct when written. Check both directions: text the server contradicts, *and* a workaround the plugin still carries for a defect the server has since fixed.

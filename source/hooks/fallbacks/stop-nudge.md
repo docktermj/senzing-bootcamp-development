@@ -1,9 +1,9 @@
 ## End the turn on one question
 
-<!-- host:only chatgpt, claude, gemini -->
+<!-- host:only chatgpt, claude, antigravity -->
 When it runs, a hook re-opens a turn that ends without its question, but it may not run here.
 <!-- host:end -->
-<!-- host:except chatgpt, claude, gemini -->
+<!-- host:except chatgpt, claude, antigravity -->
 Nothing re-opens a turn that ends without its question.
 <!-- host:end -->
 So check before you finish: a turn that expects an answer ends with exactly one 👉 question, as

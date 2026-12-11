@@ -72,7 +72,7 @@ REPLACEMENT = "�"
 BOTH = "it said “done" + QUOTE + " " + POINTER
 
 #: The packages that run the hooks through the adapter.
-ADAPTED_HOSTS = ("copilot", "chatgpt", "gemini", "kiro")
+ADAPTED_HOSTS = ("copilot", "chatgpt", "antigravity", "kiro")
 
 OPT_OUT_ENV = "SENZING_BOOTCAMP_DISABLE_STOP_NUDGE"
 DEBUG_ENV = "SENZING_BOOTCAMP_HOOK_DEBUG"

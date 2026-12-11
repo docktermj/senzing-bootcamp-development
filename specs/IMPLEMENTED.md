@@ -7205,3 +7205,28 @@ already decided each needs no invariant of its own. -->
   - ⚠️ **What the guard cannot establish:** that a live guide renders the URL as text, or how any assistant's chat displays a code span or a link. No real assistant was run.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no invariant (INV-309). The issue scopes a new invariant out; the change applies INV-211, INV-387 and INV-300 at a new site, and the guard enforces those registered rules and states no new one. Nothing was registered here.
+
+## rename-the-gemini-host-to-google-antigravity
+
+- **Implemented:** 2026-12-11 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #177, spec revision 2)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/gemini/` moved to `hosts/antigravity/` (`host.json`: `id`, `name`, `vars.product`, `vars.assistant`, `site.name`; the four fragments), `tools/bootcamp_build/neutrality.json`, the other hosts' `foreign_terms`, `source/hooks/fallbacks/` host lists, `README.md`, `docs/effort-mechanisms.md`, `docs/manual-testing.md` (new "Antigravity CLI" section), `CHANGELOG.md` (unreleased entry), `.claude/CLAUDE.md`, `.claude/skills/feedback-to-issues/` and `.claude/skills/propagate-to-public/SKILL.md`, eleven existing tests, `tests/test_retired_host_name_stays_retired.py` (new), `specs/IMPLEMENTED.md` (this entry)
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-11 by reading the diff: it renames a plugin host id and the name a person reads for one assistant, and states nothing about Senzing, the SDK or the MCP server.
+- **Approach:** raced (Phase 5b), approved at Gate 1. Approach A, a mechanical and complete rename, won over B, which derives the test host lists from the registry but drops `gemini` from the `RETIRED` pattern in `tests/test_bootcamp_build_site.py`. Comment 3 on the issue has the table.
+- **Summary:** The Gemini package is now built under the host id `antigravity` and called "Google Antigravity" wherever a person reads it. "Gemini" stays only for the model family (`model_capable`, a model id in a test) and for Gemini CLI as Antigravity's predecessor. The built output and the site have no `gemini` path, and `hub.senzing.com/bootcamp/gemini/` stops existing at the next promotion, with no redirect. `CHANGELOG.md`'s unreleased entry says so. `tests/test_retired_host_name_stays_retired.py` (3 tests) fails on a `gemini` host id or path and on any mention outside an allow-list of the model family, Gemini CLI history and the retired plugin-URL pattern.
+  - Nothing under `specs/` changed except this entry. Historical "Gemini" text there is #181.
+  - **Where the change departs from the issue:** none. The issue's revision 2 scopes `specs/` out, which is what ran.
+  - ⚠️ **What the guard cannot establish:** that the Antigravity CLI behaves as the new manual-testing section says. No real assistant was run and `hosts/antigravity/checks.json` records none.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** ships no new invariant of its own, but touches one rule that has no id, so it queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-365). No registered invariant's rule wording names the old host, so no `PROPOSED AMENDMENT` is needed. Nothing was registered here.
+- **DEFERRED INVARIANT (awaiting the maintainer's sign-off; NOT registered).** A report from one assistant is not evidence a defect is limited to that assistant, so `feedback-to-issues` labels an issue `assistant:<id>` only when it affects that one assistant. This change only renames the label `assistant:gemini` to `assistant:antigravity` in the rule's list; the rule's wording is unchanged. The rule already shipping, quoted:
+    - `assistant:antigravity`) only when it affects that one assistant. ⛔ **A report from one assistant is not evidence the defect is limited to it: most are not.** — in `.claude/skills/feedback-to-issues/SKILL.md` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the ⛔ line in "Step 6" of `.claude/skills/feedback-to-issues/SKILL.md` (the label list ends `assistant:antigravity`).
+
+  **Why it is not an existing invariant:** no registered invariant says a single-assistant report is not evidence of a single-assistant defect, or that the `assistant:<id>` label is reserved for a defect that affects that one assistant. The host-neutrality rules govern text in `source/`, not how this maintainer skill labels issues.
+
+  The drafted wording:
+
+  **INV-NNN** — When `feedback-to-issues` triages a report from one assistant, it MUST NOT take the report as evidence that the defect is limited to that assistant: it labels the issue `assistant:<id>` only when the defect affects that one assistant, and defaults to "every assistant" when the source is a shared file.
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*

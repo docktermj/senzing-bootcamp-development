@@ -1,9 +1,9 @@
 {
-  "id": "gemini",
-  "name": "Gemini",
+  "id": "antigravity",
+  "name": "Google Antigravity",
   "package_format": "antigravity-plugin",
   "vars": {
-    "product": "Antigravity",
+    "product": "Google Antigravity",
     "plugin_root": "${PLUGIN_ROOT}",
     "plugin_root_var": "PLUGIN_ROOT",
     "scripts_dir": "${PLUGIN_ROOT}/scripts",
@@ -18,7 +18,7 @@
     "invoke_graduate": "\"Graduate\"",
     "invoke_package_bootcamp": "\"Back up the bootcamp\"",
     "invoke_package_bootcamp_in_string": "'Back up the bootcamp'",
-    "assistant": "Gemini",
+    "assistant": "Google Antigravity",
     "scripts_relative": "../../scripts",
     "docs_relative": "../../docs",
     "model_capable": "a high-capability Gemini model",
@@ -91,7 +91,7 @@
   ],
   "site": {
     "order": 5,
-    "name": "Gemini",
+    "name": "Google Antigravity",
     "kind": "Antigravity plugin",
     "plan": "Google AI Pro",
     "plan_url": "https://antigravity.google/pricing",

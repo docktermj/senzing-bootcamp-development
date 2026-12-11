@@ -8,7 +8,7 @@ in `.claude/settings.json`.
 ## One source, every assistant
 
 The bootcamp is written once, in `source/`, and built into a package for each AI assistant
-(Claude, GitHub Copilot, Kiro, ChatGPT, Gemini). `README.md` explains the layout.
+(Claude, GitHub Copilot, Kiro, ChatGPT, Google Antigravity). `README.md` explains the layout.
 
 - **Change the bootcamp in `source/`, never in `dist/`.** `dist/` is generated and ignored.
 - **A change must work on every assistant.** Text in `source/` names no assistant. Where

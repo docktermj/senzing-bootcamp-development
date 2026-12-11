@@ -423,7 +423,7 @@ class TheModelExampleHoldsNoModelId(unittest.TestCase):
     def test_the_profiles_name_every_assistant(self):
         """A liveness check on the word list the scan is built from."""
         words = assistant_words()
-        for word in ("claude", "copilot", "kiro", "gemini", "chatgpt", "opus"):
+        for word in ("claude", "copilot", "kiro", "antigravity", "chatgpt", "opus"):
             self.assertIn(word, words)
 
     def test_a_model_id_is_reported(self):

@@ -23,7 +23,7 @@ Terms used here:
 | GitHub Copilot | None found. Skill frontmatter has no effort key, and no hook output carries one. | **Documented, not confirmed.** An agent file's `reasoningEffort` is documented; in the live check the helper agent ran at the session's effort instead. | Not measured. Automatic modes are documented to route "along natural cache boundaries". | Live, Copilot CLI 1.0.112, 2026-11-16 |
 | Kiro | None found. Skills, Powers and custom agents have no effort field. | None a package can use. Only a workflow step can set effort, a workflow needs the bootcamper's approval before it runs, and a Power is not documented to ship one. | Not documented for an effort change. A model handoff compacts the conversation. | Documentation only |
 | ChatGPT (Codex) | None found. Skills have no effort field, and hook output cannot change a request. | **Documented.** A custom agent file sets `model_reasoning_effort` for that agent. Whether a plugin can ship one is not documented. | Not documented by Codex. An open community report says a new effort level loses the cache. | Documentation only |
-| Gemini (Antigravity) | None found. Effort is a model variant chosen by the bootcamper. | **Model tier only.** A plugin agent's `model` takes a tier; there is no effort key. | Not documented. | Documentation only |
+| Google Antigravity | None found. Effort is a model variant chosen by the bootcamper. | **Model tier only.** A plugin agent's `model` takes a tier; there is no effort key. | Not documented. | Documentation only |
 
 ## What the live checks showed
 
@@ -73,7 +73,7 @@ mode.
 - **GitHub Copilot.** Auto picks the model. Copilot Fusion is documented to pick "the right level
   of reasoning effort" as well. Hook input carries no model or effort field.
 - **Kiro.** Auto routes between models. Whether it picks effort is not documented.
-- **Gemini (Antigravity).** Orchestrator pairs two models and has a fixed thinking level.
+- **Google Antigravity.** Orchestrator pairs two models and has a fixed thinking level.
 - **Claude and ChatGPT (Codex).** No automatic effort mode is documented.
 
 ## What was not verified
@@ -82,7 +82,7 @@ mode.
   documentation says an effort change loses the cache.
 - Why Copilot did not apply the agent's declared effort, and what a manual model or effort switch
   does to Copilot's cache.
-- Everything about Kiro, ChatGPT (Codex) and Gemini (Antigravity): those rows come from
+- Everything about Kiro, ChatGPT (Codex) and Google Antigravity: those rows come from
   documentation read through a summarizing fetch, so their quoted wording may be inexact.
 - Whether a Codex plugin can ship a custom agent, and whether Antigravity's helper agents inherit
   the session's effort.
@@ -127,7 +127,7 @@ on 2026-11-16 for the reason in item 2.
   <https://learn.chatgpt.com/docs/agent-configuration/subagents.md>,
   <https://learn.chatgpt.com/docs/build-skills.md>, <https://learn.chatgpt.com/docs/hooks.md>,
   <https://github.com/openai/codex/issues/42996>
-- Gemini (Antigravity): <https://antigravity.google/docs/models.md>,
+- Google Antigravity: <https://antigravity.google/docs/models.md>,
   <https://antigravity.google/docs/cli/commands/effort.md>,
   <https://antigravity.google/docs/build-plugins.md>, <https://antigravity.google/docs/subagents.md>,
   <https://antigravity.google/docs/hooks.md>

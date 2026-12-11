@@ -4,7 +4,7 @@ How to test **this repository's local build** of the bootcamp by hand, in each A
 starting from a clean environment every time. Use it to try a change before a release, and to
 record a real run in `hosts/<assistant>/checks.json`.
 
-The guide covers six surfaces. A surface is one way of running an assistant: its desktop app
+The guide covers seven surfaces. A surface is one way of running an assistant: its desktop app
 or its CLI.
 
 | Assistant | Surface | Section |
@@ -15,8 +15,9 @@ or its CLI.
 | GitHub Copilot | Copilot CLI | [Copilot CLI](#copilot-cli) |
 | GitHub Copilot | GitHub Copilot desktop app | [GitHub Copilot desktop app](#github-copilot-desktop-app) |
 | ChatGPT | ChatGPT/Codex desktop app | [ChatGPT/Codex desktop app](#chatgptcodex-desktop-app) |
+| Google Antigravity | Antigravity CLI | [Antigravity CLI](#antigravity-cli) |
 
-Not covered: the Codex CLI, Gemini, and Copilot in VS Code.
+Not covered: the Codex CLI and Copilot in VS Code.
 
 ## Three rules for every run
 
@@ -33,6 +34,7 @@ Not covered: the Codex CLI, Gemini, and Copilot in VS Code.
    | Claude | `.claude-plugin/marketplace.json` (marketplace `senzing-bootcamp`) | `dist/plugins/claude/senzing-bootcamp` |
    | GitHub Copilot | `.github/plugin/marketplace.json` (marketplace `senzing-bootcamp`) | `dist/plugins/copilot/senzing-bootcamp` |
    | ChatGPT/Codex | `.agents/plugins/marketplace.json` (marketplace `senzing`) | `dist/plugins/chatgpt/senzing-bootcamp` |
+   | Google Antigravity | none: a plugin is installed from its folder | `dist/plugins/antigravity/senzing-bootcamp` |
    | Kiro | none: a Power is installed from its folder | `dist/plugins/kiro/senzing-bootcamp` |
 
 3. **Start clean.** Each run uses a new, empty, numbered folder, and only one copy of the
@@ -223,6 +225,34 @@ record that in the run's notes; there is no tested fallback yet.
 
 For reference, the published steps are on the
 [ChatGPT install page](https://hub.senzing.com/senzing-bootcamp-chatgpt-plugin).
+
+## Antigravity CLI
+
+The Antigravity CLI is the `agy` command.
+
+1. Make sure the published plugin is not installed, and remove any earlier local install:
+
+    ```console
+    agy plugin list
+    ```
+
+1. Start the Antigravity CLI in a new folder, on the built package only:
+
+    ```console
+    mkdir -p ~/tmp/test-antigravity-plugin-${TEST_NUMBER}
+    cd       ~/tmp/test-antigravity-plugin-${TEST_NUMBER}
+    agy plugin install "$DEV/dist/plugins/antigravity/senzing-bootcamp"
+    agy plugin list
+    agy
+    ```
+
+1. Go to [Each run](#each-run).
+
+*Unverified:* the bootcamp has never been run in the Antigravity CLI from this guide; record
+anything the CLI refuses in the run's notes.
+
+For reference, the published steps are on the
+[Antigravity install page](https://hub.senzing.com/bootcamp/antigravity/).
 
 ## Each run
 
