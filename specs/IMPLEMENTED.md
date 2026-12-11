@@ -36,6 +36,16 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## antigravity-hook-tools-use-current-names
+
+- **Implemented:** 2026-12-11
+- **Issue:** #179 (part of #176)
+- **Files changed:** `hosts/gemini/host.json`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-11 by reading the diff: it changes which Antigravity tool names the Antigravity profile's `hooks.tools` gives, and states nothing about Senzing, the SDK or the MCP server. Server `sz-mcp-coworker` 1.50.0 via `get_capabilities`. No absence claim is made, so no `owner-checked:` is owed. Nothing goes upstream.
+- **Summary:** Antigravity has retired the tool names `write_to_file` and `replace_file_content`, so the Antigravity profile's `hooks.tools` now gives `write` = `write_file` and `edit` = `edit_file` (`shell` stays `run_command`). The hooks already fired before the change: the profile sets `"matchers": false`, so the built `hooks.json` matches `.*`, and the adapter's `options.adapter.tool_categories` already mapped `write_file` and `edit_file`. The change reaches the build only as `host_tools` in the package's `bootcamp_host.json`, which `tests/test_hooks_under_a_legacy_code_page.py` reads to fake a write call, so that test now exercises `write_file`. `tool_categories` keeps `write_to_file`, `replace_file_content` and `multi_replace_file_content`, so the adapter still classifies older Antigravity builds. Acceptance criteria: a fresh build of the Antigravity package gives `host_tools` = `{"write": "write_file", "edit": "edit_file", "shell": "run_command"}`, and `tool_categories` still maps the three retired names; `python3 -m tools.bootcamp_build check` and the full suite pass. No new test, as spec revision 1 of the issue dropped that item; the existing legacy-code-page test covers the new names through the adapter.
+- **Invariant:** establishes no invariant. The change updates two values in one profile and ships no new durable guarantee or enforcing test. INV-446 is unchanged and does not reach this profile, which sets `"matchers": false`.
+- **Commit:** uncommitted
+
 ## github-copilot-page-says-how-the-app-asks-for-approval
 
 - **Implemented:** 2026-12-07 (**Not a spec** — a dated record of one issue-driven run, GitHub issue #155, spec revision 1)
