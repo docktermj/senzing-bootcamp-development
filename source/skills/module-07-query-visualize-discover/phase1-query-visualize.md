@@ -1309,10 +1309,12 @@ The check is agent-side and asks the Bootcamper nothing (INV-012).
 ⛔ **The server stays running — screenshot capture must not stop it.** The API probes and the
 screenshot pass above are agent-side verification, not the end of the interaction. Follow the
 server-lifetime contract in `../module-03b-truthset-visualization/visualization-api-reference.md` →
-"Server lifetime": verify with the server up, then hand it to the bootcamper:
+"Server lifetime": verify with the server up, then hand it to the bootcamper. Show the URL as the
+[live URL rule](../module-03b-truthset-visualization/visualization-api-reference.md#live-url)
+says: visible text in a code span, never only behind a link label.
 
-- "Your visualization is running at `http://localhost:<port>`, open it in your browser and take
-  your time — I'll leave it up."
+- "Your visualization is running at `http://localhost:<port>`. Open it in your browser, or paste
+  that address into any browser you like, and take your time — I'll leave it up."
 - "A saved copy is at `docs/visualizations/results_visualization.html`. Every tab still works
   offline there, except **Why?**, **How?**, and live search — those need the running engine, so use
   them while the server is up."

@@ -1262,6 +1262,19 @@ The sequence in every module that starts a server is therefore:
 2. Hand the URL to the bootcamper and let them explore at their own pace.
 3. Ask the teardown gate below, and only then clean up.
 
+<a id="live-url"></a>
+⛔ **(INV-211, INV-387) Show a live server's URL as visible text, never only behind a link label.**
+Whenever the guide gives the bootcamper the address of a running server — at the hand-over, in the
+teardown disclosure and its "no" / "not yet" reply, in a step that points at the live app, or when
+the bootcamper asks where it is — write the complete URL in a code span: `http://localhost:<port>`,
+or `http://localhost:<host_port>` on SDK setup's container route (the choice the
+[teardown URL rule](#teardown-url) states), with no trailing slash. A link is allowed in addition
+only when its label is the URL itself; a descriptive label such as "Open the live app" never
+replaces the address. A label hides the address wherever the chat does not render links, and the
+bootcamper who wants to paste it into another browser cannot copy what they cannot see. At the
+hand-over, say once that the address can be pasted into any browser. Each module's hand-over points
+here rather than restating this (INV-300).
+
 ⛔ **(INV-001, INV-002) On macOS, start the server as a DIRECT CHILD of the shell that sourced the
 env script — never through `nohup`, `env`, or a nested `bash -c`, and never through the `/usr/bin/java` stub.** macOS System Integrity Protection strips `DYLD_*`
 out of the environment whenever a **protected** binary execs a child, and `/usr/bin/nohup`,
@@ -1784,7 +1797,8 @@ the URL handed over was the one `confirm-viz` printed), otherwise `http://localh
 put a hard-coded default such as `8080` in its place: the port is whichever one this run bound.
 Repeat the recorded URL as it is, without probing the server first; what a yes then finds is the
 [failed-stop rule](#failed-stop)'s concern. The URL sits before the 👉 with the rest of the
-disclosure, never after it, and the pinned question itself stays word for word (INV-056). Each
+disclosure, never after it, and the pinned question itself stays word for word (INV-056). Show
+it as the [live URL rule](#live-url) says: visible text, never only a link label. Each
 module's teardown points here rather than restating this (INV-300).
 
 Then ask the gate that matches the module:
