@@ -713,9 +713,12 @@ copy.
 
 ### 2.5 Present it and give the guided tour
 
-Tell the bootcamper the app is running and where the saved copy is:
+Tell the bootcamper the app is running and where the saved copy is. Show the URL as the
+[live URL rule](visualization-api-reference.md#live-url) says: visible text in a code span, never
+only behind a link label.
 
-- "Your visualization is running at `http://localhost:<port>`, open it in your browser."
+- "Your visualization is running at `http://localhost:<port>`. Open it in your browser, or paste
+  that address into any browser you like."
   (Substitute the port actually in use — never a literal `8080` when 2.3 chose another, or this
   line sends the Bootcamper to a port nothing is listening on. INV-172.)
 - "A saved copy is at `docs/visualizations/truthset_verification.html`, you can open that file
