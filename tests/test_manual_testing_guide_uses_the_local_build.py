@@ -33,7 +33,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 GUIDE = REPO_ROOT / "docs" / "manual-testing.md"
 DEV_DOCS = REPO_ROOT / "docs" / "development.md"
 
-#: The six surfaces the guide covers, by section heading (issue #84, spec revision 1).
+#: The surfaces the guide covers, by section heading (issue #84, spec revision 1; the three
+#: Antigravity surfaces from #177 and #178).
 SURFACES = (
     "Claude Code CLI",
     "Claude Desktop",
@@ -41,6 +42,9 @@ SURFACES = (
     "Copilot CLI",
     "GitHub Copilot desktop app",
     "ChatGPT/Codex desktop app",
+    "Antigravity CLI",
+    "Antigravity IDE",
+    "Antigravity App",
 )
 
 #: A path under the build output, as the guide writes it (bare or after `$DEV/`).

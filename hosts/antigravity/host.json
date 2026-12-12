@@ -58,7 +58,7 @@
       "shell": "run_command"
     },
     "guaranteed": false,
-    "note": "Antigravity has no event for some of them, and reads a hook's result differently for others."
+    "note": "Antigravity has no event for some of them, reads a hook's result differently for others, and runs none of them in the Antigravity IDE."
   },
   "options": {
     "manifest": {
@@ -95,9 +95,9 @@
     "kind": "Antigravity plugin",
     "plan": "Google AI Pro",
     "plan_url": "https://antigravity.google/pricing",
-    "note": "Runs in the Antigravity CLI, the successor to Gemini CLI.",
-    "lead": "From nothing installed to a running bootcamp, in the Antigravity CLI.",
-    "description": "Install the Senzing Bootcamp plugin for the Antigravity CLI and start the bootcamp.",
+    "note": "Runs in the Antigravity CLI, the Antigravity IDE and the Antigravity App.",
+    "lead": "From nothing installed to a running bootcamp, in the Antigravity CLI, IDE or App.",
+    "description": "Install the Senzing Bootcamp plugin for the Antigravity CLI, IDE or App and start the bootcamp.",
     "commands_note": "Antigravity runs each from the request itself; there is nothing to memorize."
   }
 }

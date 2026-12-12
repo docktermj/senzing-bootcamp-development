@@ -280,7 +280,7 @@ class EveryNamedInterfaceIsOnThePage(BuiltPages):
                          self.names("claude"))
         self.assertEqual(["GitHub Copilot app", "Copilot CLI", "VS Code"], self.names("copilot"))
         self.assertEqual(["Codex desktop app", "Codex CLI"], self.names("chatgpt"))
-        self.assertEqual(["Antigravity CLI"], self.names("antigravity"))
+        self.assertEqual(["Antigravity CLI", "Antigravity IDE", "Antigravity App"], self.names("antigravity"))
         self.assertEqual(["Kiro IDE"], self.names("kiro"))
         self.assertEqual(
             ["Desktop app", "IDE extension", "Thing"],
