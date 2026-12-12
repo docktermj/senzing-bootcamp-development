@@ -1,9 +1,10 @@
 """The Gemini host is Google Antigravity (#177): no `gemini` host id or product mention returns.
 
 "Gemini" stays only where it names the model family (``a high-capability Gemini model``, a model
-id such as ``gemini-3-pro``) or Gemini CLI as Antigravity's predecessor, and in the one pattern
-that recognizes the retired ``senzing-bootcamp-gemini-plugin`` install page. This test reads the
-repository outside ``.git/``, ``dist/`` and ``specs/``, so it holds for every assistant.
+id such as ``gemini-3-pro``) or Gemini CLI as Antigravity's predecessor, in the one pattern
+that recognizes the retired ``senzing-bootcamp-gemini-plugin`` install page, and in
+``~/.gemini/config/``, the folder Antigravity itself keeps its plugins and settings in (#178).
+This test reads the repository outside ``.git/``, ``dist/`` and ``specs/``, so it holds for every assistant.
 """
 
 import re
@@ -18,10 +19,11 @@ from tools.bootcamp_build.model import host_ids  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "dist", "specs", "__pycache__", "worktrees", "node_modules"}
 GEMINI = re.compile(r"gemini", re.IGNORECASE)
-#: What a surviving mention may be: the model family, a model id, Gemini CLI as history, or
-#: the retired install-page name.
+#: What a surviving mention may be: the model family, a model id, Gemini CLI as history, the
+#: retired install-page name, or Antigravity's own configuration folder (#178).
 ALLOWED = re.compile(
-    r"Gemini (?:model|CLI)|a high-capability Gemini|gemini-\d|senzing-bootcamp-\S*gemini-plugin|\|gemini\)-plugin",
+    r"Gemini (?:model|CLI)|a high-capability Gemini|gemini-\d|senzing-bootcamp-\S*gemini-plugin|\|gemini\)-plugin"
+    r"|~/\.gemini/config\b",
     re.IGNORECASE,
 )
 

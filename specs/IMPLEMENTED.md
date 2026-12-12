@@ -36,6 +36,35 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## antigravity-ide-and-app-from-one-package
+
+- **Implemented:** 2026-12-11 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #178, spec revision 1, part of #176)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/antigravity/host.json` (`hooks.note`, `site.note`, `site.lead`, `site.description`), `hosts/antigravity/fragments/interface-naming.md`, `hosts/antigravity/fragments/hooks-setup.md`, `hosts/antigravity/fragments/site-install.html`, `hosts/antigravity/fragments/site-before.html`, `hosts/antigravity/fragments/site-tips.html`, `docs/manual-testing.md` (new "Antigravity IDE" and "Antigravity App" sections), `CHANGELOG.md` (unreleased entry), `tests/test_install_pages_cover_what_the_package_names.py` and `tests/test_manual_testing_guide_uses_the_local_build.py` (pinned lists widened), `tests/test_retired_host_name_stays_retired.py` (allows `~/.gemini/config/`, Antigravity's own configuration folder, which the new steps name), `tests/test_antigravity_serves_every_interface_from_one_package.py` (new, 7 tests), `specs/IMPLEMENTED.md` (this entry)
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-11 by reading the diff: it says where Google Antigravity loads a plugin and where it runs a plugin's hooks, and states nothing about Senzing, the SDK or the MCP server. Server `sz-mcp-coworker` 1.50.0 via `get_capabilities`. The one absence in the change ("the Antigravity IDE runs no hooks from a plugin") is an Antigravity fact, not a Senzing one. owner-checked: https://antigravity.google/docs/hooks/, the page that owns Antigravity's hook surfaces, documents only workspace `.agents/hooks.json` and global `~/.gemini/config/hooks.json` hooks for the IDE, and https://antigravity.google/docs/plugins/ gives the IDE no install command and loads plugins from `.agents/plugins/` or `~/.gemini/config/plugins/`. Nothing goes upstream.
+- **Approach:** direct (Phase 5a), approved at Gate 1.
+- **Summary:** The one `antigravity` package now serves the Antigravity CLI, the Antigravity IDE and the Antigravity App. Acceptance criteria:
+  - **Install steps for all three:** the install page has three paths. The CLI keeps `agy plugin install`; the IDE and the App copy the plugin into the global plugins folder `~/.gemini/config/plugins/` (macOS/Linux and PowerShell forms), and say a CLI install already put it there. The App path says the bootcamp is not in the Antigravity Marketplace. The "Update or uninstall" tip covers the folder route too.
+  - **Where hooks run:** the page says the bundled hooks run in the CLI and the App and not in the IDE, where the written safeguards apply and no hook file is needed. `hooks-setup.md` says the same to the agent and forbids writing a hook file into the bootcamper's project; `hooks.note` (read into `host-rules.md`) names the IDE. `hooks.guaranteed` was already `false`, so every hook already had its written fallback.
+  - **Naming:** `interface-naming.md` lists **the Antigravity CLI**, **the Antigravity IDE** and **the Antigravity App**; INV-443's enforcer finds all three on the built page.
+  - **Manual testing:** `docs/manual-testing.md` has "Antigravity IDE" and "Antigravity App" sections (nine surfaces), both installing `$DEV/dist/plugins/antigravity/senzing-bootcamp` into the global folder and marked *Unverified*.
+  - **One package:** no host or package was added; the new test asserts exactly one Antigravity host.
+  - **Where the change departs from the issue:** none.
+  - ⚠️ **What the guard cannot establish:** that any of the three paths works. No real assistant was run and `hosts/antigravity/checks.json` records none. The uninstall commands for the CLI and the App come from Antigravity's documentation and the page says it has not verified them.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** ships one new rule with an enforcing test, so it queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-365). INV-443 already covers naming every interface on the page and is unchanged, so no `PROPOSED AMENDMENT` is needed. Nothing was registered here.
+- **DEFERRED INVARIANT (awaiting the maintainer's sign-off; NOT registered).** The Antigravity IDE runs no hooks from a plugin, so there the bootcamp relies on its written safeguards and never substitutes a hook file in the bootcamper's project; the install page says where the bundled hooks run. The rule already shipping, quoted:
+    - never write a hook file into the bootcamper's project.) — in `hosts/antigravity/fragments/hooks-setup.md` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the last sentence of `hosts/antigravity/fragments/hooks-setup.md`, and the `id="antigravity-hooks"` paragraph of `hosts/antigravity/fragments/site-install.html`.
+
+  **Why it is not an existing invariant:** INV-443 governs which interfaces a page names, not what it says about hooks, and INV-450 governs what a written fallback says about whether a hook does its job, not whether a run may add a hook file to the bootcamper's project to make up for an interface that runs none.
+
+  The drafted wording:
+
+  **INV-NNN** — Where an interface of an assistant runs no hooks from the bootcamp's package (today the Antigravity IDE), the bootcamp MUST rely on the safeguards `host-rules.md` writes as instructions and MUST NOT write a hook file into the bootcamper's project in their place; that assistant's install page MUST say in which of its interfaces the bundled hooks run and in which they do not. Enforced by `tests/test_antigravity_serves_every_interface_from_one_package.py`. ⚠️ Limits: the enforcer reads the built page and the built onboarding text; it cannot establish what a real interface runs. (Source: `antigravity-ide-and-app-from-one-package`, GitHub issue #178, 2026-12-11.)
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
 ## antigravity-hook-tools-use-current-names
 
 - **Implemented:** 2026-12-11

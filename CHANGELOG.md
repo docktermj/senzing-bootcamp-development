@@ -14,6 +14,10 @@ the version, this file and the tag are written together on purpose.
 
 ## [Unreleased]
 
+### feat
+
+- feat(antigravity): support the Antigravity IDE and the Antigravity App from the same plugin; their install steps copy it into ~/.gemini/config/plugins/, and the install page says the bundled hooks do not run in the IDE
+
 ### refactor
 
 - refactor(hosts): rename the Gemini host to Google Antigravity; the host id and the install page URL change from gemini to antigravity, and the old gemini URL no longer exists
