@@ -7276,17 +7276,31 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
   - **Where the change departs from the issue:** the first acceptance criterion lists only model-family and Gemini CLI mentions as allowed to remain. The three categories above were added at Gate 1: the configuration folder is a real path, the #177 entry is the rename's own record, and `INVARIANTS.md` cannot lose text through `/review-invariants`.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no invariant (INV-309). The change renames an assistant in historical text and ships no new durable guarantee or enforcing test. It queues one `PROPOSED AMENDMENT` each for INV-452 and INV-453, whose "Observed" notes name the old product. Nothing was registered here.
-- **PROPOSED AMENDMENT to INV-452 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-452 — applied 2026-12-14 by the maintainer.**
     - ⛔ **Shared text names no hook event, and the Markdown of a built package names a hook event only when the event is in that assistant's own mapping.** — in `tests/test_hook_statements_hold_on_every_assistant.py`
 
   INV-452's "Observed" note names "the Copilot and Gemini mappings" and "the Kiro and Gemini mappings". Since #177 that assistant's mapping lives in `hosts/antigravity/host.json`, and a reader looking for a Gemini mapping finds none. The rule itself is unchanged.
 
   **INV-452** — (Amended 2026-12-14, #181: "Gemini" in the Observed note names the assistant now called Google Antigravity, whose mapping is in `hosts/antigravity/host.json`; the rule is unchanged.)
   *(The id above is real, since INV-452 exists, so no id is written as NNN deliberately here; for any new one, read it off `INVARIANTS.md`.)*
-- **PROPOSED AMENDMENT to INV-453 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-453 — applied 2026-12-14 by the maintainer.**
     - ⛔ **A bundled script that reports the bootcamp's version reads `bootcamp_version` from the `bootcamp_host.json` beside it before any manifest.** — in `tests/test_scripts_report_the_built_version.py`
 
   INV-453's "Observed" note names "the Copilot, ChatGPT, Gemini and Kiro packages". Since #177 that package is built under the host id `antigravity`, and no Gemini package exists. The rule itself is unchanged.
 
   **INV-453** — (Amended 2026-12-14, #181: "Gemini" in the Observed note names the assistant now called Google Antigravity, whose package is built under the host id `antigravity`; the rule is unchanged.)
   *(The id above is real, since INV-453 exists, so no id is written as NNN deliberately here; for any new one, read it off `INVARIANTS.md`.)*
+
+## invariant-review-2026-12-14
+
+- **Commit:** uncommitted
+- **Reviewed:** 2026-12-14 (**Not a spec**: a dated record of one `/review-invariants` session)
+- **Registered:**
+  - **INV-482**, from `antigravity-ide-and-app-from-one-package` (#178). Cited at the last sentence of `hosts/antigravity/fragments/hooks-setup.md`, and back from `tests/test_antigravity_serves_every_interface_from_one_package.py`. Not cited in the `id="antigravity-hooks"` paragraph of `hosts/antigravity/fragments/site-install.html`, which the block named: no install-page fragment cites an invariant, and that text is published on the site as written. The enforcer's page check still holds the rule there.
+  - **INV-483**, from `rename-the-gemini-host-to-google-antigravity` (#177). Cited at the ⛔ line in Step 6 of `.claude/skills/feedback-to-issues/SKILL.md`. Filed under *The development record itself*, since it binds a maintainer skill. No test enforces it, and the invariant says so.
+- **Amendments applied** (dated notes beneath the original; nothing rewritten):
+  - **INV-452** (#181): "Gemini" in the Observed note names Google Antigravity.
+  - **INV-453** (#181): "Gemini" in the Observed note names Google Antigravity.
+- **Held:** none. The four blocks already held were not re-offered.
+- **Remaining:** pending 0. `EXPECTED_PAIRS` re-derived by the extractor: 424 → 425.
+- **Invariant answer:** a review record mints ids and adds citations; it establishes no invariant of its own.
