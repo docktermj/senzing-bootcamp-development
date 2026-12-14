@@ -294,7 +294,7 @@ The Antigravity App loads plugins from the same global plugins folder as the IDE
 not in the Antigravity Marketplace, so install it from the folder. The App runs the plugin's
 bundled hooks.
 
-1. In the App, remove any `senzing-bootcamp` plugin listed under **Customizations** >
+1. In the App, remove any `senzing-bootcamp` plugin listed under **Plugins** >
    **Installed**. Then put the build in the global plugins folder:
 
     ```console
@@ -309,13 +309,15 @@ bundled hooks.
     mkdir -p ~/tmp/test-antigravity-app-${TEST_NUMBER}
     ```
 
-1. In the App, open `~/tmp/test-antigravity-app-${TEST_NUMBER}` as the workspace and start a
-   new conversation.
+1. In the App, click **New Conversation**, then choose `~/tmp/test-antigravity-app-${TEST_NUMBER}`
+   under **Select Project**.
 1. Go to [Each run](#each-run).
 
-*Unverified:* the bootcamp has never been run in the Antigravity App from this guide, nor has
-the **Customizations** > **Installed** view. Record in the run's notes whether the App listed
-the plugin and whether its hooks ran.
+*Verified in part:* the 2026-12-14 runs (#185) showed that the App lists the plugin as **Senzing
+Bootcamp**, enabled, under **Plugins** > **Installed**, and that it runs the plugin's hooks: the
+PreToolUse hook denied every call. *Unverified:* those runs did not complete the bootcamp, so it
+has never been run end to end in the Antigravity App from this guide, and the App's uninstall
+action has not been checked.
 
 ## Each run
 

@@ -7304,3 +7304,15 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Held:** none. The four blocks already held were not re-offered.
 - **Remaining:** pending 0. `EXPECTED_PAIRS` re-derived by the extractor: 424 → 425.
 - **Invariant answer:** a review record mints ids and adds citations; it establishes no invariant of its own.
+
+## antigravity-app-section-matches-the-app
+
+- **Implemented:** 2026-12-14 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #186, part of #185, spec revision 1)
+- **Commit:** uncommitted
+- **Files changed:** `docs/manual-testing.md`, `hosts/antigravity/fragments/site-tips.html`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-14 by reading the diff: it names buttons and sidebar entries in the Antigravity App and states nothing about Senzing, the SDK or the MCP server. Server `sz-mcp-coworker` 1.51.0 via `get_capabilities`.
+- **Summary:** The Antigravity App section of the manual-testing guide and the public install page named a **Customizations** > **Installed** view the App does not have; both now say **Plugins** > **Installed**, as the maintainer's 2026-12-14 run showed. The guide's workspace step now reads: click **New Conversation**, then choose `~/tmp/test-antigravity-app-${TEST_NUMBER}` under **Select Project**. The *Unverified* note now records that the App lists the plugin and runs its hooks (2026-12-14 runs, #185) and keeps unverified that the bootcamp has been run end to end in the App and what the App's uninstall action does. The install page still says the App's uninstall action is not verified.
+  - **Not changed:** `hosts/antigravity/checks.json` (the 2026-12-14 runs did not complete the bootcamp, so nothing is recorded), the hook command fix (#185) and the CLI and IDE sections.
+  - **Tests:** no test pins the old wording (`grep` of `tests/` for "Customizations", "Installed", "New Conversation" and "Select Project" finds no assertion on it), so none changed.
+- **Verification:** `grep -rn "Customizations" docs/manual-testing.md hosts/antigravity` finds nothing; `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** establishes no invariant (INV-309). The change corrects documentation wording to match the App and ships no new durable guarantee or enforcing test.
