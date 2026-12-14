@@ -53,7 +53,7 @@ line and holds no copy of it, so changing the line changes the range.
   - ⚠️ **What the guard cannot establish:** that any of the three paths works. No real assistant was run and `hosts/antigravity/checks.json` records none. The uninstall commands for the CLI and the App come from Antigravity's documentation and the page says it has not verified them.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** ships one new rule with an enforcing test, so it queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-365). INV-443 already covers naming every interface on the page and is unchanged, so no `PROPOSED AMENDMENT` is needed. Nothing was registered here.
-- **DEFERRED INVARIANT (awaiting the maintainer's sign-off; NOT registered).** The Antigravity IDE runs no hooks from a plugin, so there the bootcamp relies on its written safeguards and never substitutes a hook file in the bootcamper's project; the install page says where the bundled hooks run. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-482, registered by the maintainer 2026-12-14).** The Antigravity IDE runs no hooks from a plugin, so there the bootcamp relies on its written safeguards and never substitutes a hook file in the bootcamper's project; the install page says where the bundled hooks run. The rule already shipping, quoted:
     - never write a hook file into the bootcamper's project.) — in `hosts/antigravity/fragments/hooks-setup.md` — **cite INV-NNN**
 
   **Every site a citation must reach:** the last sentence of `hosts/antigravity/fragments/hooks-setup.md`, and the `id="antigravity-hooks"` paragraph of `hosts/antigravity/fragments/site-install.html`.
@@ -69,7 +69,7 @@ line and holds no copy of it, so changing the line changes the range.
 
 - **Implemented:** 2026-12-11
 - **Issue:** #179 (part of #176)
-- **Files changed:** `hosts/gemini/host.json`, `specs/IMPLEMENTED.md`
+- **Files changed:** `hosts/antigravity/host.json`, `specs/IMPLEMENTED.md`
 - **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-11 by reading the diff: it changes which Antigravity tool names the Antigravity profile's `hooks.tools` gives, and states nothing about Senzing, the SDK or the MCP server. Server `sz-mcp-coworker` 1.50.0 via `get_capabilities`. No absence claim is made, so no `owner-checked:` is owed. Nothing goes upstream.
 - **Summary:** Antigravity has retired the tool names `write_to_file` and `replace_file_content`, so the Antigravity profile's `hooks.tools` now gives `write` = `write_file` and `edit` = `edit_file` (`shell` stays `run_command`). The hooks already fired before the change: the profile sets `"matchers": false`, so the built `hooks.json` matches `.*`, and the adapter's `options.adapter.tool_categories` already mapped `write_file` and `edit_file`. The change reaches the build only as `host_tools` in the package's `bootcamp_host.json`, which `tests/test_hooks_under_a_legacy_code_page.py` reads to fake a write call, so that test now exercises `write_file`. `tool_categories` keeps `write_to_file`, `replace_file_content` and `multi_replace_file_content`, so the adapter still classifies older Antigravity builds. Acceptance criteria: a fresh build of the Antigravity package gives `host_tools` = `{"write": "write_file", "edit": "edit_file", "shell": "run_command"}`, and `tool_categories` still maps the three retired names; `python3 -m tools.bootcamp_build check` and the full suite pass. No new test, as spec revision 1 of the issue dropped that item; the existing legacy-code-page test covers the new names through the adapter.
 - **Invariant:** establishes no invariant. The change updates two values in one profile and ships no new durable guarantee or enforcing test. INV-446 is unchanged and does not reach this profile, which sets `"matchers": false`.
@@ -521,7 +521,7 @@ line and holds no copy of it, so changing the line changes the range.
   written.
 - **Summary:** `docs/manual-testing.md` explains how to test this repository's build by hand on
   six surfaces: the Claude Code CLI, Claude Desktop, Kiro IDE, the Copilot CLI, the GitHub
-  Copilot desktop app and the ChatGPT/Codex desktop app (the Codex CLI, Gemini and Copilot in VS
+  Copilot desktop app and the ChatGPT/Codex desktop app (the Codex CLI, Antigravity and Copilot in VS
   Code are out of scope, per the issue's revision 1). It has three rules for every run (install
   from `$DEV/dist`, never from GitHub; build again after every edit; start in a new numbered
   folder with only one copy of the bootcamp active), a shared setup, one section per surface
@@ -902,7 +902,7 @@ line and holds no copy of it, so changing the line changes the range.
   - **The page.** The Python item in `hosts/kiro/fragments/site-before.html` is the text the
     issue gives, byte for byte: "Python 3, available as `python3` on the `PATH`", the sentence
     on the graduation recap and the optional hooks, and the Windows sentence the Claude,
-    ChatGPT and Gemini pages carry. "3.10 or later" and "Any command name works" are gone.
+    ChatGPT and Antigravity pages carry. "3.10 or later" and "Any command name works" are gone.
     The page states no minimum Python version, because none is recorded for the bootcamp's
     own scripts and this change measured none.
   - **The note.** `options.skill_location_note` in `hosts/kiro/host.json` had two sentences
@@ -938,7 +938,7 @@ line and holds no copy of it, so changing the line changes the range.
       there" opens the sequence, and "If none of the four places holds the bootcamp" gives
       the stop.
   - **Built output.** A build of `6fe4627` and a build of this change were compared with
-    `diff -r`. The Claude, Copilot, ChatGPT and Gemini packages are identical, and so are
+    `diff -r`. The Claude, Copilot, ChatGPT and Antigravity packages are identical, and so are
     the three catalogs, the public pages and those four assistants' install pages. Nineteen
     files differ: the Kiro install page, at its Python item only, and the 18 Kiro `SKILL.md`
     files, each at its note line only.
@@ -2706,7 +2706,7 @@ line and holds no copy of it, so changing the line changes the range.
 - **Implemented:** 2026-11-17 (issue #43)
 - **Files changed:** `hosts/copilot/fragments/site-install.html`,
   `hosts/chatgpt/fragments/site-install.html`, `hosts/copilot/fragments/site-tips.html`,
-  `hosts/chatgpt/fragments/site-tips.html`, `hosts/gemini/fragments/site-tips.html`,
+  `hosts/chatgpt/fragments/site-tips.html`, `hosts/antigravity/fragments/site-tips.html`,
   `hosts/kiro/fragments/site-tips.html`, `hosts/copilot/host.json`,
   `tests/test_install_pages_cover_what_the_package_names.py` (new),
   `specs/IMPLEMENTED.md` (this entry)
@@ -2730,7 +2730,7 @@ line and holds no copy of it, so changing the line changes the range.
     - Kiro and ChatGPT gain it. It says the page has no verified steps to update or uninstall,
       and where to look, by the name the page's install steps already use: Kiro's **Powers**
       panel, and the **Plugins** panel of the Codex desktop app.
-    - Gemini's heading was "Update". Its two update commands and the sentence above them are
+    - Antigravity's heading was "Update". Its two update commands and the sentence above them are
       unchanged. One sentence is added below them: those steps update the plugin, and the page
       has no verified steps to uninstall it.
     - Claude's tip is unchanged. Copilot's changes by the app's name only.
@@ -2738,7 +2738,7 @@ line and holds no copy of it, so changing the line changes the range.
     `hosts/copilot/host.json` and in the Copilot tip. The package's own naming table
     (`hosts/copilot/fragments/interface-naming.md`) requires that name.
   - **What a build changes.** Compared by building `6fe4627` and this change into two
-    directories: the install pages for GitHub Copilot, ChatGPT, Gemini and Kiro differ, and so
+    directories: the install pages for GitHub Copilot, ChatGPT, Antigravity and Kiro differ, and so
     does one file in one package, `skills/bootcamp-onboarding/host-rules.md` in the GitHub
     Copilot package, by the one sentence. Nothing else differs. The Claude page, the Claude
     package and the other three packages are the same byte for byte, and no file under
@@ -2771,7 +2771,7 @@ line and holds no copy of it, so changing the line changes the range.
     - Text is matched with whitespace collapsed (INV-346).
   - **Not observed.** No run on a real assistant was made, so no record is added to any
     `hosts/<assistant>/checks.json`. The pages now say what they do not cover; nothing here
-    shows that a step they do give works. Gemini's update steps have no recorded run, as the
+    shows that a step they do give works. Antigravity's update steps have no recorded run, as the
     issue records, and the page's generated preview note already says its steps follow the
     documentation. Verified on Linux only, with Python 3.12.3. The change is HTML, one JSON
     string and a test that uses `pathlib` and reads UTF-8, with no branch on the platform
@@ -2915,7 +2915,7 @@ line and holds no copy of it, so changing the line changes the range.
   - **What stays as it was.** `hooks.tools` stays in every profile and `host_tools` stays in
     `bootcamp_host.json`, as the issue decides. An assistant with no adapter (Claude) still
     builds its matcher from `hooks.tools`. An assistant whose profile sets `"matchers": false`
-    (Copilot, Gemini) still has none. No name was removed from an adapter map.
+    (Copilot, Antigravity) still has none. No name was removed from an adapter map.
   - **A value the profile cannot supply.** When a hook covers a category the adapter map gives
     no tool, the build stops with a `BuildError` that names the assistant and
     `options.adapter.tool_categories`. The Kiro package carries no hook file, so its matchers
@@ -2944,7 +2944,7 @@ line and holds no copy of it, so changing the line changes the range.
     says "Developer Tools", as the built `.codex-plugin/plugin.json` does. It said
     "Productivity".
   - **Three assistants' packages are unchanged.** A build of `d987dc9` and a build of this
-    change were compared with `diff -r`. The Claude, Copilot and Gemini packages are
+    change were compared with `diff -r`. The Claude, Copilot and Antigravity packages are
     identical, and so are the two other catalogs, the site and the public pages. Four files
     differ: the ChatGPT hook file, the ChatGPT catalog, and in the Kiro package the
     disclosure and the installer.
@@ -3172,7 +3172,7 @@ line and holds no copy of it, so changing the line changes the range.
 
 - **Implemented:** 2026-11-17 (issue #30)
 - **Files changed:** `hosts/claude/host.json`, `hosts/copilot/host.json`,
-  `hosts/kiro/host.json`, `hosts/chatgpt/host.json`, `hosts/gemini/host.json`,
+  `hosts/kiro/host.json`, `hosts/chatgpt/host.json`, `hosts/antigravity/host.json`,
   `source/skills/bootcamp-onboarding/onboarding-flow.md`,
   `source/skills/bootcamp-onboarding/feedback.md`, `source/skills/graduation/SKILL.md`,
   `source/skills/module-03b-truthset-visualization/visualization-api-reference.md`,
@@ -3197,7 +3197,7 @@ line and holds no copy of it, so changing the line changes the range.
   already corrected**: all six still read as the issue quotes them.
   - **1. The MCP file.** The MCP failure message in `onboarding-flow.md` said the server
     "ships with this plugin's .mcp.json" in every package. The Copilot and Kiro packages ship
-    `mcp.json` and the Gemini package `mcp_config.json`. Every `hosts/*/host.json` now carries
+    `mcp.json` and the Antigravity package `mcp_config.json`. Every `hosts/*/host.json` now carries
     `mcp_file`, and the message takes the name from it. The build still writes each file under
     the name its emitter holds; a test reads each built package and holds the two together.
   - **2 and 4. The package noun.** The same line takes its noun from the existing
@@ -3247,7 +3247,7 @@ line and holds no copy of it, so changing the line changes the range.
     `bootcamp_host.json` gives no version. In the Claude package nothing changes: the hook
     reads `../.claude-plugin/plugin.json`, and the packager `../plugin.json` and then that
     path. In the other packages the Claude path is replaced by the package's own: the hook
-    reads `../plugin.json` in the Copilot, Gemini and Kiro packages and
+    reads `../plugin.json` in the Copilot, Antigravity and Kiro packages and
     `../.codex-plugin/plugin.json` in the ChatGPT package, and the packager reads
     `../plugin.json` and then the same path. In the Kiro package that lookup still finds
     nothing, as before, because its scripts sit two directories deeper than its manifest.
@@ -3277,7 +3277,7 @@ line and holds no copy of it, so changing the line changes the range.
     (`FAILED (failures=90)`), and the pinned warning fails (`FAILED (failures=1)`).
   - **Not observed.** No real assistant showed the failure message, read `host-rules.md` or
     acted on the warning, so no record is added to any `hosts/<assistant>/checks.json`.
-    Whether GitHub Copilot, Kiro, ChatGPT or Gemini has a background-task feature was not
+    Whether GitHub Copilot, Kiro, ChatGPT or Antigravity has a background-task feature was not
     looked into, as the issue decides. Verified on Linux only, with Python 3.12.3. The two
     scripts join the manifest path with `os.path.join` and `pathlib`, with no branch on the
     platform; on Windows the joined path mixes separators, which Windows accepts, and no run
@@ -3360,7 +3360,7 @@ line and holds no copy of it, so changing the line changes the range.
 
 - **Implemented:** 2026-11-17 (issue #28)
 - **Files changed:** `hosts/claude/host.json`, `hosts/copilot/host.json`,
-  `hosts/kiro/host.json`, `hosts/chatgpt/host.json`, `hosts/gemini/host.json`,
+  `hosts/kiro/host.json`, `hosts/chatgpt/host.json`, `hosts/antigravity/host.json`,
   `source/commands/graduate.md`, `source/commands/start-bootcamp.md`,
   `source/scripts/session-start.py`, `source/scripts/feedback-capture.py`,
   `source/scripts/package_bootcamp.py`, `source/skills/bootcamp-onboarding/SKILL.md`,
@@ -3387,7 +3387,7 @@ line and holds no copy of it, so changing the line changes the range.
   in `dry-run-2026-11-17`. Before the change the shared text named `/start-bootcamp`,
   `/bootcamp-feedback`, `/bootcamp-note`, `/graduate` and `/package-bootcamp` on every
   assistant. Only the Claude package ships those as commands. The GitHub Copilot, Kiro,
-  ChatGPT and Gemini packages carry the same operations as skills, and their install pages
+  ChatGPT and Antigravity packages carry the same operations as skills, and their install pages
   tell the bootcamper to ask in plain English. Measured with the pattern the new test uses,
   each of those four packages held 28 lines with a slash form before the change and holds
   none after it. The Claude package holds 29 before and after.
@@ -3410,7 +3410,7 @@ line and holds no copy of it, so changing the line changes the range.
   - **The host values.** `command_prefix` is removed from all five `host.json` files; nothing
     read it. In its place each profile declares six values under `vars`:
 
-    | Value | Claude | GitHub Copilot, Kiro, ChatGPT, Gemini |
+    | Value | Claude | GitHub Copilot, Kiro, ChatGPT, Antigravity |
     |---|---|---|
     | `invoke_start_bootcamp` | `/start-bootcamp` | `"Start the bootcamp"` |
     | `invoke_bootcamp_feedback` | `/bootcamp-feedback` | `"Bootcamp feedback"` |
@@ -3499,7 +3499,7 @@ line and holds no copy of it, so changing the line changes the range.
     closing line is pinned with straight double quotes, and both sites quote a line to say.
   - **Not observed.** No real assistant read the changed text. Whether saying a request, or
     typing `/name` or `$name`, reaches the operation on GitHub Copilot, Kiro, ChatGPT or
-    Gemini is still unverified, as the issue scopes it, and no record is added to any
+    Antigravity is still unverified, as the issue scopes it, and no record is added to any
     `hosts/<assistant>/checks.json`. Verified on Linux only, with Python 3.12.3. The change is
     text and host values: no script logic, path or encoding changes, the printed message
     stays ASCII, and the tests are stdlib `unittest` reading files as UTF-8 (INV-001).
@@ -3543,7 +3543,7 @@ line and holds no copy of it, so changing the line changes the range.
 
 - **Implemented:** 2026-11-17 (issue #27)
 - **Files changed:** `hosts/claude/host.json`, `hosts/copilot/host.json`,
-  `hosts/kiro/host.json`, `hosts/chatgpt/host.json`, `hosts/gemini/host.json`,
+  `hosts/kiro/host.json`, `hosts/chatgpt/host.json`, `hosts/antigravity/host.json`,
   `source/skills/bootcamp-onboarding/ground-rules.md`,
   `source/skills/bootcamp-onboarding/module-completion.md`,
   `source/skills/bootcamp-onboarding/packaging.md`,
@@ -3595,7 +3595,7 @@ line and holds no copy of it, so changing the line changes the range.
     | GitHub Copilot | `bash` | whichever shell that tool provides; on Windows unverified |
     | Kiro | `execute_bash` | whichever shell that tool provides; on Windows unverified |
     | ChatGPT | `Bash` | whichever shell that tool provides; on Windows unverified |
-    | Gemini | `run_command` | whichever shell that tool provides; on Windows unverified |
+    | Antigravity | `run_command` | whichever shell that tool provides; on Windows unverified |
 
     The four packages below the first row also carry one more bullet, "Where the guide's shell
     is PowerShell": the guide translates a guide-run block to Windows PowerShell 5.1 with the
@@ -3630,7 +3630,7 @@ line and holds no copy of it, so changing the line changes the range.
     has no `pwsh`, `powershell` or `powershell.exe`. The 16 lines that are unexecuted are the
     four commands in each of the four packages:
     `$null | python3 "$env:PLUGIN_ROOT/scripts/<name>.py"` in the GitHub Copilot, ChatGPT and
-    Gemini packages and
+    Antigravity packages and
     `$null | python3 "$env:PLUGIN_ROOT/skills/bootcamp-onboarding/scripts/<name>.py"` in the
     Kiro package, for `session-start`, `checkpoint-tick`, `precompact-recap` and
     `session-end`. They are checked by reading only: each follows its POSIX form under the
@@ -3752,7 +3752,7 @@ line and holds no copy of it, so changing the line changes the range.
   is not owed.
 - **Summary:** What a package says about a hook now holds on the assistant that reads it. This
   is finding 4 of `production-readiness-audit-2026-11-17`. Before the change, the Copilot,
-  Kiro, ChatGPT and Gemini packages said in `host-rules.md` that nothing checks a write,
+  Kiro, ChatGPT and Antigravity packages said in `host-rules.md` that nothing checks a write,
   nothing re-opens a turn that ends without its question, and nothing runs when the
   conversation is compacted or a session ends. The ground rules in the same packages said
   without condition that a hook enforces the write gate, folds the recap and stops
@@ -3769,7 +3769,7 @@ line and holds no copy of it, so changing the line changes the range.
     The lists name the assistants whose mapping has an event for the hook that is not
     advisory. What each package now carries:
 
-    | Fallback | GitHub Copilot | Kiro | ChatGPT | Gemini |
+    | Fallback | GitHub Copilot | Kiro | ChatGPT | Antigravity |
     |---|---|---|---|---|
     | `write-gate.md` | may not run | may not run | may not run | may not run |
     | `stop-nudge.md` | may not run | nothing does this | may not run | may not run |
@@ -3906,7 +3906,7 @@ line and holds no copy of it, so changing the line changes the range.
   Drafted wording follows. The id is written as NNN deliberately: a literal number would cite an
   invariant that does not exist. Mint at the next free id, and read it off `INVARIANTS.md`.
 
-  **INV-NNN** — A Markdown file under `source/skills/` or `source/hooks/fallbacks/` MUST NOT hold a hook event name from any assistant's `hooks.events` mapping: shared text names a hook by what it does or by its script. A Markdown file in an assistant's built package MUST NOT hold an event name that is in another assistant's mapping and not in its own. The name `Stop` is also an ordinary word, and counts as an event name only in backticks or directly before "hook". `source/hooks/README.md` ships to the Claude package only and keeps Claude's event names. Observed 2026-11-17 (`production-readiness-audit-2026-11-17`, finding 4): shared text named `UserPromptSubmit`, `PreToolUse`, `PreCompact`, `SessionEnd`, `SessionStart` and `Stop` in every package, although the Copilot and Gemini mappings spell some of those events differently and the Kiro and Gemini mappings have no event for others. Enforced by `tests/test_hook_statements_hold_on_every_assistant.py`, which takes the names from the mappings on every run. It reads Markdown only, so it **cannot** see an event name in a hook script, the hook adapter or a hook configuration file, where the canonical names are protocol values or the assistant's own by design. (Source: `the-fallback-rules-and-the-ground-rules-state-opposite-facts-about-the-same-hooks`, GitHub issue #29, 2026-11-17.)
+  **INV-NNN** — A Markdown file under `source/skills/` or `source/hooks/fallbacks/` MUST NOT hold a hook event name from any assistant's `hooks.events` mapping: shared text names a hook by what it does or by its script. A Markdown file in an assistant's built package MUST NOT hold an event name that is in another assistant's mapping and not in its own. The name `Stop` is also an ordinary word, and counts as an event name only in backticks or directly before "hook". `source/hooks/README.md` ships to the Claude package only and keeps Claude's event names. Observed 2026-11-17 (`production-readiness-audit-2026-11-17`, finding 4): shared text named `UserPromptSubmit`, `PreToolUse`, `PreCompact`, `SessionEnd`, `SessionStart` and `Stop` in every package, although the Copilot and Antigravity mappings spell some of those events differently and the Kiro and Antigravity mappings have no event for others. Enforced by `tests/test_hook_statements_hold_on_every_assistant.py`, which takes the names from the mappings on every run. It reads Markdown only, so it **cannot** see an event name in a hook script, the hook adapter or a hook configuration file, where the canonical names are protocol values or the assistant's own by design. (Source: `the-fallback-rules-and-the-ground-rules-state-opposite-facts-about-the-same-hooks`, GitHub issue #29, 2026-11-17.)
 
 - **Commit:** uncommitted
 
@@ -3926,7 +3926,7 @@ line and holds no copy of it, so changing the line changes the range.
   switch is stated in the ground rules, which every package carries. This is finding 1 of
   `production-readiness-audit-2026-11-17`. Before the change, four prose sites and four script
   comment lines named the page in all five packages, while the Copilot, Kiro, ChatGPT and
-  Gemini layouts drop it. The page was also the only place the off switch was documented, so
+  Antigravity layouts drop it. The page was also the only place the off switch was documented, so
   those four packages did not say how to turn the nudge off.
   - **The four prose sites.** Each pointer is removed in every package, the Claude package
     included, and no `host:only` block keeps one.
@@ -4025,7 +4025,7 @@ line and holds no copy of it, so changing the line changes the range.
 
   INV-055 requires "a documented opt-out" and does not say where it is documented. The only
   place was `hooks/README.md`, which ships to the Claude package alone, so the Copilot, Kiro,
-  ChatGPT and Gemini packages carried the switches in a script and documented them nowhere.
+  ChatGPT and Antigravity packages carried the switches in a script and documented them nowhere.
   Without the note below, the item can be dropped from the ground rules, or moved back into a
   file only one package carries, and contradict no registered rule. The issue did not ask for
   this block: it is written because the change ships a test that holds more than INV-055
@@ -4053,7 +4053,7 @@ line and holds no copy of it, so changing the line changes the range.
   ship in, in every assistant's package. This is finding 4 of `dry-run-2026-11-17` and
   finding 22 of `production-readiness-audit-2026-11-17`. Before the change each script read
   only a manifest path. The hook's path exists only in the Claude package, so in the Copilot,
-  ChatGPT, Gemini and Kiro packages it told the guide "the plugin version, which is Unknown --
+  ChatGPT, Antigravity and Kiro packages it told the guide "the plugin version, which is Unknown --
   already resolved". The packager's two paths find no manifest in the ChatGPT and Kiro
   packages, so those archives recorded `"plugin_version": "unknown"`.
   - **The order, in both scripts.** `plugin_version()` reads `bootcamp_version` from the
@@ -4079,7 +4079,7 @@ line and holds no copy of it, so changing the line changes the range.
     resolves the manifest only if that file cannot be read. That is what `feedback.md` already
     told the guide. `feedback.md`, `module-completion.md` and `graduation/SKILL.md` are not
     changed, so no other step changes how it resolves the version.
-  - **What a bootcamper sees.** In the Copilot, ChatGPT, Gemini and Kiro packages the hook's
+  - **What a bootcamper sees.** In the Copilot, ChatGPT, Antigravity and Kiro packages the hook's
     injected text carries the built version where it said "Unknown". In the ChatGPT and Kiro
     packages `PACKAGE_MANIFEST.json` and the last line of `OPEN_ME_FIRST.md` carry it where
     they said "unknown". Nothing changes in the Claude package. Measured on this branch on
@@ -4135,7 +4135,7 @@ line and holds no copy of it, so changing the line changes the range.
   Drafted wording follows. The id is written as NNN deliberately: a literal number would cite an
   invariant that does not exist. Mint at the next free id, and read it off `INVARIANTS.md`.
 
-  **INV-NNN** — A bundled script that reports the bootcamp's version MUST read it first from `bootcamp_version` in the `bootcamp_host.json` the build writes beside that script, so that it reports the built version in every assistant's package. Two scripts report it: `feedback-capture.py`, in the text it injects when the bootcamper asks to give feedback, and `package_bootcamp.py`, as `plugin_version` in `PACKAGE_MANIFEST.json` and on the last line of `OPEN_ME_FIRST.md`. When that file gives no version (it is missing, cannot be read, is not valid JSON, or holds no string under `bootcamp_version` that is more than whitespace) the script MUST NOT raise and MUST go on to its own manifest lookup, at paths fixed from the script's location, and then report its unresolved value ("Unknown" from the hook, "unknown" from the packager), never a guess. A script MUST NOT search the filesystem for either file (INV-252). Observed (`dry-run-2026-11-17`, finding 4; `production-readiness-audit-2026-11-17`, finding 22): reading a manifest path alone, the hook told the guide the version was "Unknown" in the Copilot, ChatGPT, Gemini and Kiro packages, and the packager recorded "unknown" in the ChatGPT and Kiro packages. Enforced by `tests/test_scripts_report_the_built_version.py`, which runs both scripts from every built package and the fallback cases on scratch copies; it **cannot** establish that a live assistant runs the hook or what a guide then records, and it was run on Linux only. (Source: `the-feedback-hook-and-the-packager-report-the-bootcamp-version-as-unknown-on-non-claude-packages`, GitHub issue #31, 2026-11-17.)
+  **INV-NNN** — A bundled script that reports the bootcamp's version MUST read it first from `bootcamp_version` in the `bootcamp_host.json` the build writes beside that script, so that it reports the built version in every assistant's package. Two scripts report it: `feedback-capture.py`, in the text it injects when the bootcamper asks to give feedback, and `package_bootcamp.py`, as `plugin_version` in `PACKAGE_MANIFEST.json` and on the last line of `OPEN_ME_FIRST.md`. When that file gives no version (it is missing, cannot be read, is not valid JSON, or holds no string under `bootcamp_version` that is more than whitespace) the script MUST NOT raise and MUST go on to its own manifest lookup, at paths fixed from the script's location, and then report its unresolved value ("Unknown" from the hook, "unknown" from the packager), never a guess. A script MUST NOT search the filesystem for either file (INV-252). Observed (`dry-run-2026-11-17`, finding 4; `production-readiness-audit-2026-11-17`, finding 22): reading a manifest path alone, the hook told the guide the version was "Unknown" in the Copilot, ChatGPT, Antigravity and Kiro packages, and the packager recorded "unknown" in the ChatGPT and Kiro packages. Enforced by `tests/test_scripts_report_the_built_version.py`, which runs both scripts from every built package and the fallback cases on scratch copies; it **cannot** establish that a live assistant runs the hook or what a guide then records, and it was run on Linux only. (Source: `the-feedback-hook-and-the-packager-report-the-bootcamp-version-as-unknown-on-non-claude-packages`, GitHub issue #31, 2026-11-17.)
 
   **Amended at review, 2026-11-18:** the maintainer struck the sentence listing the two scripts
   that report the version.
@@ -4504,7 +4504,7 @@ line and holds no copy of it, so changing the line changes the range.
     `docker` on `PATH`. The simulation cannot see it and the issue does not name it. An issue
     is drafted in the run's handoff and is **not filed**.
   - **Tests.** The new module holds 24 tests. Each starts a hook script from `source/scripts/`,
-    or the adapter of a freshly built Copilot, ChatGPT, Gemini or Kiro package, as its own
+    or the adapter of a freshly built Copilot, ChatGPT, Antigravity or Kiro package, as its own
     process under both encodings and compares exit code, stdout bytes and stderr bytes. The
     denied writes use the tool name each package's `tool_categories` maps, and each denial and
     each context is read in that package's own result dialect. Negative controls, each run in
@@ -4860,7 +4860,7 @@ that registered INV-428 to INV-432.
 - **Findings, most serious first. All open; each is filed, see "Filed" below.** Ids are the sweep's own: A2 is the
   cross-package sweep, A3 the outcome and enumeration sweep, F the forward sweep.
   1. **A2-01. Four packages send the guide to `hooks/README.md`, which they do not carry.**
-     `hosts/{copilot,kiro,chatgpt,gemini}/host.json:28` maps it to null, and
+     `hosts/{copilot,kiro,chatgpt,antigravity}/host.json:28` maps it to null, and
      `source/skills/bootcamp-onboarding/SKILL.md:77` and `ground-rules.md:408`, `:886` and
      `:1271` name it in every package. It is also the only place the stop-nudge off switch is
      documented. The recorded reason for the drop does not cover the references.
@@ -4889,7 +4889,7 @@ that registered INV-428 to INV-432.
      `module-02-sdk-setup/SKILL.md:688-694` describes a container and WSL2; `:628` says
      "Detect first, do not ask"; `:2711-2712` says "Do NOT offer alternatives".
   7. **A2-05. The MCP failure message names `.mcp.json` in every package**
-     (`onboarding-flow.md:82`). Copilot and Kiro ship `mcp.json`; Gemini ships
+     (`onboarding-flow.md:82`). Copilot and Kiro ship `mcp.json`; Antigravity ships
      `mcp_config.json`.
   8. **F2. The Kiro package says both that Kiro gives no skill path and that "the harness
      supplies that directory"** (`onboarding-flow.md:39-41`, shared text, against the note
@@ -5055,7 +5055,7 @@ the maintainer. It decided the eight blocks the unattended run of that day queue
     lettered list, now with one item, because the issue removes words and keeps the lines.
   - **What a build shows.** Three built files differ from `main`, measured by building both:
     one line of the ChatGPT package's `onboarding-flow.md`, and the Claude and ChatGPT install
-    pages. The Copilot, Gemini and Kiro install fragments are byte-for-byte unchanged, and the
+    pages. The Copilot, Antigravity and Kiro install fragments are byte-for-byte unchanged, and the
     other four packages are unchanged.
   - **The new checks**, in `tests/test_model_docs_name_no_switch.py`, on all five assistants.
     Each install fragment is read as written and as the build renders it, with
@@ -5063,7 +5063,7 @@ the maintainer. It decided the eight blocks the unattended run of that day queue
     - A fragment that names a model must use the token, must not spell its own
       `model_capable` value, and must render that value. A fragment names a model when its
       visible text holds the word "model" or its source holds the token. One that names none
-      passes; Copilot, Gemini and Kiro are in that state. The rendered page is also held
+      passes; Copilot, Antigravity and Kiro are in that state. The rendered page is also held
       against the built welcome, so both sides are read. The check fails when the Claude or the
       ChatGPT page names no model, so it cannot pass on nothing (INV-265).
     - The Claude CLI command must equal `claude --model <ID> --permission-mode auto`, where
@@ -5142,7 +5142,7 @@ the maintainer. It decided the eight blocks the unattended run of that day queue
 
 - **Implemented:** 2026-11-16 (issue #12)
 - **Files changed:** `docs/model-selection.md` (moved from `source/docs/model-selection.md`),
-  `hosts/chatgpt/host.json`, `hosts/copilot/host.json`, `hosts/gemini/host.json`,
+  `hosts/chatgpt/host.json`, `hosts/copilot/host.json`, `hosts/antigravity/host.json`,
   `hosts/kiro/host.json`, `source/skills/bootcamp-onboarding/ground-rules.md` (one line),
   `tests/test_partial_shipping_has_a_reason.py` (new), `tests/test_model_guidance_sync.py`,
   `tests/test_interface_naming.py`, `tests/test_model_docs_name_no_switch.py`,
@@ -5163,7 +5163,7 @@ the maintainer. It decided the eight blocks the unattended run of that day queue
     file; and its staleness note says "this file or the shipped plugin". Its tables, model
     names, prices and dates are untouched.
   - **The layouts.** The `"docs/model-selection.md": null` entry is gone from the ChatGPT,
-    GitHub Copilot, Gemini and Kiro layouts. The Claude layout never named the page. The Claude
+    GitHub Copilot, Antigravity and Kiro layouts. The Claude layout never named the page. The Claude
     package goes from 93 files to 92; the other four keep their counts (92, 92, 92 and 93).
   - **One line of shipped text changed, which the issue did not foresee.** The page was the
     only file under `source/` that cited INV-114 and INV-140. With it gone,
@@ -5265,7 +5265,7 @@ the maintainer. It decided the eight blocks the unattended run of that day queue
 - **Implemented:** 2026-11-16 (issue #14)
 - **Files changed:** `source/skills/bootcamp-onboarding/ground-rules.md`,
   `hosts/chatgpt/host.json`, `hosts/claude/host.json`, `hosts/copilot/host.json`,
-  `hosts/gemini/host.json`, `hosts/kiro/host.json`,
+  `hosts/antigravity/host.json`, `hosts/kiro/host.json`,
   `tests/test_no_host_control_is_offered_as_a_question.py`, `specs/IMPLEMENTED.md` (this entry)
 - **MCP re-check:** n/a (no Senzing fact). Re-confirmed on 2026-11-16 against the change itself:
   it decides which controls of an assistant's own interface the ground rules name as examples,
@@ -5283,7 +5283,7 @@ the maintainer. It decided the eight blocks the unattended run of that day queue
     `dismissal_control_example` holds the dismissal control its rule names. Claude's first
     value names nine: the eight the rule named, and `bypass permissions`, which only the guard
     listed before. Claude's second names "Don't show again". GitHub Copilot, Kiro, ChatGPT and
-    Gemini declare both empty: their controls are not verified.
+    Antigravity declare both empty: their controls are not verified.
   - **How a value reaches the rule.** The source puts the value's `{{host.<name>}}` token
     straight after the kinds, and the build places the value as written. A filled value is a
     piece of the sentence: one space, then the controls in parentheses. An empty one leaves
@@ -7248,7 +7248,7 @@ already decided each needs no invariant of its own. -->
   - ⚠️ **What the guard cannot establish:** that the Antigravity CLI behaves as the new manual-testing section says. No real assistant was run and `hosts/antigravity/checks.json` records none.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** ships no new invariant of its own, but touches one rule that has no id, so it queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-365). No registered invariant's rule wording names the old host, so no `PROPOSED AMENDMENT` is needed. Nothing was registered here.
-- **DEFERRED INVARIANT (awaiting the maintainer's sign-off; NOT registered).** A report from one assistant is not evidence a defect is limited to that assistant, so `feedback-to-issues` labels an issue `assistant:<id>` only when it affects that one assistant. This change only renames the label `assistant:gemini` to `assistant:antigravity` in the rule's list; the rule's wording is unchanged. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-483, registered by the maintainer 2026-12-14).** A report from one assistant is not evidence a defect is limited to that assistant, so `feedback-to-issues` labels an issue `assistant:<id>` only when it affects that one assistant. This change only renames the label `assistant:gemini` to `assistant:antigravity` in the rule's list; the rule's wording is unchanged. The rule already shipping, quoted:
     - `assistant:antigravity`) only when it affects that one assistant. ⛔ **A report from one assistant is not evidence the defect is limited to it: most are not.** — in `.claude/skills/feedback-to-issues/SKILL.md` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ line in "Step 6" of `.claude/skills/feedback-to-issues/SKILL.md` (the label list ends `assistant:antigravity`).
@@ -7259,3 +7259,48 @@ already decided each needs no invariant of its own. -->
 
   **INV-NNN** — When `feedback-to-issues` triages a report from one assistant, it MUST NOT take the report as evidence that the defect is limited to that assistant: it labels the issue `assistant:<id>` only when the defect affects that one assistant, and defaults to "every assistant" when the source is a shared file.
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## rewrite-gemini-in-historical-specs-text
+
+On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity" in earlier entries, paths included.
+
+- **Implemented:** 2026-12-14 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #181, part of #176, spec revision 1)
+- **Commit:** uncommitted
+- **Files changed:** `specs/IMPLEMENTED.md` (38 lines in earlier entries, and this entry)
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-14 by reading the diff: it renames an assistant in the ledger's history and states nothing about Senzing, the SDK or the MCP server. Server `sz-mcp-coworker` 1.51.0 via `get_capabilities`.
+- **Summary:** Earlier entries call the assistant "Antigravity" where they called the product or its host "Gemini": the prose (for example "the Copilot, Antigravity and Kiro packages"), the paths (`hosts/gemini/…` → `hosts/antigravity/…`, and `hosts/{copilot,kiro,chatgpt,antigravity}/host.json`), and the ledger copies of INV-452's and INV-453's drafted wording. Every rewritten path names a file that exists after #177. Edited lines carry no marker of their own; git history holds the exact edits.
+  - **What still says "Gemini" under `specs/`, and why:**
+    - `antigravity-ide-and-app-support` (#178), three lines: `~/.gemini/config/`, `~/.gemini/config/hooks.json` and `~/.gemini/config/plugins/` are Antigravity's own configuration folder, so renaming them would make the record false.
+    - `rename-the-gemini-host-to-google-antigravity` (#177), the whole entry: it records the rename itself (`hosts/gemini/` moved to `hosts/antigravity/`, the label `assistant:gemini` renamed), so it is left as written, by the maintainer's decision at Gate 1.
+    - `specs/INVARIANTS.md`, INV-452 and INV-453: the file is append-only, so the "Observed" notes keep "Gemini" and the amendments below append a dated note beneath each.
+  - **Where the change departs from the issue:** the first acceptance criterion lists only model-family and Gemini CLI mentions as allowed to remain. The three categories above were added at Gate 1: the configuration folder is a real path, the #177 entry is the rename's own record, and `INVARIANTS.md` cannot lose text through `/review-invariants`.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** establishes no invariant (INV-309). The change renames an assistant in historical text and ships no new durable guarantee or enforcing test. It queues one `PROPOSED AMENDMENT` each for INV-452 and INV-453, whose "Observed" notes name the old product. Nothing was registered here.
+- **PROPOSED AMENDMENT to INV-452 — applied 2026-12-14 by the maintainer.**
+    - ⛔ **Shared text names no hook event, and the Markdown of a built package names a hook event only when the event is in that assistant's own mapping.** — in `tests/test_hook_statements_hold_on_every_assistant.py`
+
+  INV-452's "Observed" note names "the Copilot and Gemini mappings" and "the Kiro and Gemini mappings". Since #177 that assistant's mapping lives in `hosts/antigravity/host.json`, and a reader looking for a Gemini mapping finds none. The rule itself is unchanged.
+
+  **INV-452** — (Amended 2026-12-14, #181: "Gemini" in the Observed note names the assistant now called Google Antigravity, whose mapping is in `hosts/antigravity/host.json`; the rule is unchanged.)
+  *(The id above is real, since INV-452 exists, so no id is written as NNN deliberately here; for any new one, read it off `INVARIANTS.md`.)*
+- **PROPOSED AMENDMENT to INV-453 — applied 2026-12-14 by the maintainer.**
+    - ⛔ **A bundled script that reports the bootcamp's version reads `bootcamp_version` from the `bootcamp_host.json` beside it before any manifest.** — in `tests/test_scripts_report_the_built_version.py`
+
+  INV-453's "Observed" note names "the Copilot, ChatGPT, Gemini and Kiro packages". Since #177 that package is built under the host id `antigravity`, and no Gemini package exists. The rule itself is unchanged.
+
+  **INV-453** — (Amended 2026-12-14, #181: "Gemini" in the Observed note names the assistant now called Google Antigravity, whose package is built under the host id `antigravity`; the rule is unchanged.)
+  *(The id above is real, since INV-453 exists, so no id is written as NNN deliberately here; for any new one, read it off `INVARIANTS.md`.)*
+
+## invariant-review-2026-12-14
+
+- **Commit:** uncommitted
+- **Reviewed:** 2026-12-14 (**Not a spec**: a dated record of one `/review-invariants` session)
+- **Registered:**
+  - **INV-482**, from `antigravity-ide-and-app-from-one-package` (#178). Cited at the last sentence of `hosts/antigravity/fragments/hooks-setup.md`, and back from `tests/test_antigravity_serves_every_interface_from_one_package.py`. Not cited in the `id="antigravity-hooks"` paragraph of `hosts/antigravity/fragments/site-install.html`, which the block named: no install-page fragment cites an invariant, and that text is published on the site as written. The enforcer's page check still holds the rule there.
+  - **INV-483**, from `rename-the-gemini-host-to-google-antigravity` (#177). Cited at the ⛔ line in Step 6 of `.claude/skills/feedback-to-issues/SKILL.md`. Filed under *The development record itself*, since it binds a maintainer skill. No test enforces it, and the invariant says so.
+- **Amendments applied** (dated notes beneath the original; nothing rewritten):
+  - **INV-452** (#181): "Gemini" in the Observed note names Google Antigravity.
+  - **INV-453** (#181): "Gemini" in the Observed note names Google Antigravity.
+- **Held:** none. The four blocks already held were not re-offered.
+- **Remaining:** pending 0. `EXPECTED_PAIRS` re-derived by the extractor: 424 → 425.
+- **Invariant answer:** a review record mints ids and adds citations; it establishes no invariant of its own.

@@ -16,6 +16,12 @@ three from the one `antigravity` package, and these checks hold what that change
   `host-rules.md`; the built onboarding text says so and forbids writing a hook file into the
   bootcamper's project in their place.
 
+⛔ **(INV-482) Where an interface runs no hooks from the package, the bootcamp relies on the
+written safeguards and writes no hook file into the bootcamper's project; the install page says
+where the bundled hooks run.** These checks read the built page and the built onboarding text
+only: they cannot establish what a real interface runs, or that a live guide obeys the rule,
+which only `dry-run` phase 3 can observe.
+
 Each check is a function of text, and the negative controls feed it planted text.
 
 What these checks cannot establish: that any of the steps work. Only a record in

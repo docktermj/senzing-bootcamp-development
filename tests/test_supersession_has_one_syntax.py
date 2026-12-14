@@ -86,6 +86,8 @@ REVIEWED_NOT_A_SUPERSESSION = {
     "INV-054": "its 2026-12-09 note (#161), applied 2026-12-10, narrows its own 2026-11-06 note, not another invariant",
     "INV-349": "its 2026-12-09 note (#164), applied 2026-12-10, widens its own read-only clause, not another invariant",
     "INV-463": "its 2026-12-09 note (#162), applied 2026-12-10, replaces clauses of INV-463 itself for Step 7, not another invariant",
+    "INV-452": "its 2026-12-14 note (#181), applied 2026-12-14, gives the retired host name its new name, Antigravity, in its own Observed note; the rule is unchanged",
+    "INV-453": "its 2026-12-14 note (#181), applied 2026-12-14, gives the retired host name its new name, Antigravity, in its own Observed note; the rule is unchanged",
     # -- explicit NEGATIVES: the entry says it supersedes nothing, or is not superseded --
     "INV-107": "states 'Nothing here is superseded'",
     "INV-161": "forward pointer: 'nothing here is superseded'",
