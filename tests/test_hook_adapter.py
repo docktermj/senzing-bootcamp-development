@@ -55,6 +55,7 @@ class ToolCallShapes(unittest.TestCase):
             {"tool_name": "create", "tool_input": {"path": "a.txt", "content": "x"}},
             {"toolName": "create", "toolArgs": {"path": "a.txt", "content": "x"}},
             {"toolCalls": [{"name": "create", "args": {"path": "a.txt", "content": "x"}}]},
+            {"toolCall": {"name": "create", "args": {"path": "a.txt", "content": "x"}, "id": "call_0"}},
             {"toolName": "create", "toolArgs": json.dumps({"path": "a.txt", "content": "x"})},
         ]
         for payload in shapes:

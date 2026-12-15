@@ -163,6 +163,9 @@ def parse_arguments(arguments):
 def raw_tool_calls(payload):
     """``(name, arguments)`` for each tool call in a payload, in whichever shape it uses."""
     calls = payload.get("toolCalls") or payload.get("tool_calls")
+    single = payload.get("toolCall") or payload.get("tool_call")
+    if not isinstance(calls, list) and isinstance(single, dict):
+        calls = [single]  # one call sent as an object, not a list (#189)
     if isinstance(calls, list):
         found = []
         for call in calls:

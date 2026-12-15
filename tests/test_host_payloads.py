@@ -7,8 +7,13 @@ adapter's translation rests on: documentation described some of these shapes dif
 
 import importlib.util
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+
+from _built import built
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = REPO_ROOT / "tests" / "fixtures" / "host-payloads"
@@ -98,6 +103,88 @@ class CopilotCli(unittest.TestCase):
 
     def test_the_transcript_is_one_the_adapter_can_convert(self):
         self.assertEqual(self.config["transcript_dialect"], "event-data")
+
+
+#: The canonical event each of the Antigravity App's own event names stands for.
+ANTIGRAVITY_EVENTS = {
+    "SessionStart": "session_start", "PreInvocation": "prompt_submit", "PreToolUse": "pre_tool_use",
+    "PostToolUse": "post_tool_use", "Stop": "stop",
+}
+
+
+class AntigravityApp(unittest.TestCase):
+    """Antigravity App 2.41.1 on Linux, captured 2026-12-15 with a probe hook group (#188).
+
+    The App sends one tool call as a single ``toolCall`` object, not the ``toolCalls`` list the
+    adapter knew, so before #189 every App tool call reached no gate. The fixture holds the five
+    payloads the probe saw for one ``read_file`` turn, with identifiers and paths replaced. The
+    probe recorded no ``write_file`` call, so the write cases below put ``write_file`` arguments in
+    the captured ``toolCall`` envelope; a real App run is what confirms a real write.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.records = load("antigravity-app-2.41.1.jsonl")
+        profile = json.loads((REPO_ROOT / "hosts" / "antigravity" / "host.json").read_text(encoding="utf-8"))
+        cls.profile = profile
+        cls.config = profile["options"]["adapter"]
+        cls.package = built("antigravity")
+
+    def payload(self, host_event):
+        (payload,) = [r["payload"] for r in self.records if r["event"] == host_event]
+        return payload
+
+    def write_call(self, target):
+        payload = dict(self.payload("PreToolUse"), cwd=str(self.project), workspacePaths=[str(self.project)])
+        payload["toolCall"] = {"args": {"TargetFile": str(target), "CodeContent": "x = 1\n"},
+                               "id": "call_1", "name": "write_file"}
+        return payload
+
+    def run_adapter(self, event, payload):
+        """The built hook as the App runs it: from the package folder, the payload on stdin."""
+        return subprocess.run(
+            [sys.executable, "./scripts/hook_adapter.py", event], input=json.dumps(payload), text=True,
+            capture_output=True, cwd=self.package, check=False)
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.project = Path(temp.name) / "project"
+        (self.project / "config").mkdir(parents=True)
+        (self.project / "config" / "bootcamp_progress.json").write_text("{}", encoding="utf-8")
+
+    def test_the_profile_names_every_event_the_capture_saw(self):
+        named = set(self.profile["hooks"]["events"].values())
+        for record in self.records:
+            with self.subTest(event=record["event"]):
+                self.assertIn(record["event"], named)
+
+    def test_the_single_tool_call_object_is_read(self):
+        self.assertEqual(adapter.raw_tool_calls(self.payload("PreToolUse")),
+                         [("read_file", {"Path": "/home/user/plugins/senzing-bootcamp/plugin.json"})])
+
+    def test_a_read_is_not_gated(self):
+        hook = {"script": "x.py", "tools": ["write", "edit", "shell"]}
+        self.assertEqual(adapter.canonical_payloads(
+            "pre_tool_use", hook, self.payload("PreToolUse"), self.config, {}, Path("/work/project")), [])
+
+    def test_a_write_outside_the_project_is_denied(self):
+        done = self.run_adapter("pre_tool_use", self.write_call("/etc/probe.txt"))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        result = json.loads(done.stdout)
+        self.assertEqual(result["decision"], "deny")
+        self.assertIn("outside the Bootcamp project", result["reason"])
+
+    def test_a_write_inside_the_project_is_allowed(self):
+        done = self.run_adapter("pre_tool_use", self.write_call(self.project / "src" / "load.py"))
+        self.assertEqual((done.returncode, json.loads(done.stdout)), (0, {}))
+
+    def test_every_captured_payload_is_allowed(self):
+        for record in self.records:
+            payload = dict(record["payload"], cwd=str(self.project), workspacePaths=[str(self.project)])
+            with self.subTest(event=record["event"]):
+                done = self.run_adapter(ANTIGRAVITY_EVENTS[record["event"]], payload)
+                self.assertEqual((done.returncode, json.loads(done.stdout)), (0, {}), done.stderr)
 
 
 if __name__ == "__main__":
