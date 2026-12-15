@@ -7316,3 +7316,27 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
   - **Tests:** no test pins the old wording (`grep` of `tests/` for "Customizations", "Installed", "New Conversation" and "Select Project" finds no assertion on it), so none changed.
 - **Verification:** `grep -rn "Customizations" docs/manual-testing.md hosts/antigravity` finds nothing; `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no invariant (INV-309). The change corrects documentation wording to match the App and ships no new durable guarantee or enforcing test.
+
+## antigravity-adapter-reads-the-single-tool-call
+
+- **Implemented:** 2026-12-15 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #189, part of #185, its spec revision 1)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/_shared/hook_adapter.py`, `tests/test_hook_adapter.py`, `tests/test_host_payloads.py`, `tests/fixtures/host-payloads/antigravity-app-2.41.1.jsonl`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-15 by reading the diff: it changes how the hook adapter reads an assistant's payload and states nothing about Senzing, the SDK or the MCP server.
+- **Summary:** The Antigravity App 2.41.1 sends one tool call as a single `toolCall` object (`name`, `args`, `id`), found by the #188 probe run. `raw_tool_calls()` knew only the `toolCalls` list and top-level name/argument pairs, so it found no tool in any App payload, and every App tool call passed the bootcamp's `PreToolUse` and `PostToolUse` hooks unchecked: on Antigravity the write gate was silently off. It now reads a single `toolCall` (or `tool_call`) object as a one-entry list; every other shape is unchanged.
+  - **The fixture is reconstructed**, not the raw capture: the capture log was deleted after #188's findings were posted, so `antigravity-app-2.41.1.jsonl` holds the five payloads of one `read_file` turn as they were printed whole during the run, with identifiers and paths replaced. The probe recorded no `write_file` call, so the write tests put `write_file` arguments (`TargetFile`, `CodeContent`, already in the adapter's key lists) in the captured `toolCall` envelope.
+  - **Tests:** `ToolCallShapes` gains the `toolCall` shape; the new `AntigravityApp` class in `tests/test_host_payloads.py` runs the built Antigravity adapter from its package folder, as the App does, and asserts a write outside the project is denied with the gate's message, a write inside it is allowed, and every captured payload is allowed. Three of them fail on the old adapter.
+  - **Not changed:** the hook command in `hosts/antigravity/host.json` (#188 showed it launches correctly), `write-gate.py`'s rules, `hosts/antigravity/checks.json` (no real App run of the fix yet).
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365). Nothing was registered here.
+- **DEFERRED INVARIANT — awaiting the maintainer's verdict.** The adapter must recognize the tool call in every payload shape a real assistant has been seen to send, pinned by a captured fixture. The rule already shipping, quoted:
+    - The App sends one tool call as a single ``toolCall`` object, not the ``toolCalls`` list the — in `tests/test_host_payloads.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the `AntigravityApp` class docstring in `tests/test_host_payloads.py`, and the module docstring of `tests/test_host_payloads.py`.
+
+  **Why it is not an existing invariant:** INV-446 governs which tools a hook's matcher names and INV-454 the adapter's output under any stream encoding; neither says the adapter must find the tool call in a real assistant's payload. Its absence let the write gate go silently off on Antigravity with the whole suite green.
+
+  The drafted wording:
+
+  **INV-NNN** — For every assistant whose hooks go through the hook adapter, `raw_tool_calls()` in `hosts/_shared/hook_adapter.py` MUST find the tool call in each payload shape that assistant has been recorded sending, and each recorded shape MUST be pinned by a fixture under `tests/fixtures/host-payloads/` with a test that a gated write in it reaches the gate. A shape taken from documentation alone is not recorded. Observed (#188, #189, 2026-12-15): the Antigravity App 2.41.1 sends a single `toolCall` object, which the adapter did not read, so every App tool call passed the write gate unchecked. Enforced by `tests/test_host_payloads.py`; it **cannot** establish what shape a later version of an assistant sends.
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
