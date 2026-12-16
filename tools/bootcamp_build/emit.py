@@ -411,7 +411,7 @@ def _invoke_phrase(host: Host, command: str, where: str) -> str:
 
 
 def _with_trigger_phrase(text: str, phrase: str, where: str) -> str:
-    """Add the phrase the bootcamper is told to type to a command-skill's description.
+    """Add the phrase the bootcamper is told to type to a command-skill's description (INV-486).
 
     A host without commands matches what the bootcamper types against skill descriptions. A
     command's own description says what it does but not what the bootcamper types to run it, so

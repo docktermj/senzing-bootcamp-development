@@ -7,14 +7,14 @@ bootcamp"``. Such a host picks a skill by matching what was typed against skill 
 command's own description says what it does, not what the bootcamper types, so in the
 Antigravity App the documented ``start the bootcamp`` ran nothing (#191, 2026-12-15).
 
-⛔ **Each command-skill's description ends with the host's own `invoke_*` phrase for that command.**
+⛔ **(INV-486) Each command-skill's description ends with the host's own `invoke_*` phrase for that command.**
 
 The build adds it, so ``source/`` stays host-neutral and a host whose phrase changes needs no
 source edit. The Claude package ships real commands, and its command descriptions stay exactly as
 written in ``source/``.
 
-Rule awaiting the maintainer's verdict: the DEFERRED INVARIANT block in the ``specs/IMPLEMENTED.md``
-entry for #191 (cite INV-NNN once registered).
+Enforces INV-486, registered by the maintainer 2026-12-16 from the ``specs/IMPLEMENTED.md``
+entry for #191.
 
 This module reads the built packages. It cannot establish that any assistant picks the skill
 when the phrase is typed; only a real run can, and ``hosts/<assistant>/checks.json`` records the

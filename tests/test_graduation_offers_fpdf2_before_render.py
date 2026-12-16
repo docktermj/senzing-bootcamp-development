@@ -29,6 +29,9 @@ run the same check over a copy of the skill with one piece removed or moved and 
 fails (INV-265). The tests read `source/`, so they hold for every assistant. They assert what
 the skill states; only a live run can show a guide following it.
 
+Enforces INV-485. It does **not** establish that a live guide asks the install question or
+reads the `renderer:` field; only a live run (`dry-run` phase 3) can observe that.
+
 Source issue: #193.
 
 Run:  python3 -m unittest discover -s tests
@@ -42,7 +45,7 @@ GRADUATION = REPO_ROOT / "source" / "skills" / "graduation" / "SKILL.md"
 GENERATOR = REPO_ROOT / "source" / "scripts" / "generate_recap_pdf.py"
 
 QUESTION = "👉 **May I install `fpdf2` so your recap PDF gets the designed layout?**"
-READ_RENDERER = "**Read which renderer ran (required after every render).**"
+READ_RENDERER = "**(INV-485) Read which renderer ran (required after every render).**"
 
 #: Generator output the skill quotes, each of which the generator must actually print.
 GENERATOR_SIGNALS = {
@@ -90,7 +93,7 @@ def availability_problems(text):
 def gate_problems(text):
     section = step_1b(text)
     problems = []
-    gate = section.find("⛔ **When neither imports `fpdf2`, ask before the first render.**")
+    gate = section.find("⛔ **(INV-485) When neither imports `fpdf2`, ask before the first render.**")
     question = section.find(QUESTION)
     first_render = section.find('generate_recap_pdf.py"')
     if gate < 0:
@@ -205,7 +208,7 @@ class Fpdf2OfferBeforeRender(unittest.TestCase):
         self.assert_fails(gate_problems, self.text.replace(QUESTION, "Offer fpdf2.", 1))
 
     def test_control_drops_the_gate(self):
-        mutated = self.text.replace("⛔ **When neither imports `fpdf2`, ask before the first render.**",
+        mutated = self.text.replace("⛔ **(INV-485) When neither imports `fpdf2`, ask before the first render.**",
                                     "**If you like, offer it.**", 1)
         self.assert_fails(gate_problems, mutated)
 

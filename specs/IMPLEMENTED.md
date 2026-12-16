@@ -7329,7 +7329,7 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
   - **Not changed:** the hook command in `hosts/antigravity/host.json` (#188 showed it launches correctly), `write-gate.py`'s rules, `hosts/antigravity/checks.json` (no real App run of the fix yet).
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365). Nothing was registered here.
-- **DEFERRED INVARIANT — awaiting the maintainer's verdict.** The adapter must recognize the tool call in every payload shape a real assistant has been seen to send, pinned by a captured fixture. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-484, registered by the maintainer 2026-12-16).** The adapter must recognize the tool call in every payload shape a real assistant has been seen to send, pinned by a captured fixture. The rule already shipping, quoted:
     - The App sends one tool call as a single ``toolCall`` object, not the ``toolCalls`` list the — in `tests/test_host_payloads.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the `AntigravityApp` class docstring in `tests/test_host_payloads.py`, and the module docstring of `tests/test_host_payloads.py`.
@@ -7357,7 +7357,7 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Tests:** `tests/test_graduation_offers_fpdf2_before_render.py` reads `source/`, so it holds for every assistant. It pins the availability check, the gate and its place before the first generator command, the question's content, the post-render cases, the success-line reading, and graceful degradation. It also checks that every generator output Step 1b quotes is one the generator prints, and it has ten negative controls (INV-265). It cannot observe a live guide following the gate.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365). Nothing was registered here.
-- **DEFERRED INVARIANT — awaiting the maintainer's verdict.** Graduation must never produce the plain recap PDF without the bootcamper having been asked, and must say so when the plain renderer ran. The rules already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-485, registered by the maintainer 2026-12-16).** Graduation must never produce the plain recap PDF without the bootcamper having been asked, and must say so when the plain renderer ran. The rules already shipping, quoted:
     - ⛔ **When neither imports `fpdf2`, ask before the first render.** — in `source/skills/graduation/SKILL.md` — **cite INV-NNN**
     - ⛔ **Read which renderer ran (required after every render).** … ⛔ On `renderer: stdlib`, never hand the PDF over in silence — in `source/skills/graduation/SKILL.md` — **cite INV-NNN**
 
@@ -7385,7 +7385,7 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Tests:** `tests/test_command_skills_name_their_invoke_phrase.py` builds every host. It checks that each command-skill description in a package without commands ends with that host's phrase, that the Claude package's command descriptions equal the source's, and that every phrase is plain rather than a slash command. It has four negative controls: a skill missing the phrase, a missing skill, a quote-and-colon round trip, and a command with no description. It cannot establish that an assistant picks the skill when the phrase is typed.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365). Nothing was registered here.
-- **DEFERRED INVARIANT — awaiting the maintainer's verdict.** A command that a host ships as a skill must name, in its description, the phrase that host tells the bootcamper to type. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-486, registered by the maintainer 2026-12-16).** A command that a host ships as a skill must name, in its description, the phrase that host tells the bootcamper to type. The rule already shipping, quoted:
     - ⛔ **Each command-skill's description ends with the host's own `invoke_*` phrase for that command.** — in `tests/test_command_skills_name_their_invoke_phrase.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ line above in the module docstring of `tests/test_command_skills_name_their_invoke_phrase.py`, and the docstring of `_with_trigger_phrase` in `tools/bootcamp_build/emit.py`.
@@ -7411,7 +7411,7 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Tests:** `tests/test_hook_adapter.py` pins the new `steps` context shape, and asserts for four context-giving events that the output has no `userMessage` and no `metadata`; a second test pins that a deny or a held stop wins over context. With the old line restored, five assertions fail. `tests/test_hooks_under_a_legacy_code_page.py` reads context from the new shape. Neither can establish what the App shows.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365), as the maintainer chose at Gate 1. Nothing was registered here.
-- **DEFERRED INVARIANT — awaiting the maintainer's verdict.** What a hook says to the assistant must never be shown to the bootcamper. The rule already shipping, quoted:
+- **DEFERRED INVARIANT (resolved INV-487, registered by the maintainer 2026-12-16).** What a hook says to the assistant must never be shown to the bootcamper. The rule already shipping, quoted:
     - **# ⛔ Hook context goes in a systemMessage step, never a userMessage step** — in `hosts/_shared/hook_adapter.py` — **cite INV-NNN**
     - ⛔ **Context goes in a systemMessage step without metadata, never a userMessage step.** — in `tests/test_hook_adapter.py` — **cite INV-NNN**
 
@@ -7421,5 +7421,21 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 
   The drafted wording:
 
-  **INV-NNN** — On every assistant whose hooks go through the hook adapter, each output the adapter writes for the assistant (hook context, a held stop's reason, a deny reason) MUST use a shape that assistant has been observed to keep out of the bootcamper's view. Where no such shape exists for an output, the adapter MUST write nothing for it rather than show it. Observed (#192, 2026-12-16): the Antigravity App 2.41.1 shows a `userMessage` step in the chat and hides a `systemMessage` step without `metadata`, a Stop `continue` reason and a `deny` reason, and the model reads all four.
+  **INV-NNN** — In the hook adapter's `steps` dialect (`hosts/_shared/hook_adapter.py`, used by Google Antigravity), hook context MUST be written as a `systemMessage` step without `metadata`, never a `userMessage` step, so that text meant for the guide reaches the model and is not shown to the Bootcamper. A Stop `continue` reason and a `deny` reason keep their own shapes. Observed (#192, 2026-12-16): the Antigravity App 2.41.1 shows a `userMessage` step in the chat and hides a `systemMessage` step without `metadata`, a Stop `continue` reason and a `deny` reason; the model reads all four. Enforced by `tests/test_hook_adapter.py`; it **cannot** establish what a later App version shows, and it says nothing about the other dialects. Not INV-054's #161 note, which covers a stop hook's block reason on GitHub Copilot, and not INV-454, which governs the adapter's bytes under any stream encoding.
+
+  **Amended at review 2026-12-16 by the maintainer:** narrowed from every adapter-routed assistant to the `steps` dialect, because only the Antigravity App has been probed, and the enforcer named.
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## invariant-review-2026-12-16
+
+- **Commit:** uncommitted
+- **Reviewed:** 2026-12-16 (**Not a spec**: a dated record of one `/review-invariants` session)
+- **Registered:**
+  - **INV-484**, from `antigravity-adapter-reads-the-single-tool-call` (#189). Cited at the `toolCall` line of `raw_tool_calls()` in `hosts/_shared/hook_adapter.py`, and back from the module and `AntigravityApp` docstrings of `tests/test_host_payloads.py`. Filed under *Platform, shell, encoding and file placement*, beside INV-446 and INV-454.
+  - **INV-485**, from `graduation-offers-fpdf2-before-the-recap-render` (#193). Cited inside the bold of both ⛔ rules in `source/skills/graduation/SKILL.md` Step 1b, and back from the module docstring of `tests/test_graduation_offers_fpdf2_before_render.py`, whose anchors on those two rules were updated to the cited text. Filed under *Questions, gates and bootcamper-facing conversation*.
+  - **INV-486**, from `command-skills-name-their-invoke-phrase` (#191). Cited at the ⛔ line of `tests/test_command_skills_name_their_invoke_phrase.py`, whose "awaiting the maintainer's verdict" sentence now says it is registered, and at the docstring of `_with_trigger_phrase` in `tools/bootcamp_build/emit.py`. Filed under *Platform, shell, encoding and file placement*.
+  - **INV-487**, from `steps-dialect-hides-hook-context` (#192), **amended before registering**: the draft bound every adapter-routed assistant, and only the Antigravity App had been probed, so it was narrowed to the `steps` dialect and its enforcer named. Cited at the ⛔ comment in the `steps` branch of `write_result` in `hosts/_shared/hook_adapter.py`, and back from `test_the_steps_dialect_never_shows_context_to_the_bootcamper` in `tests/test_hook_adapter.py`. Filed under *Platform, shell, encoding and file placement*.
+- **Amendments applied:** none.
+- **Held:** none. The four blocks already held were not re-offered.
+- **Remaining:** pending 0. `EXPECTED_PAIRS` re-derived by the extractor: 425 → 429.
+- **Invariant answer:** a review record mints ids and adds citations; it establishes no invariant of its own.

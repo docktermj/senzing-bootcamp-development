@@ -233,10 +233,11 @@ class Results(unittest.TestCase):
         self.assertEqual(self.written("post_tool_use", adapter.Result(), "steps"), (0, "{}\n", ""))
 
     def test_the_steps_dialect_never_shows_context_to_the_bootcamper(self):
-        """⛔ Context goes in a systemMessage step without metadata, never a userMessage step.
+        """⛔ (INV-487) Context goes in a systemMessage step without metadata, never a userMessage step.
 
         The Antigravity App 2.41.1 shows a userMessage step in the chat and keeps a
-        systemMessage step from it while the model still reads it (#192 probe).
+        systemMessage step from it while the model still reads it (#192 probe). Enforces INV-487;
+        it does **not** establish what a later App version shows.
         """
         for event in ("session_start", "prompt_submit", "pre_tool_use", "post_tool_use"):
             with self.subTest(event=event):

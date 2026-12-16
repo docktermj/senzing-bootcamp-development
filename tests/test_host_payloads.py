@@ -3,6 +3,10 @@
 Each file under ``tests/fixtures/host-payloads/`` holds payloads an assistant actually sent,
 recorded with a probe plugin and stripped of paths and identifiers. They are the evidence the
 adapter's translation rests on: documentation described some of these shapes differently.
+
+Enforces INV-484: each payload shape a real assistant has been recorded sending is pinned
+here, and the adapter must find the tool call in it. It does **not** establish what shape a
+later version of an assistant sends; only a new capture can.
 """
 
 import importlib.util
@@ -115,7 +119,7 @@ ANTIGRAVITY_EVENTS = {
 class AntigravityApp(unittest.TestCase):
     """Antigravity App 2.41.1 on Linux, captured 2026-12-15 with a probe hook group (#188).
 
-    The App sends one tool call as a single ``toolCall`` object, not the ``toolCalls`` list the
+    (INV-484) The App sends one tool call as a single ``toolCall`` object, not the ``toolCalls`` list the
     adapter knew, so before #189 every App tool call reached no gate. The fixture holds the five
     payloads the probe saw for one ``read_file`` turn, with identifiers and paths replaced. The
     probe recorded no ``write_file`` call, so the write cases below put ``write_file`` arguments in

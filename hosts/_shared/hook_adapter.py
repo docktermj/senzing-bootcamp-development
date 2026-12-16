@@ -165,7 +165,7 @@ def raw_tool_calls(payload):
     calls = payload.get("toolCalls") or payload.get("tool_calls")
     single = payload.get("toolCall") or payload.get("tool_call")
     if not isinstance(calls, list) and isinstance(single, dict):
-        calls = [single]  # one call sent as an object, not a list (#189)
+        calls = [single]  # one call sent as an object, not a list (#189, INV-484)
     if isinstance(calls, list):
         found = []
         for call in calls:
@@ -518,7 +518,7 @@ def write_result(event, result, dialect, out, err):
         elif stopping and result.keep_going:
             body = {"decision": "continue", "reason": result.keep_going}
         elif context and not stopping:
-            # ⛔ Hook context goes in a systemMessage step, never a userMessage step: a
+            # ⛔ (INV-487) Hook context goes in a systemMessage step, never a userMessage step: a
             # userMessage step is shown in the chat, so the guide's private notes reached
             # the bootcamper, while a systemMessage step reaches the model unseen (#192).
             # No "metadata": a hook's systemMessage with metadata is reported to panic and
