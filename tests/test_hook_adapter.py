@@ -196,7 +196,8 @@ class Results(unittest.TestCase):
             "canonical": {"hookSpecificOutput": {"hookEventName": "SessionStart",
                                                  "additionalContext": "resume from Data collection"}},
             "flat": {"additionalContext": "resume from Data collection"},
-            "steps": {"injectSteps": [{"userMessage": "resume from Data collection"}]},
+            "steps": {"injectSteps": [{"systemMessage": {"systemMessage":
+                                                          "resume from Data collection"}}]},
         }
         for dialect, body in expected.items():
             with self.subTest(dialect=dialect):
@@ -230,6 +231,31 @@ class Results(unittest.TestCase):
 
     def test_the_steps_dialect_always_writes_an_object(self):
         self.assertEqual(self.written("post_tool_use", adapter.Result(), "steps"), (0, "{}\n", ""))
+
+    def test_the_steps_dialect_never_shows_context_to_the_bootcamper(self):
+        """⛔ Context goes in a systemMessage step without metadata, never a userMessage step.
+
+        The Antigravity App 2.41.1 shows a userMessage step in the chat and keeps a
+        systemMessage step from it while the model still reads it (#192 probe).
+        """
+        for event in ("session_start", "prompt_submit", "pre_tool_use", "post_tool_use"):
+            with self.subTest(event=event):
+                result = self.merged(completed("a note for the guide"))
+                _, out, _ = self.written(event, result, "steps")
+                (step,) = json.loads(out)["injectSteps"]
+                self.assertEqual(step, {"systemMessage": {"systemMessage": "a note for the guide"}})
+                self.assertNotIn("userMessage", out)
+                self.assertNotIn("metadata", out)
+
+    def test_the_steps_dialect_puts_a_deny_or_a_held_stop_before_context(self):
+        result = adapter.Result()
+        result.context, result.deny = ["a note"], "no"
+        _, out, _ = self.written("pre_tool_use", result, "steps")
+        self.assertEqual(json.loads(out), {"decision": "deny", "reason": "no"})
+        result = adapter.Result()
+        result.context, result.keep_going = ["a note"], "ask the question"
+        _, out, _ = self.written("stop", result, "steps")
+        self.assertEqual(json.loads(out), {"decision": "continue", "reason": "ask the question"})
 
     def test_nothing_to_say_writes_nothing_elsewhere(self):
         for dialect in ("canonical", "flat", "text"):

@@ -518,7 +518,12 @@ def write_result(event, result, dialect, out, err):
         elif stopping and result.keep_going:
             body = {"decision": "continue", "reason": result.keep_going}
         elif context and not stopping:
-            body = {"injectSteps": [{"userMessage": context}]}
+            # ⛔ Hook context goes in a systemMessage step, never a userMessage step: a
+            # userMessage step is shown in the chat, so the guide's private notes reached
+            # the bootcamper, while a systemMessage step reaches the model unseen (#192).
+            # No "metadata": a hook's systemMessage with metadata is reported to panic and
+            # drop the whole output.
+            body = {"injectSteps": [{"systemMessage": {"systemMessage": context}}]}
         else:
             body = {}
         out.write(json.dumps(body) + "\n")
