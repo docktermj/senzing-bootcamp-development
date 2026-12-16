@@ -1,0 +1,10 @@
+[
+  {
+    "release": "0.7.0",
+    "client": "Antigravity App 2.41.1",
+    "date": "2026-12-16",
+    "scope": "first-turn",
+    "result": "pass",
+    "notes": "Run by the maintainer for #192, on the build of branch 192-docktermj-1 (commit 8450b7a) installed in ~/.gemini/config/plugins/senzing-bootcamp/ with the bundled hooks enabled, in an empty project. \"Start the bootcamp\" ran onboarding and Bootcamp preparation; project setup wrote the folders, README.md and the two config files, and preparation recorded current_module entity_resolution_concepts. On the next prompt the PreInvocation hook ran checkpoint-tick.py, which created docs/progress/recap_checkpoint.md and returned its once-per-session note to the guide. Nothing from that note showed in the chat. The run stopped there; no module was completed."
+  }
+]

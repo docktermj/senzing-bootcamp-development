@@ -451,7 +451,7 @@ def context(dialect, result):
         return body.get("additionalContext")
     if dialect == "steps":
         steps = body.get("injectSteps") or [{}]
-        return steps[0].get("userMessage")
+        return (steps[0].get("systemMessage") or {}).get("systemMessage")
     return (body.get("hookSpecificOutput") or {}).get("additionalContext")
 
 

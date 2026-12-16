@@ -7396,3 +7396,30 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 
   **INV-NNN** — On every host whose package carries no commands, each command shipped as a skill MUST end its description with `Use when the user says <phrase>.`, where `<phrase>` is that host's `invoke_*` value for the command, added by the build so `source/` stays host-neutral. A host that ships real commands keeps the source descriptions unchanged. Observed (#191, 2026-12-15): in the Antigravity App the documented `start the bootcamp` ran no skill, because the `start-bootcamp` skill's description named no phrase. Enforced by `tests/test_command_skills_name_their_invoke_phrase.py`; it **cannot** establish that an assistant picks the skill when the phrase is typed.
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## steps-dialect-hides-hook-context
+
+- **Implemented:** 2026-12-16 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #192, its spec revision 1)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/_shared/hook_adapter.py`, `tests/test_hook_adapter.py`, `tests/test_hooks_under_a_legacy_code_page.py`, `hosts/antigravity/checks.json` (new), `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-16 by reading the diff: it changes the JSON shape the hook adapter writes for Antigravity, and states nothing about Senzing, the SDK or the MCP server.
+- **Summary:** In the Antigravity App, the checkpoint hook's private note to the guide ("Do not mention this file to the bootcamper…") was shown to the bootcamper. The `steps` dialect wrote every hook's context as `{"injectSteps": [{"userMessage": …}]}`, which the App shows in the chat.
+  - **Probe first** (Antigravity App 2.41.1, 2026-12-16, run by the maintainer in the installed plugin folder, results on #192): a `userMessage` step was shown and read; a `systemMessage` step without `metadata` was hidden and read, with no panic and no dropped output; the Stop hook's `continue` reason and the PreToolUse `deny` reason were both hidden and read.
+  - **Change:** the `steps` branch of `write_result` now writes context as `{"injectSteps": [{"systemMessage": {"systemMessage": …}}]}`, without `metadata` (the forum-reported panic). The `continue` and `deny` outputs are unchanged, as the probe showed them hidden; a deny or a held stop still comes before context, and empty context is still `{}`.
+  - **Not changed:** the other dialects (`canonical`, `flat`, `text`), other assistants, the hook scripts and their wording.
+  - **Real run:** the maintainer ran this branch's build (commit 8450b7a) in the Antigravity App 2.41.1 on 2026-12-16. `checkpoint-tick.py` fired once Bootcamp preparation recorded the first module and created `docs/progress/recap_checkpoint.md`, and nothing from its note showed in the chat. Recorded in `hosts/antigravity/checks.json` (scope `first-turn`: the run stopped there).
+- **Tests:** `tests/test_hook_adapter.py` pins the new `steps` context shape, and asserts for four context-giving events that the output has no `userMessage` and no `metadata`; a second test pins that a deny or a held stop wins over context. With the old line restored, five assertions fail. `tests/test_hooks_under_a_legacy_code_page.py` reads context from the new shape. Neither can establish what the App shows.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365), as the maintainer chose at Gate 1. Nothing was registered here.
+- **DEFERRED INVARIANT — awaiting the maintainer's verdict.** What a hook says to the assistant must never be shown to the bootcamper. The rule already shipping, quoted:
+    - **# ⛔ Hook context goes in a systemMessage step, never a userMessage step** — in `hosts/_shared/hook_adapter.py` — **cite INV-NNN**
+    - ⛔ **Context goes in a systemMessage step without metadata, never a userMessage step.** — in `tests/test_hook_adapter.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the ⛔ comment in the `steps` branch of `write_result` in `hosts/_shared/hook_adapter.py`, and the docstring of `test_the_steps_dialect_never_shows_context_to_the_bootcamper` in `tests/test_hook_adapter.py`.
+
+  **Why it is not an existing invariant:** INV-054's 2026-12-09 amendment (#161) covers one output on one assistant: a stop hook's block reason shown as a user turn on GitHub Copilot. INV-454 governs the adapter's bytes under any stream encoding. Neither says that hook context, on any assistant, must reach the model by a route the bootcamper does not see.
+
+  The drafted wording:
+
+  **INV-NNN** — On every assistant whose hooks go through the hook adapter, each output the adapter writes for the assistant (hook context, a held stop's reason, a deny reason) MUST use a shape that assistant has been observed to keep out of the bootcamper's view. Where no such shape exists for an output, the adapter MUST write nothing for it rather than show it. Observed (#192, 2026-12-16): the Antigravity App 2.41.1 shows a `userMessage` step in the chat and hides a `systemMessage` step without `metadata`, a Stop `continue` reason and a `deny` reason, and the model reads all four.
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
