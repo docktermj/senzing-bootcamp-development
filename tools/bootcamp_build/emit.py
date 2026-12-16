@@ -385,9 +385,48 @@ def _commands_as_skills(build: HostBuild, context: BuildContext) -> None:
         # A command sits in commands/, one level above skills/; as a skill it sits inside
         # skills/, so a link that reached a skill through ../skills/ now reaches it through ../
         text = text.replace("../skills/", "../")
+        text = _with_trigger_phrase(text, _invoke_phrase(host, path.stem, where), where)
         skill = FRONTMATTER_OPEN + f"name: {path.stem}\n" + text[len(FRONTMATTER_OPEN):]
         skill = skill.rstrip("\n") + "\n\n" + SIBLING_SKILLS_NOTE
         _write(build, Path("skills") / path.stem / "SKILL.md", skill.encode("utf-8"), 0o644)
+
+
+def unquote_yaml_scalar(value: str) -> str:
+    """A one-line YAML scalar without its quotes: the form every frontmatter reader here uses."""
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        quote = value[0]
+        value = value[1:-1]
+        value = value.replace("''", "'") if quote == "'" else value.replace('\\"', '"')
+    return value
+
+
+def _invoke_phrase(host: Host, command: str, where: str) -> str:
+    """What the host's profile tells the bootcamper to type to run ``command``."""
+    key = "invoke_" + command.replace("-", "_")
+    phrase = host.vars.get(key)
+    if not phrase:
+        raise BuildError(f"{where}: host {host.id} has no {key} value to name the command's phrase")
+    return phrase
+
+
+def _with_trigger_phrase(text: str, phrase: str, where: str) -> str:
+    """Add the phrase the bootcamper is told to type to a command-skill's description.
+
+    A host without commands matches what the bootcamper types against skill descriptions. A
+    command's own description says what it does but not what the bootcamper types to run it, so
+    the documented phrase matched nothing on one host (Antigravity App, #191). The description
+    is written back single-quoted, so any quote or colon in the phrase stays one YAML value.
+    """
+    match = FRONTMATTER_RE.match(text)
+    lines = match.group(1).split("\n") if match else []
+    for index, line in enumerate(lines):
+        if line.startswith("description:"):
+            description = unquote_yaml_scalar(line[len("description:"):])
+            description = f"{description.rstrip()} Use when the user says {phrase}."
+            lines[index] = "description: '" + description.replace("'", "''") + "'"
+            return FRONTMATTER_OPEN + "\n".join(lines) + "\n---\n" + text[match.end():]
+    raise BuildError(f"{where}: a command's frontmatter must have a one-line description")
 
 
 def _add_skill_locations(build: HostBuild) -> None:

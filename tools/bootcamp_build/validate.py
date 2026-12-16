@@ -18,7 +18,9 @@ import stat
 from dataclasses import dataclass
 from pathlib import Path
 
-from .emit import FRONTMATTER_RE, IGNORED_NAMES, MARKDOWN_SUFFIXES, HostBuild, _is_text, placed_files
+from .emit import (
+    FRONTMATTER_RE, IGNORED_NAMES, MARKDOWN_SUFFIXES, HostBuild, _is_text, placed_files, unquote_yaml_scalar,
+)
 from .model import Host
 from .render import DIRECTIVE_RE
 
@@ -81,12 +83,7 @@ def frontmatter(text: str) -> dict[str, str] | None:
         key, separator, value = line.partition(":")
         if not separator:
             return None
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
-            quote = value[0]
-            value = value[1:-1]
-            value = value.replace("''", "'") if quote == "'" else value.replace('\\"', '"')
-        values[key.strip()] = value
+        values[key.strip()] = unquote_yaml_scalar(value)
     return values
 
 
