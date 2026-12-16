@@ -732,11 +732,29 @@ Generate `docs/bootcamp_recap.pdf` with the bundled generator. It always produce
 a valid PDF (a professionally designed one when `fpdf2` is installed, a plainer
 stdlib-rendered one otherwise), so a missing `fpdf2` is never a reason to skip.
 
-**Prefer the professionally designed renderer.** Before rendering, check whether
-`fpdf2` is importable (`python3 -c "import fpdf"`). If it is not, offer to install it
-so the designed renderer is used (a cover page, a table of contents with page
-numbers, color-coded per-module sections, and page footers — INV-048, the recap PDF
-should look professional). Install it **robustly**, never with a bare `pip`:
+**Prefer the professionally designed renderer.** With `fpdf2` the generator draws a cover
+page, a table of contents with page numbers, color-coded per-module sections, page footers
+and the recap's screenshots (INV-048, the recap PDF should look professional). Without it
+the generator falls back to a plainer stdlib renderer that has none of these and embeds no
+images. So the bootcamper chooses, and never gets the plain PDF without being asked:
+
+1. **Check whether `fpdf2` is available.** It is when `python3 -c "import fpdf"` exits 0, or,
+   when `data/temp/recap-venv/` exists, when that venv's Python imports it
+   (`data/temp/recap-venv/bin/python -c "import fpdf"`; Windows:
+   `data/temp/recap-venv/Scripts/python -c "import fpdf"`). Render with whichever interpreter
+   imports it, and make no offer. A venv left by an earlier or resumed graduation run counts,
+   so `fpdf2` installed then is never offered again.
+2. ⛔ **When neither imports `fpdf2`, ask before the first render.** End the turn on this
+   pinned question, and run the generator only after the bootcamper answers. Ask it once per
+   graduation (INV-006, INV-056):
+
+   > 👉 **May I install `fpdf2` so your recap PDF gets the designed layout?** It adds a cover page, a table of contents, color-coded sections for each module and your screenshots, and it installs into this project only, in `data/temp/recap-venv/`. (Reply no for a plainer PDF without them.)
+
+   Rendering with the fallback without this question is the defect the gate exists to stop:
+   the bootcamper is left with a plain keepsake they never chose. On yes, install it as below
+   and render with the venv's Python. On no, render with `python3` (the stdlib fallback).
+
+Install it **robustly**, never with a bare `pip`:
 
 - **Prefer a project-local virtualenv.** This sidesteps PEP 668
   "externally-managed-environment" Python (common on macOS/Homebrew and many Linux
@@ -768,13 +786,13 @@ verifying the render, below. `poppler`'s `pdftoppm` is the tool to reach for; `p
 where it happens to be installed. Neither is required — but a check that does not run MUST be
 reported as skipped rather than degrading silently, per "Say what you could not verify" below.)
 
-Locate and run the bundled script (it ships with this plugin). Use the venv's Python
-if you created one above; otherwise `python3`:
+Locate and run the bundled script (it ships with this plugin). Use the interpreter that
+imports `fpdf2`: the venv's Python when the venv has it, otherwise `python3`:
 
 ```bash
-# fpdf2 already importable, or using the stdlib fallback:
+# fpdf2 importable by python3, or using the stdlib fallback:
 python3 "{{host.scripts_dir}}/generate_recap_pdf.py"
-# Or, when you installed fpdf2 into the project-local venv above (Linux/macOS):
+# Or, when fpdf2 is in the project-local venv above (Linux/macOS):
 data/temp/recap-venv/bin/python "{{host.scripts_dir}}/generate_recap_pdf.py"
 # Windows:
 data/temp/recap-venv/Scripts/python "{{host.scripts_dir}}/generate_recap_pdf.py"
@@ -795,7 +813,11 @@ Guide-run; unverified on Windows: no test runs it there ([guide-run blocks](../b
 
 The script reads `docs/bootcamp_recap.md` and writes `docs/bootcamp_recap.pdf`.
 
-- **Success** is a `PDF generated:` line on stdout with exit 0. Only then tell the bootcamper: "📄 Recap PDF generated at `docs/bootcamp_recap.pdf`." Never claim success without that line. That line also reports how much of the recap reached the PDF (e.g. `rendered 25201 of 25467 source characters (99%)`); if it is well below 100%, content is being dropped — check the recap's structure before handing the PDF over. When the recap references screenshots it additionally reports `embedded N of M images` — **read this, and do not treat the retention figure as covering it.** Retention counts characters, so a PDF that lost every screenshot still reports ~99%; `embedded 0 of 6` is the only line that says so. Any shortfall means an image path did not resolve, and the generator names each one on stderr as `skipped image (not found): …` with the directories it searched.
+- **Success** is a `PDF generated:` line on stdout with exit 0. Only then tell the bootcamper: "📄 Recap PDF generated at `docs/bootcamp_recap.pdf`." Never claim success without that line. That line also reports how much of the recap reached the PDF (e.g. `rendered 25201 of 25467 source characters (99%)`); if it is well below 100%, content is being dropped — check the recap's structure before handing the PDF over. When the recap references screenshots it additionally reports `embedded N of M images` — **read this, and do not treat the retention figure as covering it.** Retention counts characters, so a PDF that lost every screenshot still reports ~99%; `embedded 0 of 6` is the only line that says so. With `renderer: fpdf2`, any shortfall means an image path did not resolve, and the generator names each one on stderr as `skipped image (not found): …` with the directories it searched. With `renderer: stdlib`, `embedded 0 of M` means the fallback ran, not that an image path is wrong: the stdlib renderer embeds no images, and the line adds `(the stdlib renderer embeds no images)`. Handle it as the next item says.
+- **Read which renderer ran (required after every render).** The `PDF generated:` line names it: `(renderer: fpdf2, …)` or `(renderer: stdlib, …)`. On `renderer: fpdf2` there is nothing to add. ⛔ On `renderer: stdlib`, never hand the PDF over in silence: tell the bootcamper in plain words that the plainer renderer ran, so the PDF has no cover page, no table of contents and no color-coded sections. When the recap references images (the line reports `embedded 0 of M images`), add that the screenshots are missing because the plainer renderer embeds no images; when it references none, leave that sentence out. Then, by case:
+  - **`fpdf2` is available to neither interpreter, and the install question above was never asked in this graduation:** ask it now, once, as the pinned question that ends the turn. On yes, install it and re-render with the venv's Python, then read this line again. On no, keep the stdlib PDF.
+  - **The install question was already asked and declined, or the install failed:** say it as a statement, not a question. Never ask the install question a second time (INV-006).
+  - **`fpdf2` is available, yet the line reads `renderer: stdlib`:** this is not an install problem, so make no install offer. Read the generator's stderr. `fpdf2 is not installed for <python>` means the generator ran under an interpreter that cannot import it: re-render with the one that can. Otherwise (`fpdf2 render failed: …`, or `fpdf2 is installed for <python> but could not be imported: …`) tell the bootcamper in one line that the designed render failed and why, and keep the stdlib PDF.
 - **Image paths in the recap are relative to `docs/bootcamp_recap.md`, and the generator resolves them that way.** Write them exactly as Step 1a says — `![alt](visualizations/<file>.png)` — which is what a Markdown reader of the recap needs, and what the PDF now needs too. Do **not** "fix" a path to `docs/visualizations/...` to suit the PDF: that breaks the Markdown recap (it resolves to `docs/docs/...`) and is no longer necessary. Equally, do not `cd docs` before rendering to make images appear; if images are missing, the path or the file is wrong, not the working directory.
 - **`WARNING: … some sections are incomplete` with exit 0** means the recap was recognizable but a section is missing a subsection. The PDF was still written and is still valid — backfill per 1a and re-render if you can, but this never blocks graduation.
 - **`ERROR: refusing to render …` with a non-zero exit means NO PDF was written.** The generator refuses when the input is not a bootcamp recap (no `## {Module name}` sections, or no section carrying its `### ` subsections) or when most of the content would be dropped — because an empty-looking-but-valid PDF is worse than none. Do **not** announce a PDF. Say plainly that the recap PDF could not be generated and why, then fix the cause: confirm `docs/bootcamp_recap.md` really is the recap (not some other Markdown file) and that its sections carry the four subsections, then re-render. If it cannot be fixed, fall back to the inline render below — never leave graduation with the bootcamper believing a PDF exists when it does not.
@@ -1172,7 +1194,7 @@ Graduation continues (INV-340), and the exit-2 install offer still applies to th
 #### Render it
 
 Check the storyboard, then render it. Use the venv's Python when Piper is set up (above), otherwise the
-same interpreter Step 1b used (the project-local virtualenv's Python when Step 1b created one,
+same interpreter Step 1b used (the project-local virtualenv's Python when Step 1b rendered with it,
 otherwise `python3`). Pass no `--voice-model`: the renderer finds the voice at its default path,
 `data/temp/piper-voices/en_US-ljspeech-high.onnx`.
 
