@@ -73,8 +73,31 @@
       <section class="light offwhite" id="install" aria-labelledby="install-title">
         <div class="wrap">
           <p class="label">Install and start</p>
-          <h2 id="install-title">Install the bootcamp and start it</h2>
+          <h2 id="install-title">Install and start the bootcamp</h2>
           <!-- site:verification-note -->
+          <!--
+            Every assistant's install fragment (hosts/<assistant>/fragments/site-install.html)
+            follows one outline on its main (app) path, so the pages look alike. The steps come
+            in this order, with these lead phrases; an assistant adds a step only where its app
+            needs one, and names the addition in its own issue.
+
+              1. Download and install <app> from <link>.
+              2. Start <app>.
+              3. Add the marketplace: substeps.
+              4. Install the plugin: substeps.
+              5. Start a session in an empty folder: substeps, including the model, and where
+                 the app has them, the effort and the mode.
+              6. Enter this in <app>'s agentic chat: then a cmd block holding "Start the bootcamp".
+
+            Conventions, all from markup the fragments already use:
+
+              - A step that clicks through the app's UI carries, directly under its lead phrase,
+                a p of class step__alt reading "Note: These steps may change with the version
+                of <app>." (with "Note:" in strong).
+              - Substeps are an ol of class substeps, type a. A URL or text to paste goes in a
+                div of class cmd.
+              - UI labels are in strong; pane and dialog names in em.
+          -->
           <!-- host:include site-install.html -->
         </div>
       </section>

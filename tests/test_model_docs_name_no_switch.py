@@ -30,7 +30,13 @@ and two of the five pages set an effort that the bootcamp never mentions again.
   `claude-opus-5-5`. The ID stays literal in the fragment, and the command carries no flag
   but `--model` and `--permission-mode auto`.
 - ⛔ **(INV-429) No install page mentions an effort.**
-  The bootcamper runs at their assistant's default effort, and the pages say nothing about it.
+  One exception, #204's, pending its amendment to INV-429:
+  ⛔ **An install page names at most one effort level, and only in a step that sets it before the bootcamp starts.**
+  Such a step reads "Choose the effort <level>" (with the level in `<strong>`), and every
+  such step on a page names the same level. Any other mention of an effort is reported: a
+  lead phrase, a sentence, a command flag or a mid-bootcamp change. A page may name no effort,
+  and the bootcamper then runs at their assistant's default (#204). The bootcamp itself never
+  asks for a change (INV-426); a level chosen once at install time is not a switch.
 
 ⚠️ **Choosing a model once, before the bootcamp starts, is not a switch.** The install
 fragments that name a model to start on are not reported for that.
@@ -43,9 +49,12 @@ model's name comes from, and as the build renders it, to see what a reader gets.
 Enforces **INV-428** (registered 2026-11-16): the two model rules above. The effort rule
 below them is a separate subject and is not part of INV-428.
 
-Enforces **INV-429** (registered 2026-11-16): the effort rule. It searches each fragment's
-visible text for the word "effort"; it does not recognize a level named without that word,
-and it does not read the shared page template `site/_install.html`.
+Enforces **INV-429** (registered 2026-11-16; the one-level step is #204's, pending its
+amendment in `/review-invariants`): the effort rule. It takes each fragment as the build
+renders it, removes the steps that set one effort level, and searches what is left as visible
+text for the word "effort"; it does not recognize a level named without that word, it cannot
+tell that a level exists in the assistant, and it does not read the shared page template
+`site/_install.html`.
 
 ⚠️ **What the #13 checks cannot establish:** that a `model_capable` value names a model the
 assistant offers, or that a model ID exists. They do not report a page that names a second
@@ -86,6 +95,8 @@ MODEL_TOKEN = "{{host.model_capable}}"
 MODEL_WORD = re.compile(r"(?i)\bmodels?\b")
 #: Any mention of an effort, a flag included (`--effort`).
 EFFORT_WORD = re.compile(r"(?i)\befforts?\b")
+#: The one way an install page may name an effort (#204): a step that sets one level.
+EFFORT_STEP = re.compile(r"(?i)<li>\s*choose the effort\s+<strong>([^<]+)</strong>\.?\s*</li>")
 #: The Claude CLI start command, as the fragment's command block holds it.
 CLI_START = re.compile(r"<code>(claude --model [^<]*)</code>")
 #: The fewest characters of visible text an install page is taken to have.
@@ -166,6 +177,21 @@ def effort_mentions(text):
     return [text[max(0, m.start() - 30):m.end() + 30] for m in EFFORT_WORD.finditer(text)]
 
 
+def effort_problems(source, profile):
+    """What is wrong with how an install fragment names an effort; empty when nothing is.
+
+    Read as the build renders it. A step that sets one level is allowed, and every such step
+    must name the same level; any other mention of an effort is a problem.
+    """
+    markup = substitute_tokens(source, profile, "site-install.html")
+    levels = sorted({flat(html.unescape(m.group(1))).casefold() for m in EFFORT_STEP.finditer(markup)})
+    problems = ["mentions an effort outside a step that sets one: %r" % mention
+                for mention in effort_mentions(visible_text(EFFORT_STEP.sub(" ", markup)))]
+    if len(levels) > 1:
+        problems.append("names more than one effort level: %s" % ", ".join(levels))
+    return problems
+
+
 def tip(host):
     """The text of ``host``'s model tip: the block with ``id="model"``."""
     text = (HOSTS_DIR / host / "fragments" / "site-tips.html").read_text(encoding="utf-8")
@@ -228,7 +254,8 @@ class NoSitePageNamesAMidBootcampSwitch(unittest.TestCase):
                      "Choose the Model Opus 5.5.",
                      "claude --model claude-opus-5-5 --permission-mode auto",
                      "On the bottom, set the mode and model:",
-                     "In the lower right of Codex, select the model:"):
+                     "In the lower right of Codex, select the model:",
+                     "Choose the effort Medium."):
             with self.subTest(kept=kept[:40]):
                 self.assertIsNone(MID_BOOTCAMP_SWITCH.search(kept))
 
@@ -353,8 +380,8 @@ class TheClaudeCliCommandNamesTheWelcomesModel(unittest.TestCase):
                          cli_problems(install_source("chatgpt"), capable_model("claude")))
 
 
-class NoInstallPageMentionsAnEffort(unittest.TestCase):
-    """#13: effort is left to the assistant, and no install page sets or names one."""
+class AnInstallPageNamesAtMostOneEffortInAStep(unittest.TestCase):
+    """#13 removed every effort from the install pages; #204 lets a page set one level in a step."""
 
     #: The six places issue #13 removed an effort from, as they were written.
     REMOVED = (
@@ -373,14 +400,25 @@ class NoInstallPageMentionsAnEffort(unittest.TestCase):
         "In the lower right of Codex, select the model:",
         "Install it effortlessly.",
     )
+    #: The ChatGPT step that names the model, where the controls below add an effort step.
+    MODEL_STEP = "<li>Choose the model <strong>{{host.model_capable}}</strong>.</li>"
+    #: A step that sets one effort level (#204).
+    EFFORT = "\n                <li>Choose the effort <strong>Medium</strong>.</li>"
 
-    def test_no_page_mentions_one(self):
+    def chatgpt_with(self, added):
+        """The ChatGPT install fragment with ``added`` after its model step."""
+        source = install_source("chatgpt")
+        changed = source.replace(self.MODEL_STEP, self.MODEL_STEP + added)
+        self.assertNotEqual(source, changed, "the control changed nothing")
+        return changed
+
+    def test_no_page_mentions_one_outside_a_step_that_sets_it(self):
         self.assertGreaterEqual(len(HOSTS), 5)
         for host in HOSTS:
             with self.subTest(host=host):
                 text = rendered(install_source(host), load_host(host))
                 self.assertGreaterEqual(len(text), INSTALL_TEXT_FLOOR)
-                self.assertEqual([], effort_mentions(text))
+                self.assertEqual([], effort_problems(install_source(host), load_host(host)))
 
     def test_each_removed_line_is_reported(self):
         """Negative controls: one for each removed mention."""
@@ -394,7 +432,7 @@ class NoInstallPageMentionsAnEffort(unittest.TestCase):
                 self.assertEqual([], effort_mentions(visible_text(kept)))
 
     def test_an_effort_put_back_on_a_page_is_reported(self):
-        """Negative control on the real pages: the ChatGPT step and the Claude flag."""
+        """Negative control on the real pages: the ChatGPT lead phrase and the Claude flag."""
         for host, old, new in (
                 ("chatgpt", "select the model:", "select the model and effort:"),
                 ("claude", " --permission-mode auto</code>",
@@ -404,6 +442,41 @@ class NoInstallPageMentionsAnEffort(unittest.TestCase):
                 changed = source.replace(old, new)
                 self.assertNotEqual(source, changed, "the control changed nothing")
                 self.assertEqual(1, len(effort_mentions(rendered(changed, load_host(host)))))
+                self.assertEqual(1, len(effort_problems(changed, load_host(host))))
+
+    def test_a_step_that_sets_one_level_passes(self):
+        """#204: the one allowed mention, on a real page, passes every other check too."""
+        changed, profile = self.chatgpt_with(self.EFFORT), load_host("chatgpt")
+        self.assertEqual(1, len(effort_mentions(rendered(changed, profile))))
+        self.assertEqual([], effort_problems(changed, profile))
+        self.assertEqual([], model_problems(changed, profile))
+        self.assertIsNone(MID_BOOTCAMP_SWITCH.search(visible_text(changed)))
+        twice = self.chatgpt_with(self.EFFORT + self.EFFORT.replace("Medium", "medium"))
+        self.assertEqual([], effort_problems(twice, profile))
+
+    def test_a_second_level_is_reported(self):
+        changed = self.chatgpt_with(self.EFFORT + self.EFFORT.replace("Medium", "High"))
+        self.assertEqual(["names more than one effort level: high, medium"],
+                         effort_problems(changed, load_host("chatgpt")))
+
+    def test_a_mid_bootcamp_change_beside_the_step_is_reported(self):
+        """Negative controls (#4): the step does not license a change during the bootcamp."""
+        for added in (
+                self.EFFORT + '\n                <li>Switch mid-session with /effort high.</li>',
+                "\n                <li>At the start of each module, choose the effort "
+                "<strong>High</strong>.</li>"):
+            with self.subTest(added=added.strip()[:45]):
+                changed = self.chatgpt_with(added)
+                self.assertTrue(MID_BOOTCAMP_SWITCH.search(visible_text(changed)))
+                self.assertEqual(1, len(effort_problems(changed, load_host("chatgpt"))))
+
+    def test_a_literal_model_beside_the_step_is_still_reported(self):
+        """Negative control (INV-428): the effort step does not relax the model rule."""
+        profile = load_host("chatgpt")
+        changed = self.chatgpt_with(self.EFFORT).replace(MODEL_TOKEN, profile.vars["model_capable"])
+        self.assertEqual([], effort_problems(changed, profile))
+        self.assertIn("mentions a model and does not take its name from %s" % MODEL_TOKEN,
+                      model_problems(changed, profile))
 
 
 class TheMaintainerNotesDescribeTheSameBehavior(unittest.TestCase):
