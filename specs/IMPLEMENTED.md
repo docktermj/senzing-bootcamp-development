@@ -7525,3 +7525,15 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
   - ⚠️ **What the tests cannot establish:** that the steps match the current Claude Desktop app. No real run is recorded in `hosts/claude/checks.json`; the maintainer's run is the issue's after-merge item.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no invariant. The page follows INV-429 as amended 2026-12-17 (one effort level, in a "Choose the effort" step) and INV-428 (the model from `{{host.model_capable}}`, the CLI command unchanged); both are already in force and already enforced by `tests/test_model_docs_name_no_switch.py`. The six-step outline stays guidance in `site/_install.html`, as #204 left it.
+
+## landing-page-links-the-senzing-mcp-server
+
+- **Implemented:** 2026-12-17 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #199)
+- **Commit:** uncommitted
+- **Files changed:** `site/index.html`, `tests/test_landing_page_links_the_mcp_server.py`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-17 by reading the diff: it adds a hyperlink to the server's address on the landing page and states nothing about Senzing, the SDK or what the server returns. Server `sz-mcp-coworker` 1.52.0 via `get_capabilities`.
+- **Approach:** direct (Phase 5a), approved by the plan's Gate 1 (verdict READY).
+- **Summary:** On the landing page, the words **Senzing MCP server** in the "Network access to the Senzing MCP server." requirement are now a link to `https://mcp.senzing.com/`, inside the item's `<strong>`; the sentence is otherwise unchanged. The assistant pages keep their own link to `https://mcp.senzing.com/mcp`, and `dist/` is generated.
+- **Tests:** new `tests/test_landing_page_links_the_mcp_server.py` builds the site and asserts the landing page carries the exact linked requirement and that the sentence after it is unchanged. Controls: the unlinked page and a page whose link points to `https://mcp.senzing.com/mcp` are each reported. ⚠️ It cannot establish that the address is reachable.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** establishes no invariant (INV-309). A plain external link on one page is not a durable guarantee, and the test only keeps the issue's acceptance criterion from regressing.
