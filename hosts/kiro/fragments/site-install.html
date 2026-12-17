@@ -1,24 +1,26 @@
           <ol class="steps">
-            <li><a href="https://kiro.dev/">Install Kiro</a>.</li>
+            <li>Download and install Kiro from <a href="https://kiro.dev/">kiro.dev</a>.</li>
+            <li>Start Kiro.</li>
             <li>
-              In a terminal, create a new, empty folder:
-              <div class="cmd"><pre><code>mkdir senzing-bootcamp</code></pre></div>
-            </li>
-            <li>
-              Change into it:
-              <div class="cmd"><pre><code>cd senzing-bootcamp</code></pre></div>
-            </li>
-            <li>
-              Start Kiro there:
-              <div class="cmd"><pre><code>kiro .</code></pre></div>
-              <p class="step__alt">Or: open Kiro and open a new project on an empty folder. This also works when the <code>kiro</code> command is not on your <code>PATH</code>.</p>
+              Open a new Kiro project:
+              <ol class="substeps" type="a">
+                <li>Click <strong>Open a Project</strong>.</li>
+                <li>Select or create a new, empty folder.</li>
+              </ol>
+              <p class="step__alt">Or, in a terminal, start Kiro in a new, empty folder:</p>
+              <div class="cmd"><pre><code>mkdir senzing-bootcamp
+cd senzing-bootcamp
+kiro .</code></pre></div>
+              <p class="step__alt">This needs the <code>kiro</code> command on your <code>PATH</code>; without it, use <strong>Open a Project</strong>.</p>
             </li>
             <li>
               Install the Senzing Bootcamp Power:
+              <p class="step__alt"><strong>Note:</strong> These steps may change with the version of Kiro.</p>
               <ol class="substeps" type="a">
-                <li>In Kiro’s left-hand icon bar, click the <strong>Powers</strong> icon.</li>
+                <li>In Kiro’s left-hand icon bar, click the <strong>Kiro Settings</strong> icon.</li>
+                <li>Expand the <strong>Powers</strong> panel.</li>
                 <li>In the <strong>Powers</strong> panel, under <strong>Installed</strong>, click <strong>Add Custom Power</strong>.</li>
-                <li>Select <strong>Import power from GitHub</strong>.</li>
+                <li>Select <strong>Import power from a repository URL</strong>.</li>
                 <li>
                   Paste this GitHub repository URL:
                   <div class="cmd"><pre><code>https://github.com/Senzing/bootcamp/tree/main/plugins/kiro/senzing-bootcamp</code></pre></div>
@@ -27,7 +29,16 @@
               <p class="step__alt"><strong>Paste the full URL</strong>, including <code>/tree/main/plugins/kiro/senzing-bootcamp</code>. The Power is in that subfolder; the repository root URL is not a Power.</p>
             </li>
             <li>
-              In Kiro’s agentic chat, enter:
+              In Kiro’s agentic chat, set:
+              <ol class="substeps" type="a">
+                <li><strong>Select model</strong> to <strong>{{host.model_capable}}</strong>.</li>
+                <li><strong>Select agent</strong> to <strong>Default</strong>.</li>
+                <li>Turn <strong>Autopilot</strong> on.</li>
+              </ol>
+            </li>
+            <li>
+              Enter this in Kiro’s agentic chat:
               <div class="cmd"><pre><code>Start the bootcamp</code></pre></div>
+              <p class="step__alt">After a while, the <strong>Autopilot</strong> toggle in the lower right of Kiro’s agentic chat changes to a <strong>When Kiro wants to act</strong> option. When it appears, you may want to choose <strong>Approve for me</strong>.</p>
             </li>
           </ol>

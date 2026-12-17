@@ -41,6 +41,15 @@ def capable_model(host_id):
     return load_host(host_id).vars["model_capable"]
 
 
+def mentions(model, text):
+    """How many times ``text`` names ``model`` as a name of its own.
+
+    A model name inside a longer word or hyphenated term is not a mention: Kiro's model is
+    "Auto" (#198), and "Autopilot" or "Auto-Created" do not name it.
+    """
+    return len(re.findall(r"(?<![\w-])%s(?![\w-])" % re.escape(model), text))
+
+
 def package_texts(host_id):
     """``(relative path, text)`` for every text file in ``host_id``'s built package."""
     root = built(host_id)
