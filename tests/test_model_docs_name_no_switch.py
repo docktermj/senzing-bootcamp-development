@@ -30,7 +30,7 @@ and two of the five pages set an effort that the bootcamp never mentions again.
   `claude-opus-5-5`. The ID stays literal in the fragment, and the command carries no flag
   but `--model` and `--permission-mode auto`.
 - ⛔ **(INV-429) No install page mentions an effort.**
-  One exception, #204's, pending its amendment to INV-429:
+  One exception, #204's, registered as a dated note on INV-429 on 2026-12-17:
   ⛔ **An install page names at most one effort level, and only in a step that sets it before the bootcamp starts.**
   Such a step reads "Choose the effort <level>" (with the level in `<strong>`), and every
   such step on a page names the same level. Any other mention of an effort is reported: a
@@ -49,8 +49,8 @@ model's name comes from, and as the build renders it, to see what a reader gets.
 Enforces **INV-428** (registered 2026-11-16): the two model rules above. The effort rule
 below them is a separate subject and is not part of INV-428.
 
-Enforces **INV-429** (registered 2026-11-16; the one-level step is #204's, pending its
-amendment in `/review-invariants`): the effort rule. It takes each fragment as the build
+Enforces **INV-429** (registered 2026-11-16; the one-level step is #204's, registered as a
+dated note on INV-429 on 2026-12-17): the effort rule. It takes each fragment as the build
 renders it, removes the steps that set one effort level, and searches what is left as visible
 text for the word "effort"; it does not recognize a level named without that word, it cannot
 tell that a level exists in the assistant, and it does not read the shared page template

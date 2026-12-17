@@ -131,6 +131,8 @@ REVIEWED_NOT_A_SUPERSESSION = {
                "by nothing",
     "INV-465": "its 2026-12-07 dated amendment (issues #154 and #155) lets the Copilot page carry "
                "its own approval-prompts tip; it supersedes nothing and is superseded by nothing",
+    "INV-429": "its 2026-12-17 dated amendment (issue #204) lets an install page name one effort "
+               "level in one step; it supersedes nothing and is superseded by nothing",
 }
 
 
