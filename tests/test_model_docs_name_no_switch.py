@@ -251,7 +251,7 @@ class NoSitePageNamesAMidBootcampSwitch(unittest.TestCase):
 
     def test_the_new_wording_and_an_install_time_choice_are_not(self):
         for kept in (RULE + " Opus 5.5 suits it well. " + NEVER,
-                     "Choose the Model Opus 5.5.",
+                     "Choose the model Opus 5.5.",
                      "claude --model claude-opus-5-5 --permission-mode auto",
                      "On the bottom, set the mode and model:",
                      "In the lower right of Codex, select the model:",
@@ -262,7 +262,7 @@ class NoSitePageNamesAMidBootcampSwitch(unittest.TestCase):
     def test_the_claude_walkthrough_starts_on_the_model_the_welcome_names(self):
         """Read as rendered (#13): the fragment as written holds the token, not the name."""
         text = rendered(install_source("claude"), load_host("claude"))
-        self.assertIn("Choose the Model %s ." % capable_model("claude"), text)
+        self.assertIn("Choose the model %s ." % capable_model("claude"), text)
         self.assertIn("claude --model claude-opus-5-5 ", text)
         self.assertNotIn("Sonnet", text)
 
@@ -302,7 +302,7 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
     def test_each_step_that_names_the_model_renders_it(self):
         """The Claude Desktop step, the Claude CLI sentence and the ChatGPT step."""
         claude = rendered(install_source("claude"), load_host("claude"))
-        self.assertIn("Choose the Model %s ." % capable_model("claude"), claude)
+        self.assertIn("Choose the model %s ." % capable_model("claude"), claude)
         self.assertIn("Start the Claude Code CLI on %s , with" % capable_model("claude"), claude)
         chatgpt = rendered(install_source("chatgpt"), load_host("chatgpt"))
         self.assertIn("Choose the model %s ." % capable_model("chatgpt"), chatgpt)
@@ -441,7 +441,11 @@ class AnInstallPageNamesAtMostOneEffortInAStep(unittest.TestCase):
                 source = install_source(host)
                 changed = source.replace(old, new)
                 self.assertNotEqual(source, changed, "the control changed nothing")
-                self.assertEqual(1, len(effort_mentions(rendered(changed, load_host(host)))))
+                # One mention more than the page has: the Claude page's own effort step (#200)
+                # is already one, and is not a problem.
+                before = len(effort_mentions(rendered(source, load_host(host))))
+                self.assertEqual(before + 1, len(effort_mentions(rendered(changed, load_host(host)))))
+                self.assertEqual([], effort_problems(source, load_host(host)))
                 self.assertEqual(1, len(effort_problems(changed, load_host(host))))
 
     def test_a_step_that_sets_one_level_passes(self):
