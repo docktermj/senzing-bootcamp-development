@@ -31,7 +31,8 @@ import re
 import unittest
 
 from _built import REPO_ROOT
-from _model_effort import HOSTS, ONBOARDING_FLOW, capable_model, flat, skill_text, skills_dir
+from _model_effort import (HOSTS, ONBOARDING_FLOW, capable_model, flat, mentions, skill_text,
+                           skills_dir)
 
 #: The overview: from the "give the overview" line to the commentary that closes its list.
 OVERVIEW_START = "Then give the overview (cover naturally, do not ask a question yet)."
@@ -84,7 +85,7 @@ class ItIsSaidOnce(unittest.TestCase):
         for host in HOSTS:
             with self.subTest(host=host):
                 welcome = flat(between(skill_text(host, ONBOARDING_FLOW), WELCOME_START, WELCOME_END))
-                self.assertEqual(1, welcome.count(capable_model(host)))
+                self.assertEqual(1, mentions(capable_model(host), welcome))
 
     def test_no_other_skill_file_names_it(self):
         """Not a module start, not graduation: nowhere else the guide reads."""
@@ -92,7 +93,7 @@ class ItIsSaidOnce(unittest.TestCase):
             name = capable_model(host)
             found = {}
             for path in sorted(skills_dir(host).rglob("*.md")):
-                count = flat(path.read_text(encoding="utf-8")).count(name)
+                count = mentions(name, flat(path.read_text(encoding="utf-8")))
                 if count:
                     found[path.relative_to(skills_dir(host)).as_posix()] = count
             with self.subTest(host=host):
