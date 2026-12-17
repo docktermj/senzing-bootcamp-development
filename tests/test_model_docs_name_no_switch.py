@@ -69,7 +69,7 @@ import unittest
 
 from _built import REPO_ROOT, load_host
 from _model_effort import (HOSTS, ONBOARDING_FLOW, capable_model, depth_block, depth_instructions,
-                           depth_rows, flat, skill_text)
+                           depth_rows, flat, mentions, skill_text)
 from tools.bootcamp_build.render import substitute_tokens  # noqa: E402
 
 HOSTS_DIR = REPO_ROOT / "hosts"
@@ -146,9 +146,9 @@ def model_problems(source, profile):
     problems = []
     if MODEL_TOKEN not in source:
         problems.append("mentions a model and does not take its name from %s" % MODEL_TOKEN)
-    if model in source or model in visible_text(source):
+    if mentions(model, source) or mentions(model, visible_text(source)):
         problems.append("spells %r as literal text" % model)
-    if model not in rendered(source, profile):
+    if not mentions(model, rendered(source, profile)):
         problems.append("its rendered text does not name %r, the welcome's model" % model)
     return problems
 
@@ -285,9 +285,9 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual([], model_problems(install_source(host), load_host(host)))
 
-    def test_the_claude_and_chatgpt_pages_do_name_one(self):
+    def test_the_claude_chatgpt_and_kiro_pages_do_name_one(self):
         """INV-265: five pages that name no model would agree with any welcome."""
-        for host in ("chatgpt", "claude"):
+        for host in ("chatgpt", "claude", "kiro"):
             with self.subTest(host=host):
                 self.assertIn(host, self.naming())
 
@@ -306,12 +306,21 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
         self.assertIn("Start the Claude Code CLI on %s , with" % capable_model("claude"), claude)
         chatgpt = rendered(install_source("chatgpt"), load_host("chatgpt"))
         self.assertIn("Choose the model %s ." % capable_model("chatgpt"), chatgpt)
+        kiro = rendered(install_source("kiro"), load_host("kiro"))
+        self.assertIn("Select model to %s ." % capable_model("kiro"), kiro)
+
+    def test_kiros_welcome_and_tip_name_auto(self):
+        """#198: Kiro's model picker is set to Auto, so the welcome and the tip name it."""
+        self.assertEqual("Auto", capable_model("kiro"))
+        self.assertIn("Auto suits it well", flat(skill_text("kiro", ONBOARDING_FLOW)))
+        self.assertIn("Auto suits it well.", tip("kiro"))
+        self.assertNotIn("Opus", tip("kiro"))
 
     def test_the_chatgpt_welcome_and_tip_name_the_model_the_page_named(self):
-        """#13 moved the name the install page already carried into ``model_capable``."""
-        self.assertEqual("GPT-5.6 Terra", capable_model("chatgpt"))
-        self.assertIn("GPT-5.6 Terra suits it well", flat(skill_text("chatgpt", ONBOARDING_FLOW)))
-        self.assertIn("GPT-5.6 Terra suits it well.", tip("chatgpt"))
+        """#13 moved the name the install page already carried into ``model_capable``; #197 set it."""
+        self.assertEqual("GPT-6.1 Terra", capable_model("chatgpt"))
+        self.assertIn("GPT-6.1 Terra suits it well", flat(skill_text("chatgpt", ONBOARDING_FLOW)))
+        self.assertIn("GPT-6.1 Terra suits it well.", tip("chatgpt"))
 
     def test_the_retired_chatgpt_pairing_is_reported(self):
         """Negative control: the page said "GPT-5.6 Terra", the welcome a "Codex model"."""
@@ -325,7 +334,7 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
 
     def test_a_model_spelled_out_on_the_page_is_reported(self):
         """Negative controls: the welcome's own value as literal text, in every place or in one."""
-        for host in ("chatgpt", "claude"):
+        for host in ("chatgpt", "claude", "kiro"):
             model, source = capable_model(host), install_source(host)
             with self.subTest(host=host, replaced="every token"):
                 self.assertEqual(
@@ -338,6 +347,22 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
                     model_problems(source.replace(MODEL_TOKEN, model, 1) + MODEL_TOKEN + "\n",
                                    load_host(host)))
 
+    def test_a_longer_word_that_starts_with_the_model_is_not_the_model(self):
+        """#198: Kiro's model is "Auto"; "Autopilot" and "Auto-Created" do not spell it."""
+        profile = with_model("kiro", "Auto")
+        page = ("<ol><li><strong>Select model</strong> to <strong>%s</strong>.</li>"
+                "<li>Turn <strong>Autopilot</strong> on.</li></ol>\n" % MODEL_TOKEN)
+        self.assertEqual([], model_problems(page, profile))
+        self.assertEqual(0, mentions("Auto", "Turn Autopilot on. Auto-Created schema."))
+        with self.subTest(control="the name as a word of its own"):
+            self.assertEqual(["spells 'Auto' as literal text"],
+                             model_problems(page + "<p>Auto is best.</p>\n", profile))
+        with self.subTest(control="only the longer word, and no token"):
+            self.assertEqual(
+                ["mentions a model and does not take its name from {{host.model_capable}}",
+                 "its rendered text does not name 'Auto', the welcome's model"],
+                model_problems(page.replace(MODEL_TOKEN, "Default"), profile))
+
     def test_a_page_that_names_no_model_passes(self):
         """Its welcome names one all the same; the page is not asked to."""
         page = ("<ol><li>Install the extension.</li>"
@@ -345,6 +370,15 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
         for host in HOSTS:
             with self.subTest(host=host):
                 self.assertEqual([], model_problems(page, load_host(host)))
+
+    def test_the_copilot_page_welcome_and_tip_name_copilot_fusion(self):
+        """#202: the app path's session step sets the model and one effort level."""
+        self.assertEqual("Copilot Fusion", capable_model("copilot"))
+        self.assertIn("copilot", self.naming())
+        page = rendered(install_source("copilot"), load_host("copilot"))
+        self.assertIn("Choose the model Copilot Fusion . Choose the effort Standard .", page)
+        self.assertIn("Copilot Fusion suits it well", flat(skill_text("copilot", ONBOARDING_FLOW)))
+        self.assertIn("Copilot Fusion suits it well,", tip("copilot"))
 
 
 class TheClaudeCliCommandNamesTheWelcomesModel(unittest.TestCase):
@@ -432,30 +466,39 @@ class AnInstallPageNamesAtMostOneEffortInAStep(unittest.TestCase):
                 self.assertEqual([], effort_mentions(visible_text(kept)))
 
     def test_an_effort_put_back_on_a_page_is_reported(self):
-        """Negative control on the real pages: the ChatGPT lead phrase and the Claude flag."""
+        """Negative control on the real pages: the ChatGPT lead phrase and the Claude flag.
+
+        Since #197 the ChatGPT page sets one level in its own step, so the lead phrase adds
+        one mention to the page's count rather than being its only one.
+        """
         for host, old, new in (
-                ("chatgpt", "select the model:", "select the model and effort:"),
+                ("chatgpt", "Start a session in an empty folder:",
+                 "Start a session in an empty folder, at medium effort:"),
                 ("claude", " --permission-mode auto</code>",
                  " --effort medium --permission-mode auto</code>")):
             with self.subTest(host=host):
-                source = install_source(host)
+                source, profile = install_source(host), load_host(host)
                 changed = source.replace(old, new)
                 self.assertNotEqual(source, changed, "the control changed nothing")
-                # One mention more than the page has: the Claude page's own effort step (#200)
+                # One mention more than the page has: each page's own effort step (#197, #200)
                 # is already one, and is not a problem.
-                before = len(effort_mentions(rendered(source, load_host(host))))
-                self.assertEqual(before + 1, len(effort_mentions(rendered(changed, load_host(host)))))
-                self.assertEqual([], effort_problems(source, load_host(host)))
-                self.assertEqual(1, len(effort_problems(changed, load_host(host))))
+                self.assertEqual(len(effort_mentions(rendered(source, profile))) + 1,
+                                 len(effort_mentions(rendered(changed, profile))))
+                self.assertEqual([], effort_problems(source, profile))
+                self.assertEqual(1, len(effort_problems(changed, profile)))
 
     def test_a_step_that_sets_one_level_passes(self):
-        """#204: the one allowed mention, on a real page, passes every other check too."""
-        changed, profile = self.chatgpt_with(self.EFFORT), load_host("chatgpt")
-        self.assertEqual(1, len(effort_mentions(rendered(changed, profile))))
-        self.assertEqual([], effort_problems(changed, profile))
-        self.assertEqual([], model_problems(changed, profile))
-        self.assertIsNone(MID_BOOTCAMP_SWITCH.search(visible_text(changed)))
-        twice = self.chatgpt_with(self.EFFORT + self.EFFORT.replace("Medium", "medium"))
+        """#204: the one allowed mention, on a real page, passes every other check too.
+
+        #197 put the step on the ChatGPT page itself, in the form #204 allows.
+        """
+        source, profile = install_source("chatgpt"), load_host("chatgpt")
+        self.assertIn(self.EFFORT.strip(), source)
+        self.assertEqual(1, len(effort_mentions(rendered(source, profile))))
+        self.assertEqual([], effort_problems(source, profile))
+        self.assertEqual([], model_problems(source, profile))
+        self.assertIsNone(MID_BOOTCAMP_SWITCH.search(visible_text(source)))
+        twice = self.chatgpt_with(self.EFFORT.replace("Medium", "medium"))
         self.assertEqual([], effort_problems(twice, profile))
 
     def test_a_second_level_is_reported(self):
