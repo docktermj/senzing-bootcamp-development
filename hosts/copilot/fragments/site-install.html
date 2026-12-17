@@ -8,10 +8,11 @@
             <h3>GitHub Copilot app</h3>
             <p class="path__kind">Graphical setup, from the app's Customize view.</p>
             <ol class="steps">
-              <li>Get and install <a href="https://github.com/features/copilot">GitHub Copilot</a>, open the app and sign in with your GitHub account.</li>
+              <li>Download and install GitHub Copilot from <a href="https://github.com/features/copilot">github.com/features/copilot</a>.</li>
+              <li>Start GitHub Copilot and sign in with your GitHub account.</li>
               <li>
                 Add the marketplace:
-                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of the GitHub Copilot app.</p>
+                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of GitHub Copilot.</p>
                 <ol class="substeps" type="a">
                   <li>In the left-hand navigation, select <strong>Customize</strong>.</li>
                   <li>In the upper right, click <strong>+ Add</strong> &gt; <strong>Manage marketplaces...</strong></li>
@@ -19,27 +20,30 @@
                     For <strong>Source</strong>, enter:
                     <div class="cmd"><pre><code>https://github.com/Senzing/bootcamp</code></pre></div>
                   </li>
-                  <li>Click <strong>Add</strong>, then close the <strong>Manage marketplaces</strong> dialog.</li>
+                  <li>Close the <em>Manage marketplaces</em> dialog.</li>
                 </ol>
               </li>
               <li>
                 Install the plugin:
+                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of GitHub Copilot.</p>
                 <ol class="substeps" type="a">
                   <li>In <strong>Customize</strong>, select the <strong>Browse</strong> tab and choose <strong>All types</strong>.</li>
-                  <li>Search for <code>bootcamp</code>.</li>
-                  <li>Select <strong>senzing-bootcamp</strong> and click <strong>Install</strong>.</li>
+                  <li>Search for <code>senzing bootcamp</code>.</li>
+                  <li>Select <strong>senzing-bootcamp</strong> and slide its toggle switch on to enable it.</li>
                 </ol>
               </li>
               <li>
-                Start a session in your empty folder:
+                Start a session in an empty folder:
                 <ol class="substeps" type="a">
                   <li>In the left-hand navigation, select <strong>Sessions</strong>, then click <strong>New</strong> (<strong>+</strong>) &gt; <strong>Add local folder or repository</strong>.</li>
-                  <li>Create or select a new, empty folder.</li>
+                  <li>Select or create an empty folder.</li>
+                  <li>Choose the model <strong>{{host.model_capable}}</strong>.</li>
+                  <li>Choose the effort <strong>Standard</strong>.</li>
                   <li>In <strong>Mode</strong>, choose <strong>Interactive</strong>.</li>
                 </ol>
               </li>
               <li>
-                In the agentic chat, enter:
+                Enter this in GitHub Copilot's agentic chat:
                 <div class="cmd"><pre><code>Start the bootcamp</code></pre></div>
               </li>
             </ol>

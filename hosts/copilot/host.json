@@ -21,7 +21,7 @@
     "assistant": "GitHub Copilot",
     "scripts_relative": "../../scripts",
     "docs_relative": "../../docs",
-    "model_capable": "a high-capability model",
+    "model_capable": "Copilot Fusion",
     "skills_dir": "..",
     "session_control_examples": "",
     "dismissal_control_example": "",

@@ -36,6 +36,18 @@ line and holds no copy of it, so changing the line changes the range.
 
 -->
 
+## copilot-app-install-steps-in-the-common-outline
+
+- **Implemented:** 2026-12-17 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #202, its spec revision 3)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/copilot/fragments/site-install.html`, `hosts/copilot/fragments/site-tips.html`, `hosts/copilot/host.json`, `tests/test_model_docs_name_no_switch.py`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-17 by reading the diff: it changes the GitHub Copilot app's install steps, the Copilot model name and one test, and states nothing about Senzing, the SDK or the MCP server. Server `sz-mcp-coworker` 1.52.0 via `get_capabilities`.
+- **Approach:** direct (Phase 5a), approved by the plan's Gate 1 (verdict READY).
+- **Summary:** The **GitHub Copilot app** path of the Copilot install page now follows #204's six-step outline with the reported steps: download and install from github.com/features/copilot; start GitHub Copilot and sign in with a GitHub account (kept from the old page); add the marketplace; install the plugin (search `senzing bootcamp`, enable **senzing-bootcamp** with its toggle); start a session in an empty folder, with the substeps "Choose the model {{host.model_capable}}", "Choose the effort **Standard**" and **Mode** **Interactive**; then enter `Start the bootcamp` in GitHub Copilot's agentic chat. The version note sits under both the marketplace and the plugin steps. `model_capable` in `hosts/copilot/host.json` is now "Copilot Fusion" (was "a high-capability model"), so the Copilot welcome names it, and the model tip names it as the other assistants' tips do. The Copilot CLI path's steps and the VS Code note are unchanged; the CLI path already uses the outline's markup (`cmd` blocks), so it took no edit.
+- **Tests:** a Copilot-only method in `tests/test_model_docs_name_no_switch.py` pins `model_capable` to Copilot Fusion and checks the rendered page's model and effort substeps, the built welcome and the tip; it fails on the previous Copilot files. The INV-428 and INV-429 checks over every page pass on the new page unchanged.
+- **Invariant answer:** establishes no invariant. It applies INV-428 (the page names the model only as `{{host.model_capable}}`) and INV-429 as amended 2026-12-17 (one effort level, in a "Choose the effort" step) without changing either.
+- **Not observed:** the steps have not been followed in a real GitHub Copilot app; that run is the maintainer's, after merge, recorded in `hosts/copilot/checks.json`.
+
 ## antigravity-ide-and-app-from-one-package
 
 - **Implemented:** 2026-12-11 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #178, spec revision 1, part of #176)
