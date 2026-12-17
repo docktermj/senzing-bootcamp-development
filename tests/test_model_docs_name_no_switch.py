@@ -308,10 +308,10 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
         self.assertIn("Choose the model %s ." % capable_model("chatgpt"), chatgpt)
 
     def test_the_chatgpt_welcome_and_tip_name_the_model_the_page_named(self):
-        """#13 moved the name the install page already carried into ``model_capable``."""
-        self.assertEqual("GPT-5.6 Terra", capable_model("chatgpt"))
-        self.assertIn("GPT-5.6 Terra suits it well", flat(skill_text("chatgpt", ONBOARDING_FLOW)))
-        self.assertIn("GPT-5.6 Terra suits it well.", tip("chatgpt"))
+        """#13 moved the name the install page already carried into ``model_capable``; #197 set it."""
+        self.assertEqual("GPT-6.1 Terra", capable_model("chatgpt"))
+        self.assertIn("GPT-6.1 Terra suits it well", flat(skill_text("chatgpt", ONBOARDING_FLOW)))
+        self.assertIn("GPT-6.1 Terra suits it well.", tip("chatgpt"))
 
     def test_the_retired_chatgpt_pairing_is_reported(self):
         """Negative control: the page said "GPT-5.6 Terra", the welcome a "Codex model"."""
@@ -432,26 +432,36 @@ class AnInstallPageNamesAtMostOneEffortInAStep(unittest.TestCase):
                 self.assertEqual([], effort_mentions(visible_text(kept)))
 
     def test_an_effort_put_back_on_a_page_is_reported(self):
-        """Negative control on the real pages: the ChatGPT lead phrase and the Claude flag."""
+        """Negative control on the real pages: the ChatGPT lead phrase and the Claude flag.
+
+        Since #197 the ChatGPT page sets one level in its own step, so the lead phrase adds
+        one mention to the page's count rather than being its only one.
+        """
         for host, old, new in (
-                ("chatgpt", "select the model:", "select the model and effort:"),
+                ("chatgpt", "Start a session in an empty folder:",
+                 "Start a session in an empty folder, at medium effort:"),
                 ("claude", " --permission-mode auto</code>",
                  " --effort medium --permission-mode auto</code>")):
             with self.subTest(host=host):
-                source = install_source(host)
+                source, profile = install_source(host), load_host(host)
                 changed = source.replace(old, new)
                 self.assertNotEqual(source, changed, "the control changed nothing")
-                self.assertEqual(1, len(effort_mentions(rendered(changed, load_host(host)))))
-                self.assertEqual(1, len(effort_problems(changed, load_host(host))))
+                self.assertEqual(len(effort_mentions(rendered(source, profile))) + 1,
+                                 len(effort_mentions(rendered(changed, profile))))
+                self.assertEqual(1, len(effort_problems(changed, profile)))
 
     def test_a_step_that_sets_one_level_passes(self):
-        """#204: the one allowed mention, on a real page, passes every other check too."""
-        changed, profile = self.chatgpt_with(self.EFFORT), load_host("chatgpt")
-        self.assertEqual(1, len(effort_mentions(rendered(changed, profile))))
-        self.assertEqual([], effort_problems(changed, profile))
-        self.assertEqual([], model_problems(changed, profile))
-        self.assertIsNone(MID_BOOTCAMP_SWITCH.search(visible_text(changed)))
-        twice = self.chatgpt_with(self.EFFORT + self.EFFORT.replace("Medium", "medium"))
+        """#204: the one allowed mention, on a real page, passes every other check too.
+
+        #197 put the step on the ChatGPT page itself, in the form #204 allows.
+        """
+        source, profile = install_source("chatgpt"), load_host("chatgpt")
+        self.assertIn(self.EFFORT.strip(), source)
+        self.assertEqual(1, len(effort_mentions(rendered(source, profile))))
+        self.assertEqual([], effort_problems(source, profile))
+        self.assertEqual([], model_problems(source, profile))
+        self.assertIsNone(MID_BOOTCAMP_SWITCH.search(visible_text(source)))
+        twice = self.chatgpt_with(self.EFFORT.replace("Medium", "medium"))
         self.assertEqual([], effort_problems(twice, profile))
 
     def test_a_second_level_is_reported(self):
