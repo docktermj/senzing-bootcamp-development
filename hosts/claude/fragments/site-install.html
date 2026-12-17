@@ -8,44 +8,49 @@
             <h3>Claude Desktop</h3>
             <p class="path__kind">Claude Code inside the desktop application. No terminal needed.</p>
             <ol class="steps">
-              <li>Download and install <a href="https://claude.ai/download">Claude Desktop</a>.</li>
+              <li>Download and install Claude Desktop from <a href="https://claude.com/download">claude.com/download</a>.</li>
               <li>
                 Start Claude Desktop.
-                <p class="step__alt">If asked, install <code>git</code>.</p>
-              </li>
-              <li>
-                Open a new Claude Code session:
                 <ol class="substeps" type="a">
-                  <li>In the left-hand pane, choose <strong>&lt;/&gt; Code</strong>.</li>
-                  <li>In the <em>Code</em> pane, click <strong>New</strong>.</li>
+                  <li>If asked, install <code>git</code>.</li>
                 </ol>
               </li>
-              <li>Near the bottom, choose the working directory (it might say <strong>Select folder...</strong>), and select your new, empty folder for the bootcamp.</li>
               <li>
-                Install the Senzing Bootcamp plugin:
+                Add the marketplace:
                 <p class="step__alt"><strong>Note:</strong> These steps may change with the version of Claude Desktop.</p>
                 <ol class="substeps" type="a">
-                  <li>On the bottom, click the <strong>Add</strong> icon (<strong>+</strong>), then <strong>Plugins</strong> &gt; <strong>Manage plugins</strong>.</li>
-                  <li>Select the <strong>Yours</strong> tab.</li>
+                  <li>In the left-hand pane, choose <strong>&lt;/&gt; Code</strong>.</li>
+                  <li>In the <em>Code</em> pane, click <strong>Plugins</strong>.</li>
                   <li>In the upper-right of the <em>Plugins</em> pane, click <strong>Add</strong> &gt; <strong>Add Marketplace</strong>. If the plus sign is missing, see <a href="#claude-desktop-inoperative">Troubleshooting</a>.</li>
                   <li>
-                    In the <em>Add marketplace</em> pane, for <strong>URL:</strong>, enter:
+                    In the <em>Add marketplace</em> dialog box, for <strong>URL</strong>, enter:
                     <div class="cmd"><pre><code>https://github.com/Senzing/bootcamp</code></pre></div>
                   </li>
                   <li>Click <strong>Sync</strong>.</li>
-                  <li>To the right of <strong>Senzing bootcamp</strong>, click <strong>Add</strong> &gt; <strong>install for project (personal)</strong>.</li>
-                  <li>Close the <em>Plugins</em> dialog.</li>
                 </ol>
               </li>
               <li>
-                On the bottom, set the mode and model:
+                Install the plugin:
+                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of Claude Desktop.</p>
                 <ol class="substeps" type="a">
-                  <li>Choose the Mode <strong>auto</strong> for a smooth ride.</li>
-                  <li>Choose the Model <strong>{{host.model_capable}}</strong>.</li>
+                  <li>Search for <strong>Senzing bootcamp</strong>, and open its <strong>Add to this computer</strong> drop-down.</li>
+                  <li>To restrict the Senzing Bootcamp plugin to the project folder, choose <strong>Install for project (personal)</strong>.</li>
                 </ol>
               </li>
               <li>
-                Near the bottom, in the agentic chat, enter:
+                Start a session in an empty folder:
+                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of Claude Desktop.</p>
+                <ol class="substeps" type="a">
+                  <li>In the left-hand pane, choose <strong>&lt;/&gt; Code</strong>.</li>
+                  <li>In the <em>Code</em> pane, click <strong>New</strong>.</li>
+                  <li>Near the bottom of Claude's agentic chat, select <strong>Choose folder</strong>, then <strong>Open a folder</strong>, and select or create an empty folder.</li>
+                  <li>Choose the mode <strong>auto</strong> for a smooth ride.</li>
+                  <li>Choose the model <strong>{{host.model_capable}}</strong>.</li>
+                  <li>Choose the effort <strong>Medium</strong>.</li>
+                </ol>
+              </li>
+              <li>
+                Enter this in Claude's agentic chat:
                 <div class="cmd"><pre><code>Start the bootcamp</code></pre></div>
                 <p class="step__alt">Or enter <code>/start-bootcamp</code>. See <a href="#commands">Bootcamp requests</a> for the rest.</p>
               </li>
@@ -71,11 +76,11 @@
                 <p class="step__alt">Windows is fully supported. To work without a terminal, use <a href="#claude-desktop">Claude Desktop</a>, which runs on Windows too.</p>
               </li>
               <li>
-                Add the Senzing Bootcamp marketplace:
+                Add the marketplace:
                 <div class="cmd"><pre><code>claude plugin marketplace add Senzing/bootcamp</code></pre></div>
               </li>
               <li>
-                Install the Senzing Bootcamp plugin:
+                Install the plugin:
                 <div class="cmd"><pre><code>claude plugin install senzing-bootcamp@senzing-bootcamp</code></pre></div>
                 <p class="step__alt">If the plugin is already installed, <a href="#update-uninstall">update it</a> instead.</p>
               </li>
@@ -92,7 +97,7 @@
                 <div class="cmd"><pre><code>claude --model claude-opus-5-5 --permission-mode auto</code></pre></div>
               </li>
               <li>
-                Start the bootcamp. Tell Claude:
+                Enter this in Claude's agentic chat:
                 <div class="cmd"><pre><code>Start the bootcamp</code></pre></div>
                 <p class="step__alt">Or enter <code>/start-bootcamp</code>. See <a href="#commands">Bootcamp requests</a> for the rest.</p>
               </li>
