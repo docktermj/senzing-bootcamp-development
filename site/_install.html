@@ -62,9 +62,12 @@
           <p class="label">Checklist</p>
           <h2 id="before-title">Before you start</h2>
           <ul class="checklist">
+            <!-- ⛔ The items every assistant shares are written once, here, after the assistant's own items from site-before.html, in one order: permission, network, empty folder, review, recommended. A fragment repeats none of them. -->
             <!-- host:include site-before.html -->
+            <li><strong>Permission to install a {{host.package_noun}}.</strong> Organization or enterprise policies can restrict installing one.</li>
             <li><strong>Network access to the <a href="https://mcp.senzing.com/mcp">SENZING® MCP server</a></strong> (<code>https://mcp.senzing.com/mcp</code>). The bootcamp cannot proceed without it. On a corporate network or VPN, ask for the domain <code>mcp.senzing.com</code> to be allowed.</li>
             <li><strong>A new, empty folder</strong> for the bootcamp.</li>
+            <li><strong>Review before trusting.</strong> The {{host.package_noun}} can run local Python commands through its hooks. Inspect its skills, scripts and hooks first if your policy asks you to.</li>
             <li><span class="tag">Recommended</span> <strong>A business problem and 5,000 to 20,000 records.</strong> A problem that needs entity resolution, and records that illustrate it. Recommended, not mandatory.</li>
           </ul>
         </div>

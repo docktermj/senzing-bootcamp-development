@@ -126,6 +126,56 @@ class Site(unittest.TestCase):
         self.assertNotIn("3.10 or later", text)
         self.assertNotIn(ANY_COMMAND_NAME, text)
 
+    def test_every_install_page_lists_the_shared_before_you_start_items_in_one_order(self):
+        # ⛔ The "Before you start" items every assistant shares are written once, in site/_install.html, and
+        # appear on every install page in one order; no fragment's site-before.html repeats one.
+        self.assertTrue(self.hosts, "no assistant was read")
+        for host in self.hosts:
+            with self.subTest(host=host.id):
+                text = self.page(f"{host.id}/index.html")
+                noun = "Power" if host.id == "kiro" else "plugin"
+                permission = (
+                    f"<li><strong>Permission to install a {noun}.</strong> "
+                    "Organization or enterprise policies can restrict installing one.</li>"
+                )
+                review = (
+                    f"<li><strong>Review before trusting.</strong> The {noun} can run local Python commands "
+                    "through its hooks. Inspect its skills, scripts and hooks first if your policy asks you to.</li>"
+                )
+                self.assertEqual(text.count(permission), 1)
+                self.assertEqual(text.count(review), 1)
+                for item in (permission, review):
+                    self.assertNotIn("marketplace", item)
+                    self.assertNotIn("always run", item)
+                positions = [
+                    text.index("<strong>Plan:</strong>"),
+                    text.index("<strong>Python 3</strong>"),
+                    text.index(permission),
+                    text.index("<strong>Network access to the"),
+                    text.index("<strong>A new, empty folder</strong>"),
+                    text.index(review),
+                    text.index('<span class="tag">Recommended</span>'),
+                ]
+                self.assertEqual(positions, sorted(positions))
+                fragment = host.fragment_path("site-before.html").read_text(encoding="utf-8")
+                for item in ("Permission to", "Review before trusting", "Network access", "A new, empty folder",
+                             "Recommended"):
+                    self.assertNotIn(item, fragment)
+
+    def test_every_python_item_uses_the_shared_sentence(self):
+        shared = (
+            "The bootcamp's hooks and its graduation recap run on it. On Windows, if only <code>python</code> "
+            "or <code>py</code> is installed, add a <code>python3</code> entry to the <code>PATH</code>.</li>"
+        )
+        for host in self.hosts:
+            with self.subTest(host=host.id):
+                fragment = host.fragment_path("site-before.html").read_text(encoding="utf-8")
+                if host.id == "kiro":
+                    self.assertIn(KIRO_PYTHON_ITEM, fragment)
+                else:
+                    self.assertIn(shared, fragment)
+                self.assertNotIn("alias alone", fragment)
+
 
 if __name__ == "__main__":
     unittest.main()
