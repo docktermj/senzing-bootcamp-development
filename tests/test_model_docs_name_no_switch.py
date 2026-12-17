@@ -346,6 +346,15 @@ class EveryInstallPageNamesTheWelcomesModel(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual([], model_problems(page, load_host(host)))
 
+    def test_the_copilot_page_welcome_and_tip_name_copilot_fusion(self):
+        """#202: the app path's session step sets the model and one effort level."""
+        self.assertEqual("Copilot Fusion", capable_model("copilot"))
+        self.assertIn("copilot", self.naming())
+        page = rendered(install_source("copilot"), load_host("copilot"))
+        self.assertIn("Choose the model Copilot Fusion . Choose the effort Standard .", page)
+        self.assertIn("Copilot Fusion suits it well", flat(skill_text("copilot", ONBOARDING_FLOW)))
+        self.assertIn("Copilot Fusion suits it well,", tip("copilot"))
+
 
 class TheClaudeCliCommandNamesTheWelcomesModel(unittest.TestCase):
     """#13: the model ID is a second spelling of ``model_capable``, held to it here."""
