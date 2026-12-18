@@ -1,7 +1,8 @@
-"""Each assistant's install page covers what its package names (#43).
+"""Each assistant's install page covers what its package names (#43), with its tips in one order (#220).
 
-Enforces **INV-443**, **INV-444** and **INV-445** (all registered 2026-11-18); it cannot
-establish that steps a page or a tip gives were ever followed.
+Enforces **INV-443**, **INV-444** and **INV-445** (all registered 2026-11-18), and the shared
+tip order and update/uninstall layout of #220 (a deferred invariant, `specs/IMPLEMENTED.md`);
+it cannot establish that steps a page or a tip gives were ever followed.
 
 An assistant's package and its install page are written in different files, and three gaps had
 opened between them (findings 13, 25 and 27 of `production-readiness-audit-2026-11-17`):
@@ -32,6 +33,12 @@ What must hold, on every assistant:
 - ⛔ **(INV-445) Text written for GitHub Copilot calls its desktop application "the GitHub Copilot app".**
   "Copilot app" without "GitHub " in front of it is reported, in any file under
   `hosts/copilot/`, in the built GitHub Copilot package and on its built install page.
+- ⛔ **(#220) Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part.**
+  The order is `commands` (Bootcamp requests), `model`, `hooks` (Optional hooks),
+  `approval-prompts`, `update-uninstall`, then any troubleshooting tip, such as Claude's
+  `claude-desktop-inoperative`. A page leaves out a tip it has nothing to say for, except
+  `update-uninstall`, which INV-444 requires. The two parts are `<h4>Update</h4>` and
+  `<h4>Uninstall</h4>`, once each and in that order, so the markup is the same on every page.
 
 ⚠️ **What these checks cannot establish.** That a page's steps for an interface work, or were
 ever followed: only a recorded run on that assistant shows that
@@ -71,6 +78,13 @@ SITE_DIR = REPO_ROOT / "site"
 
 TIP_ID = "update-uninstall"
 TIP_HEADING = "Update or uninstall"
+
+#: The shared tip order (#220). `commands` comes from `site/_install.html`; the rest from each
+#: assistant's `site-tips.html`. A tip whose id is not here is a troubleshooting tip, and comes last.
+TIP_ORDER = ("commands", "model", "hooks", "approval-prompts", TIP_ID)
+
+#: The parts of the update and uninstall tip, as its `<h4>` headings give them, in order (#220).
+TIP_PARTS = ["Update", "Uninstall"]
 
 #: An interface a page has no steps for, by assistant: the name, and the `id` of the paragraph
 #: that says so. Recorded on 2026-11-17 (#43).
@@ -172,6 +186,7 @@ class _Tips(HTMLParser):
         self.tips = []
         self.depth = 0  # how many <div>s deep inside the current tip, 0 outside one
         self.in_heading = False
+        self.in_part = False  # inside an `<h4>`, which names a part of the tip
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -180,19 +195,26 @@ class _Tips(HTMLParser):
                 self.depth += 1
             elif "tip" in (attributes.get("class") or "").split():
                 self.depth = 1
-                self.tips.append({"id": attributes.get("id"), "heading": [], "body": []})
+                self.tips.append({"id": attributes.get("id"), "heading": [], "body": [], "parts": []})
         elif tag == "h3" and self.depth:
             self.in_heading = True
+        elif tag == "h4" and self.depth:
+            self.in_part = True
+            self.tips[-1]["parts"].append([])
 
     def handle_endtag(self, tag):
         if tag == "div" and self.depth:
             self.depth -= 1
         elif tag == "h3":
             self.in_heading = False
+        elif tag == "h4":
+            self.in_part = False
 
     def handle_data(self, data):
         if self.depth:
             self.tips[-1]["heading" if self.in_heading else "body"].append(data)
+            if self.in_part:
+                self.tips[-1]["parts"][-1].append(data)
 
 
 def tips(fragment_markup):
@@ -202,6 +224,50 @@ def tips(fragment_markup):
     parser.close()
     return [(tip["id"], collapse(" ".join(tip["heading"])), collapse(" ".join(tip["body"])))
             for tip in parser.tips]
+
+
+def tip_parts(fragment_markup):
+    """{tip id: [the text of each `<h4>` in the tip, in order]} for every tip in a tips fragment."""
+    parser = _Tips()
+    parser.feed(fragment_markup)
+    parser.close()
+    return {tip["id"]: [collapse(" ".join(part)) for part in tip["parts"]] for tip in parser.tips}
+
+
+def tips_section(page_markup):
+    """The markup of a built page's `#tips` section, or "" when the page has none."""
+    found = re.search(r'<section\b[^>]*\bid="tips"[^>]*>(.*?)</section>', page_markup, re.S)
+    return found.group(1) if found else ""
+
+
+def order_problems(tip_ids):
+    """What is out of the shared tip order in ``tip_ids``, the ids of a page's tips in page order."""
+    problems = []
+    if not tip_ids or tip_ids[0] != TIP_ORDER[0]:
+        problems.append('the first tip is not "%s"' % TIP_ORDER[0])
+    if None in tip_ids:
+        problems.append("a tip has no id")
+    for tip_id in TIP_ORDER:
+        if tip_ids.count(tip_id) > 1:
+            problems.append('%d tips with the id "%s"' % (tip_ids.count(tip_id), tip_id))
+    shared = [tip_id for tip_id in tip_ids if tip_id in TIP_ORDER]
+    if shared != sorted(shared, key=TIP_ORDER.index):
+        problems.append("the tips %s are not in the order %s" % (shared, list(TIP_ORDER)))
+    last_shared = max((i for i, tip_id in enumerate(tip_ids) if tip_id in TIP_ORDER), default=-1)
+    early = [tip_id for tip_id in tip_ids[:last_shared] if tip_id is not None and tip_id not in TIP_ORDER]
+    if early:
+        problems.append("troubleshooting tips %s come before a shared tip" % early)
+    return problems
+
+
+def part_problems(fragment_markup):
+    """What is wrong with the parts of a tips fragment's update and uninstall tip."""
+    parts = tip_parts(fragment_markup).get(TIP_ID)
+    if parts is None:
+        return ['no tip with the id "%s"' % TIP_ID]
+    if parts != TIP_PARTS:
+        return ["its parts are %s, not %s" % (parts, TIP_PARTS)]
+    return []
 
 
 def tip_problems(fragment_markup):
@@ -392,6 +458,85 @@ class EveryPageSaysHowToUpdateOrUninstall(BuiltPages):
                              .replace('id="update-remove"', 'id="%s"' % TIP_ID)
                              .replace("<h3>Update or remove</h3>", "<h3>%s</h3>" % TIP_HEADING))
                 self.assertEqual(["its text does not speak of uninstalling"], tip_problems(one_sided))
+
+
+class EveryPageHasItsTipsInTheSharedOrder(BuiltPages):
+    """#220: one tip order and one update/uninstall layout on every page."""
+
+    def fragment(self, host):
+        return read(HOSTS / host / "fragments" / "site-tips.html")
+
+    def page_ids(self, host):
+        return [tip_id for tip_id, _, _ in tips(tips_section(self.pages[host]))]
+
+    def fragment_ids(self, fragment):
+        """The ids as the page would carry them: the shared `commands` tip, then the fragment's."""
+        return [TIP_ORDER[0]] + [tip_id for tip_id, _, _ in tips(fragment)]
+
+    def test_every_built_page_has_its_tips_in_the_shared_order(self):
+        self.assertGreaterEqual(len(self.hosts), 5)
+        for host in self.hosts:
+            with self.subTest(host=host):
+                ids = self.page_ids(host)
+                self.assertIn(TIP_ID, ids)
+                self.assertEqual([], order_problems(ids))
+                self.assertEqual(ids, self.fragment_ids(self.fragment(host)))
+
+    def test_every_update_and_uninstall_tip_has_an_update_part_then_an_uninstall_part(self):
+        for host in self.hosts:
+            with self.subTest(host=host):
+                self.assertEqual([], part_problems(self.fragment(host)))
+                self.assertEqual(TIP_PARTS, tip_parts(tips_section(self.pages[host]))[TIP_ID])
+
+    def test_the_claude_troubleshooting_tip_keeps_its_id_and_comes_last(self):
+        """`hosts/claude/fragments/site-install.html` links to it."""
+        ids = self.page_ids("claude")
+        self.assertEqual("claude-desktop-inoperative", ids[-1])
+        self.assertIn('href="#claude-desktop-inoperative"', self.pages["claude"])
+
+    def test_tips_out_of_order_are_reported(self):
+        """Negative controls, on fixtures and on every real fragment (INV-265)."""
+        self.assertEqual([], order_problems(["commands", "model", "hooks", "approval-prompts", TIP_ID, "fix"]))
+        self.assertEqual([], order_problems(["commands", "model", TIP_ID]))
+        self.assertEqual(['the tips [\'commands\', \'update-uninstall\', \'model\'] are not in the order '
+                          "['commands', 'model', 'hooks', 'approval-prompts', 'update-uninstall']"],
+                         order_problems(["commands", TIP_ID, "model"]))
+        self.assertEqual(["troubleshooting tips ['fix'] come before a shared tip"],
+                         order_problems(["commands", "model", "fix", TIP_ID]))
+        self.assertIn('the first tip is not "commands"', order_problems(["model", "commands", TIP_ID]))
+        self.assertIn('2 tips with the id "model"', order_problems(["commands", "model", "model", TIP_ID]))
+        self.assertIn("a tip has no id", order_problems(["commands", None, TIP_ID]))
+        for host in self.hosts:
+            with self.subTest(host=host):
+                fragment = self.fragment(host)
+                blocks = re.findall(r'[ \t]*<div class="tip" id="[^"]+">.*?\n            </div>\n', fragment, re.S)
+                self.assertEqual("".join(blocks), fragment, "the fragment did not split into its tips")
+                self.assertGreaterEqual(len(blocks), 2)
+                swapped = "".join(blocks[::-1])
+                self.assertNotEqual([], order_problems(self.fragment_ids(swapped)))
+                late = "".join(blocks) + '<div class="tip" id="fix"><h3>Fix</h3></div>\n'
+                self.assertEqual([], order_problems(self.fragment_ids(late)))
+                early = '<div class="tip" id="fix"><h3>Fix</h3></div>\n' + "".join(blocks)
+                self.assertEqual(["troubleshooting tips ['fix'] come before a shared tip"],
+                                 order_problems(self.fragment_ids(early)))
+
+    def test_a_missing_or_reversed_part_is_reported(self):
+        """Negative controls, on fixtures and on every real fragment (INV-265)."""
+        tip = '<div class="tip" id="update-uninstall"><h3>Update or uninstall</h3>%s</div>\n'
+        self.assertEqual([], part_problems(tip % "<h4>Update</h4><p>a</p><h4>Uninstall</h4><p>b</p>"))
+        self.assertEqual(["its parts are ['Uninstall', 'Update'], not ['Update', 'Uninstall']"],
+                         part_problems(tip % "<h4>Uninstall</h4><p>b</p><h4>Update</h4><p>a</p>"))
+        self.assertEqual(["its parts are ['Update'], not ['Update', 'Uninstall']"],
+                         part_problems(tip % "<h4>Update</h4><p>a</p><p>Uninstall:</p>"))
+        self.assertEqual(['no tip with the id "update-uninstall"'], part_problems("<p>x</p>"))
+        for host in self.hosts:
+            with self.subTest(host=host):
+                fragment = self.fragment(host)
+                self.assertNotEqual([], part_problems(fragment.replace("<h4>Uninstall</h4>", "")))
+                reversed_parts = (fragment.replace("<h4>Update</h4>", "<h4>@</h4>")
+                                  .replace("<h4>Uninstall</h4>", "<h4>Update</h4>")
+                                  .replace("<h4>@</h4>", "<h4>Uninstall</h4>"))
+                self.assertNotEqual([], part_problems(reversed_parts))
 
 
 class TheCopilotPackageFollowsItsOwnNamingRule(BuiltPages):

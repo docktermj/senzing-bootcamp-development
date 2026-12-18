@@ -7642,3 +7642,32 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Tests:** none added; the issue ruled out a test that pins this wording. The built `dist/site/kiro/index.html` was read after a build and shows both lines; the fragment has no "Open a Project" left.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no invariant. The wording follows what the current Kiro app shows and is liable to change with it; it is not a durable rule of the bootcamp.
+
+## every-install-page-has-its-tips-in-one-order
+
+- **Implemented:** 2026-12-18 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #220)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/claude/fragments/site-tips.html`, `hosts/kiro/fragments/site-tips.html`, `hosts/chatgpt/fragments/site-tips.html`, `hosts/copilot/fragments/site-tips.html`, `hosts/antigravity/fragments/site-tips.html`, `site/install.css`, `tests/test_install_pages_cover_what_the_package_names.py`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-18 by reading the diff: it regroups each install page's update and uninstall tip under two subheadings and adds a test of the tips' order. It states nothing about Senzing, the SDK or what the server returns.
+- **Approach:** direct (Phase 5a), approved by the plan's Gate 1 (verdict READY). The spec was settled in `/refine-github-issue` revision 1, which left no open questions.
+- **Summary:** Every install page's Tips section uses one order and one layout for its update and uninstall tip.
+  - **Order:** Bootcamp requests (`commands`), Model (`model`), Optional hooks (`hooks`), Approval prompts (`approval-prompts`), Update or uninstall (`update-uninstall`), then troubleshooting tips. The five fragments were already in this order, so no tip moved; Claude's `claude-desktop-inoperative` stays last, under its own id, which its install steps link to.
+  - **Update or uninstall:** every page's tip now has an `<h4>Update</h4>` part, then an `<h4>Uninstall</h4>` part, styled by a new `.tip > h4` rule in `site/install.css`. Claude and GitHub Copilot put their uninstall and marketplace-removal commands in the *Uninstall* part; Antigravity's App, CLI and IDE update steps form the *Update* part and its uninstall paragraph the *Uninstall* part.
+  - **Kiro and Codex:** the one sentence "no verified steps to update or uninstall" becomes one sentence for each part, each naming the same panel to look in.
+  - **GitHub Copilot:** the sentence that sends the GitHub Copilot app's reader to **Customize** > **Installed** now opens both parts, since it served both before.
+  - **No new steps:** every command and step on the pages was there before; text moved and was regrouped only (INV-444).
+  - **Unchanged:** "What happens next" and "What you finish with", already identical on every page.
+- **Tests:** `tests/test_install_pages_cover_what_the_package_names.py` gains `EveryPageHasItsTipsInTheSharedOrder`. It reads each built page's `#tips` section and each fragment, and checks the tips follow the shared order with troubleshooting tips last, that the update and uninstall tip's `<h4>` parts are exactly *Update* then *Uninstall*, and that Claude's troubleshooting tip keeps its id, comes last and is linked. Negative controls run on fixtures and on every real fragment: tips reversed, a troubleshooting tip put first, a part removed or the two parts swapped. With the Kiro fragment's Optional hooks and Approval prompts tips swapped, the order test fails.
+- **Verification:** `tools.bootcamp_build check`, both CI legs on Python 3.12 and 3.11 (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** ships one new rule with an enforcing test, so it queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365). INV-444 requires the update and uninstall tip and its two words, but no invariant in force fixes the tips' order or the tip's layout. Nothing was registered here.
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part. The rule already shipping, quoted:
+    - ⛔ **(#220) Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part.** — in `tests/test_install_pages_cover_what_the_package_names.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the ⛔ bullet in the module docstring of `tests/test_install_pages_cover_what_the_package_names.py` (and the "(#220)" mention in its opening paragraph), and the `TIP_ORDER` comment in the same file.
+
+  **Why it is not an existing invariant:** INV-444 requires one `update-uninstall` tip that speaks of both words; INV-465 governs the Kiro approval prompts tip. Neither says in what order the tips come or how the update and uninstall tip is laid out.
+
+  The drafted wording:
+
+  **INV-NNN** — Every assistant's built install page MUST give the tips in its `#tips` section in one shared order: `commands` (Bootcamp requests, from `site/_install.html`), `model`, `hooks`, `approval-prompts`, `update-uninstall`, then any troubleshooting tip, whose id is none of those. A page leaves out a tip it has nothing to say for, except `update-uninstall` (INV-444). The `update-uninstall` tip MUST hold exactly two `<h4>` parts, `Update` then `Uninstall`, so its markup is the same on every page. Enforced by `tests/test_install_pages_cover_what_the_package_names.py`; it reads tip ids and part headings and **cannot** establish that a tip's content belongs where it sits.
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
