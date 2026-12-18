@@ -175,6 +175,100 @@ class Site(unittest.TestCase):
                     self.assertIn(shared, fragment)
                 self.assertNotIn("alias alone", fragment)
 
+    def test_every_main_app_path_downloads_then_starts_and_signs_in(self):
+        # ⛔ Every install page's main app path opens with "Download and install <app> from <link>." and starts the app with "Start <app> and sign in with your <account> account.", the account linked to the assistant's plans page.
+        self.assertEqual(sorted(MAIN_APP_STEPS), sorted(host.id for host in self.hosts))
+        for host in self.hosts:
+            with self.subTest(host=host.id):
+                self.assertEqual([], main_app_step_problems(host.id, self.page(f"{host.id}/index.html")))
+
+    def test_a_reverted_start_step_is_caught(self):
+        text = self.page("kiro/index.html")
+        _, _, start, _ = MAIN_APP_STEPS["kiro"]
+        planted = text.replace(start, "<li>Start Kiro.</li>")
+        self.assertNotEqual(text, planted)
+        self.assertEqual(["kiro: step 2 is not the start step"], main_app_step_problems("kiro", planted))
+
+    def test_a_moved_download_step_is_caught(self):
+        text = self.page("chatgpt/index.html")
+        _, download, _, _ = MAIN_APP_STEPS["chatgpt"]
+        planted = text.replace(download, "<li>Install Codex.</li>")
+        self.assertNotEqual(text, planted)
+        self.assertEqual(["chatgpt: step 1 is not the download step"], main_app_step_problems("chatgpt", planted))
+
+
+#: Each assistant's main app path (#214): the `id` of its path block, or None where the page has
+#: one path; the download step; the start step's opening; and the start step's number.
+MAIN_APP_STEPS = {
+    "claude": (
+        "claude-desktop",
+        '<li>Download and install Claude Desktop from <a href="https://claude.com/download">claude.com/download</a>.</li>',
+        '<li>\n                Start Claude Desktop and sign in with your <a href="https://claude.com/pricing">Claude</a> account.',
+        2,
+    ),
+    "kiro": (
+        None,
+        '<li>Download and install Kiro from <a href="https://kiro.dev">kiro.dev</a>.</li>',
+        '<li>Start Kiro and sign in with your <a href="https://kiro.dev/pricing">Kiro</a> account.</li>',
+        2,
+    ),
+    "chatgpt": (
+        None,
+        '<li>Download and install Codex from <a href="https://chatgpt.com/codex">chatgpt.com/codex</a>.</li>',
+        '<li>Start Codex and sign in with your <a href="https://chatgpt.com/codex/pricing">ChatGPT</a> account.</li>',
+        2,
+    ),
+    "copilot": (
+        "copilot-app",
+        '<li>Download and install GitHub Copilot from '
+        '<a href="https://github.com/features/copilot">github.com/features/copilot</a>.</li>',
+        '<li>Start GitHub Copilot and sign in with your '
+        '<a href="https://github.com/features/copilot/plans">GitHub Copilot</a> account.</li>',
+        2,
+    ),
+    "antigravity": (
+        "antigravity-app",
+        '<li>Download and install the Google Antigravity App from '
+        '<a href="https://antigravity.google/download">antigravity.google/download</a>.</li>',
+        '<li>Start the Antigravity App and sign in with your '
+        '<a href="https://antigravity.google/pricing">Google Antigravity</a> account.</li>',
+        # The CLI install and `agy plugin install` come before the App starts (#203).
+        4,
+    ),
+}
+STEP_TAG = re.compile(r"</?(?:ol|li)\b[^>]*>")
+
+
+def top_level_steps(text, path_id):
+    """The HTML of each top-level step in the path's `<ol class="steps">`, in order."""
+    start = text.index(f'id="{path_id}"') if path_id else text.index('id="install"')
+    start = text.index('<ol class="steps">', start)
+    steps, depth, opened = [], 0, None
+    for tag in STEP_TAG.finditer(text, start):
+        name = tag.group(0)
+        if name.startswith("<ol"):
+            depth += 1
+        elif name == "</ol>":
+            depth -= 1
+            if depth == 0:
+                return steps
+        elif name.startswith("<li") and depth == 1:
+            opened = tag.start()
+        elif name == "</li>" and depth == 1:
+            steps.append(text[opened:tag.end()])
+    return steps
+
+
+def main_app_step_problems(host_id, text):
+    path_id, download, start, number = MAIN_APP_STEPS[host_id]
+    steps = top_level_steps(text, path_id)
+    problems = []
+    if not steps or steps[0] != download:
+        problems.append(f"{host_id}: step 1 is not the download step")
+    if len(steps) < number or not steps[number - 1].startswith(start):
+        problems.append(f"{host_id}: step {number} is not the start step")
+    return problems
+
 
 if __name__ == "__main__":
     unittest.main()

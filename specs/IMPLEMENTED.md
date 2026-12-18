@@ -7580,3 +7580,32 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Real-assistant run:** not yet. The public `Senzing/bootcamp` has no `plugins/` folder today, so `agy plugin install` from its URL cannot succeed until a release is promoted; the PR must not merge until the maintainer's App run is recorded in `hosts/antigravity/checks.json` (#203's acceptance criterion).
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no invariant. INV-428 (model from `{{host.model_capable}}`, tips held to the same value), INV-429 as amended 2026-12-17 (one effort step) and INV-482 (the page says where hooks run) are in force and unchanged; INV-482 names no install route, so moving the App's route from the global folder to `agy plugin install` amends none. Nothing was registered here.
+
+## main-app-paths-download-then-start-and-sign-in
+
+- **Implemented:** 2026-12-18 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #214)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/claude/fragments/site-install.html`, `hosts/kiro/fragments/site-install.html`, `hosts/chatgpt/fragments/site-install.html`, `hosts/copilot/fragments/site-install.html`, `hosts/antigravity/fragments/site-install.html`, `site/_install.html`, `tests/test_bootcamp_build_site.py`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-18 by reading the diff: it rewords each assistant app's download and start steps and links each assistant's plans page. It states nothing about Senzing, the SDK or what the server returns.
+- **Approach:** direct (Phase 5a), approved by the plan's Gate 1 (verdict READY). The spec was settled in `/refine-github-issue` revision 1, so no clarifications were asked.
+- **Summary:** Each install page's main app path now opens with "Download and install <app> from <link>." and starts the app with "Start <app> and sign in with your <account> account.", the account linked to the assistant's plans or pricing page.
+  - **Claude Desktop:** start step gains the sign-in and the [Claude](https://claude.com/pricing) link; the "If asked, install `git`." substep stays.
+  - **Kiro, Codex:** start steps gain the sign-in and the [Kiro](https://kiro.dev/pricing) and [ChatGPT](https://chatgpt.com/codex/pricing) links; their download links lose the trailing slash, to the URLs the issue gives.
+  - **GitHub Copilot:** the start step's account becomes a [GitHub Copilot](https://github.com/features/copilot/plans) link.
+  - **Antigravity App:** download link loses the trailing slash; the start step, still step 4 after the CLI install and `agy plugin install` (#203), gains the sign-in and the [Google Antigravity](https://antigravity.google/pricing) link.
+  - **Outline:** the comment in `site/_install.html` states the two formats.
+  - **Unchanged:** the CLI and IDE paths.
+- **Tests:** `tests/test_bootcamp_build_site.py` gains a test that reads each built page's main app path, top-level steps only, and checks step 1 is the download step and the start step (step 2, step 4 on Antigravity) opens with the start wording; and two negative controls, a reverted Kiro start step and a replaced Codex download step. With the fragment changes reverted, the test fails for all five assistants.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** ships one new rule with an enforcing test, so it queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365). No invariant in force covers these two steps: the six-step outline is guidance in `site/_install.html`, as #204 left it. Nothing was registered here.
+- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Every install page's main app path opens with the same download step and start step. The rule already shipping, quoted:
+    - ⛔ **Every install page's main app path opens with "Download and install <app> from <link>." and starts the app with "Start <app> and sign in with your <account> account.", the account linked to the assistant's plans page.** — in `tests/test_bootcamp_build_site.py` — **cite INV-NNN**
+
+  **Every site a citation must reach:** the ⛔ comment in `test_every_main_app_path_downloads_then_starts_and_signs_in` in `tests/test_bootcamp_build_site.py`, and step 2 of the outline comment in `site/_install.html`.
+
+  **Why it is not an existing invariant:** INV-428 and INV-429 govern the model and effort steps; INV-443 requires the interface names on the page; INV-482 where hooks run. None says how the download and start steps read.
+
+  The drafted wording:
+
+  **INV-NNN** — Every assistant's built install page MUST open its main app path with "Download and install <app> from <link>.", the link the app's download page, and MUST start the app with "Start <app> and sign in with your <account> account.", the account linked to the assistant's plans or pricing page. The start step is step 2 unless the app path installs something else before the app starts (today the Antigravity App, step 4). Enforced by `tests/test_bootcamp_build_site.py`; it reads the built pages' steps and **cannot** establish that an app asks for a sign-in, or that a link still points where it says.
+  *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
