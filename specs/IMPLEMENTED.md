@@ -7627,3 +7627,18 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Tests:** `tests/test_claude_desktop_install_steps.py` builds the site and reads the Claude page's Claude Desktop path: the *Plugins* pane wording, the new step 5.c, and no `auto` mode step; and checks the CLI path still has `--permission-mode auto`. With the fragment change reverted, three of its four tests fail. `tests/test_bootcamp_build_site.py` gains `test_no_install_page_shows_a_verification_note`, which reads every built install page.
 - **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** establishes no invariant. The new test pins what one Claude Desktop version shows, which the page itself flags as liable to change ("These steps may change with the version of Claude Desktop."); it is a regression check for #211, not a durable rule of the bootcamp. INV-428 and INV-429 (model and effort steps) still hold and are untouched.
+
+## kiro-install-page-names-both-ways-to-open-a-project
+
+- **Implemented:** 2026-12-18 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #213)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/kiro/fragments/site-install.html`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-18 by reading the diff: it rewords two lines of the Kiro install page about how to open a folder in Kiro. It states nothing about Senzing, the SDK or what the server returns.
+- **Approach:** direct (Phase 5a), approved by the plan's Gate 1. The spec was settled in `/refine-github-issue` revision 1, which left no open questions.
+- **Summary:** The Kiro install page gives both ways to open a new project.
+  - **Step 3.a** reads "Click **Open a project** or **File** > **Open Folder...**", replacing "Click **Open a Project**." The issue's trailing `***` was a typo and is not on the page.
+  - **The fallback note under step 3** reads "without it, use **Open a project** or **File** > **Open Folder...**."
+  - **Unchanged:** every other step of the Kiro page, the other assistants' pages, and the earlier Kiro entry in this file, which records the wording of its own time.
+- **Tests:** none added; the issue ruled out a test that pins this wording. The built `dist/site/kiro/index.html` was read after a build and shows both lines; the fragment has no "Open a Project" left.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** establishes no invariant. The wording follows what the current Kiro app shows and is liable to change with it; it is not a durable rule of the bootcamp.
