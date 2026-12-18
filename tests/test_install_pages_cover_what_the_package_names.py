@@ -1,8 +1,9 @@
 """Each assistant's install page covers what its package names (#43), with its tips in one order (#220).
 
-Enforces **INV-443**, **INV-444** and **INV-445** (all registered 2026-11-18), and the shared
-tip order and update/uninstall layout of #220 (a deferred invariant, `specs/IMPLEMENTED.md`);
-it cannot establish that steps a page or a tip gives were ever followed.
+Enforces **INV-443**, **INV-444** and **INV-445** (all registered 2026-11-18), and **INV-490**
+(registered 2026-12-18), the shared tip order and update/uninstall layout of #220; it reads tip
+ids and part headings and cannot establish that a tip's content belongs where it sits, and it
+cannot establish that steps a page or a tip gives were ever followed.
 
 An assistant's package and its install page are written in different files, and three gaps had
 opened between them (findings 13, 25 and 27 of `production-readiness-audit-2026-11-17`):
@@ -33,7 +34,7 @@ What must hold, on every assistant:
 - ⛔ **(INV-445) Text written for GitHub Copilot calls its desktop application "the GitHub Copilot app".**
   "Copilot app" without "GitHub " in front of it is reported, in any file under
   `hosts/copilot/`, in the built GitHub Copilot package and on its built install page.
-- ⛔ **(#220) Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part.**
+- ⛔ **(INV-490) Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part.**
   The order is `commands` (Bootcamp requests), `model`, `hooks` (Optional hooks),
   `approval-prompts`, `update-uninstall`, then any troubleshooting tip, such as Claude's
   `claude-desktop-inoperative`. A page leaves out a tip it has nothing to say for, except
@@ -79,7 +80,7 @@ SITE_DIR = REPO_ROOT / "site"
 TIP_ID = "update-uninstall"
 TIP_HEADING = "Update or uninstall"
 
-#: The shared tip order (#220). `commands` comes from `site/_install.html`; the rest from each
+#: The shared tip order (INV-490, #220). `commands` comes from `site/_install.html`; the rest from each
 #: assistant's `site-tips.html`. A tip whose id is not here is a troubleshooting tip, and comes last.
 TIP_ORDER = ("commands", "model", "hooks", "approval-prompts", TIP_ID)
 
