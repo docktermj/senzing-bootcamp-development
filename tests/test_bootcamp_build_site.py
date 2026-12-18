@@ -5,7 +5,10 @@ retired per-assistant repositories.
 
 ⛔ **(INV-433) Every assistant's install page states the Python requirement its package relies on: `python3` on the `PATH`.**
 
-Enforces **INV-433** (registered 2026-11-18). It reads each built page's words and cannot
+Enforces **INV-433** (registered 2026-11-18) and **INV-488** (registered 2026-12-18: the
+"Before you start" items every assistant shares are written once and appear in one order; the
+test reads the built pages' words and order and cannot establish that an assistant's policies,
+hooks or marketplace behave as the page says). It reads each built page's words and cannot
 establish that `python3` is on a bootcamper's `PATH`.
 
 Every package runs the bundled scripts as ``python3``, so a page that accepts another command
@@ -134,7 +137,7 @@ class Site(unittest.TestCase):
         self.assertNotIn(ANY_COMMAND_NAME, text)
 
     def test_every_install_page_lists_the_shared_before_you_start_items_in_one_order(self):
-        # ⛔ The "Before you start" items every assistant shares are written once, in site/_install.html, and appear on every install page in one order; no fragment's site-before.html repeats one.
+        # ⛔ (INV-488) The "Before you start" items every assistant shares are written once, in site/_install.html, and appear on every install page in one order; no fragment's site-before.html repeats one.
         self.assertTrue(self.hosts, "no assistant was read")
         for host in self.hosts:
             with self.subTest(host=host.id):
