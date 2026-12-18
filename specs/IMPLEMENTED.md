@@ -7660,8 +7660,8 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Tests:** `tests/test_install_pages_cover_what_the_package_names.py` gains `EveryPageHasItsTipsInTheSharedOrder`. It reads each built page's `#tips` section and each fragment, and checks the tips follow the shared order with troubleshooting tips last, that the update and uninstall tip's `<h4>` parts are exactly *Update* then *Uninstall*, and that Claude's troubleshooting tip keeps its id, comes last and is linked. Negative controls run on fixtures and on every real fragment: tips reversed, a troubleshooting tip put first, a part removed or the two parts swapped. With the Kiro fragment's Optional hooks and Approval prompts tips swapped, the order test fails.
 - **Verification:** `tools.bootcamp_build check`, both CI legs on Python 3.12 and 3.11 (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
 - **Invariant answer:** ships one new rule with an enforcing test, so it queues a `DEFERRED INVARIANT` block for `/review-invariants` (INV-309, INV-365). INV-444 requires the update and uninstall tip and its two words, but no invariant in force fixes the tips' order or the tip's layout. Nothing was registered here.
-- **DEFERRED INVARIANT — awaiting the maintainer's sign-off; NOT minted.** Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part. The rule already shipping, quoted:
-    - ⛔ **(#220) Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part.** — in `tests/test_install_pages_cover_what_the_package_names.py` — **cite INV-NNN**
+- **DEFERRED INVARIANT (resolved INV-490, registered by the maintainer 2026-12-18).** Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part. The rule already shipping, quoted:
+    - ⛔ **(INV-490) Every install page's tips come in one shared order, and its update and uninstall tip has an *Update* part, then an *Uninstall* part.** — in `tests/test_install_pages_cover_what_the_package_names.py` — **cite INV-NNN**
 
   **Every site a citation must reach:** the ⛔ bullet in the module docstring of `tests/test_install_pages_cover_what_the_package_names.py` (and the "(#220)" mention in its opening paragraph), and the `TIP_ORDER` comment in the same file.
 
@@ -7671,3 +7671,16 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 
   **INV-NNN** — Every assistant's built install page MUST give the tips in its `#tips` section in one shared order: `commands` (Bootcamp requests, from `site/_install.html`), `model`, `hooks`, `approval-prompts`, `update-uninstall`, then any troubleshooting tip, whose id is none of those. A page leaves out a tip it has nothing to say for, except `update-uninstall` (INV-444). The `update-uninstall` tip MUST hold exactly two `<h4>` parts, `Update` then `Uninstall`, so its markup is the same on every page. Enforced by `tests/test_install_pages_cover_what_the_package_names.py`; it reads tip ids and part headings and **cannot** establish that a tip's content belongs where it sits.
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## invariant-review-2026-12-18
+
+- **Commit:** uncommitted
+- **Reviewed:** 2026-12-18 (**Not a spec**: a dated record of one `/review-invariants` session)
+- **Registered:**
+  - **INV-488**, from `install-pages-share-one-before-you-start-list` (#201). Cited at the ⛔ comment in `test_every_install_page_lists_the_shared_before_you_start_items_in_one_order` and back from the module docstring of `tests/test_bootcamp_build_site.py`, and at the ⛔ comment opening the "Before you start" list in `site/_install.html`.
+  - **INV-489**, from `main-app-paths-download-then-start-and-sign-in` (#214). Cited at the ⛔ comment of the main-app-path test and back from the module docstring of `tests/test_bootcamp_build_site.py`, and at steps 1 and 2 of the install outline comment in `site/_install.html`.
+  - **INV-490**, from `every-install-page-has-its-tips-in-one-order` (#220), registered as written, both halves (tip order and the *Update*/*Uninstall* layout) in one invariant. Cited at the ⛔ bullet and the module docstring of `tests/test_install_pages_cover_what_the_package_names.py`, and at the `TIP_ORDER` comment.
+- **Amendments applied:** none.
+- **Held:** none. The four blocks already held were not re-offered.
+- **Remaining:** pending 0. `EXPECTED_PAIRS` re-derived by the extractor: 429 → 432.
+- **Invariant answer:** a review record mints ids and adds citations; it establishes no invariant of its own.
