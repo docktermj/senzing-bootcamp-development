@@ -8,7 +8,10 @@ retired per-assistant repositories.
 Enforces **INV-433** (registered 2026-11-18) and **INV-488** (registered 2026-12-18: the
 "Before you start" items every assistant shares are written once and appear in one order; the
 test reads the built pages' words and order and cannot establish that an assistant's policies,
-hooks or marketplace behave as the page says). It reads each built page's words and cannot
+hooks or marketplace behave as the page says), and **INV-489** (registered 2026-12-18: each
+page's main app path opens with the download step and starts the app with the sign-in step;
+the test reads the built pages' steps and cannot establish that an app asks for a sign-in, or
+that a link still points where it says). It reads each built page's words and cannot
 establish that `python3` is on a bootcamper's `PATH`.
 
 Every package runs the bundled scripts as ``python3``, so a page that accepts another command
@@ -186,7 +189,7 @@ class Site(unittest.TestCase):
                 self.assertNotIn("alias alone", fragment)
 
     def test_every_main_app_path_downloads_then_starts_and_signs_in(self):
-        # ⛔ Every install page's main app path opens with "Download and install <app> from <link>." and starts the app with "Start <app> and sign in with your <account> account.", the account linked to the assistant's plans page.
+        # ⛔ (INV-489) Every install page's main app path opens with "Download and install <app> from <link>." and starts the app with "Start <app> and sign in with your <account> account.", the account linked to the assistant's plans page.
         self.assertEqual(sorted(MAIN_APP_STEPS), sorted(host.id for host in self.hosts))
         for host in self.hosts:
             with self.subTest(host=host.id):
