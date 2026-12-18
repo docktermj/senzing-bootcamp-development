@@ -127,8 +127,7 @@ class Site(unittest.TestCase):
         self.assertNotIn(ANY_COMMAND_NAME, text)
 
     def test_every_install_page_lists_the_shared_before_you_start_items_in_one_order(self):
-        # ⛔ The "Before you start" items every assistant shares are written once, in site/_install.html, and
-        # appear on every install page in one order; no fragment's site-before.html repeats one.
+        # ⛔ The "Before you start" items every assistant shares are written once, in site/_install.html, and appear on every install page in one order; no fragment's site-before.html repeats one.
         self.assertTrue(self.hosts, "no assistant was read")
         for host in self.hosts:
             with self.subTest(host=host.id):
