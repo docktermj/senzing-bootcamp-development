@@ -7684,3 +7684,15 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 - **Held:** none. The four blocks already held were not re-offered.
 - **Remaining:** pending 0. `EXPECTED_PAIRS` re-derived by the extractor: 429 → 432.
 - **Invariant answer:** a review record mints ids and adds citations; it establishes no invariant of its own.
+
+## chatgpt-install-step-opens-the-plugins-tab
+
+- **Implemented:** 2026-12-18 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #224)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/chatgpt/fragments/site-install.html`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-18 by reading the diff: it adds two click-through substeps to the ChatGPT install page's "Install the plugin" step. It states nothing about Senzing, the SDK or what the server returns.
+- **Approach:** direct (Phase 5a), approved by the plan's Gate 1 (verdict READY). The spec was settled in `/refine-github-issue` revision 1, which left no open questions.
+- **Summary:** Step 4 of the ChatGPT install page, "Install the plugin", now starts with "In the left-hand navigation bar, click **Plugins**." and "Click the **Plugins** tab.", before the existing search-and-connect and trust-the-hooks substeps, which are unchanged. The step's *Note* line, the other steps and the section heading are unchanged. The wording of the two substeps is the maintainer's report of the Codex app's UI, not a run recorded in `hosts/chatgpt/`.
+- **Tests:** none added, as the maintainer decided in revision 1: no test fixes step 4's wording, and the built `dist/site/chatgpt/index.html` shows the four substeps in order.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** establishes no invariant. It changes one page's click-through wording, which carries its own "These steps may change with the version of Codex" note, and adds no enforcing test.
