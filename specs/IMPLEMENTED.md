@@ -7609,3 +7609,21 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 
   **INV-NNN** — Every assistant's built install page MUST open its main app path with "Download and install <app> from <link>.", the link the app's download page, and MUST start the app with "Start <app> and sign in with your <account> account.", the account linked to the assistant's plans or pricing page. The start step is step 2 unless the app path installs something else before the app starts (today the Antigravity App, step 4). Enforced by `tests/test_bootcamp_build_site.py`; it reads the built pages' steps and **cannot** establish that an app asks for a sign-in, or that a link still points where it says.
   *(written as NNN deliberately: a literal id here would cite an invariant that does not exist and turn `citations.py verify` red. If the maintainer registers it, mint at the next free id and read it off `INVARIANTS.md` rather than trusting a number written here.)*
+
+## claude-desktop-install-steps-match-the-current-app
+
+- **Implemented:** 2026-12-18 (**Not a spec**: a dated record of one issue-driven run, GitHub issue #211)
+- **Commit:** uncommitted
+- **Files changed:** `hosts/claude/fragments/site-install.html`, `hosts/claude/checks.json`, `site/_install.html`, `tests/test_claude_desktop_install_steps.py`, `tests/test_bootcamp_build_site.py`, `specs/IMPLEMENTED.md`
+- **MCP re-check:** n/a (no Senzing fact), re-confirmed 2026-12-18 by reading the diff: it rewords three Claude Desktop install steps and records one run on the assistant. It states nothing about Senzing, the SDK or what the server returns.
+- **Approach:** direct (Phase 5a), approved by the plan's Gate 1. The spec was settled in `/refine-github-issue` revision 1. The one open question there, the details of the end-to-end run, was answered by the maintainer at Gate 1: "Claude for Mac version 19.28495.1, Dec 15 2026".
+- **Summary:** The Claude install page's Claude Desktop path matches the current app, and no install page shows a verification note.
+  - **Step 4.a** opens "In the *Plugins* pane, search for **Senzing bootcamp**".
+  - **Step 5.c** reads "Near the bottom of Claude's agentic chat, in the right-most drop-down, choose **Open a Folder** and select or create an empty folder.", the issue's text word for word.
+  - **Step 5.d** ("Choose the mode **auto** for a smooth ride.") is deleted: Claude Desktop no longer offers it. The model and effort substeps move up to 5.d and 5.e.
+  - **Verification note removed.** The maintainer chose at Gate 2's pre-check to drop the `<!-- site:verification-note -->` marker from `site/_install.html`, so no assistant's page shows the Preview or "Checked end to end" note. `verification_note` in `site.py` stays, unused by the template, and is still covered by `tests/test_bootcamp_build_checks.py`.
+  - **`hosts/claude/checks.json`** gains a `pass` record for 0.7.0 with scope `full`, client `Claude Desktop 19.28495.1`, date 2026-12-15, as the maintainer reported it. The record still feeds the promotion gate (`tools.bootcamp_build`), which requires an `install` or `full` check per assistant.
+  - **Unchanged:** the Claude Code CLI path, which keeps `--permission-mode auto` (INV-428).
+- **Tests:** `tests/test_claude_desktop_install_steps.py` builds the site and reads the Claude page's Claude Desktop path: the *Plugins* pane wording, the new step 5.c, and no `auto` mode step; and checks the CLI path still has `--permission-mode auto`. With the fragment change reverted, three of its four tests fail. `tests/test_bootcamp_build_site.py` gains `test_no_install_page_shows_a_verification_note`, which reads every built install page.
+- **Verification:** `tools.bootcamp_build check`, both CI legs (empty `HOME` outside `/tmp`, fpdf2 present and absent) and `citations.py verify`, run after this entry was written; their verdict lines are in the PR. `lint-workflows` was not run locally: it is a remote reusable workflow, and no workflow file changed.
+- **Invariant answer:** establishes no invariant. The new test pins what one Claude Desktop version shows, which the page itself flags as liable to change ("These steps may change with the version of Claude Desktop."); it is a regression check for #211, not a durable rule of the bootcamp. INV-428 and INV-429 (model and effort steps) still hold and are untouched.
