@@ -74,6 +74,13 @@ class Site(unittest.TestCase):
                     self.assertNotIn("{{", text)
                     self.assertNotRegex(text, r"<!--\s*(?:host|site):")
 
+    def test_no_install_page_shows_a_verification_note(self):
+        """Issue #211: the maintainer removed the Preview / "Checked end to end" note from every
+        install page. The check records in ``hosts/<id>/checks.json`` still gate promotion."""
+        for host in site_hosts(self.hosts):
+            with self.subTest(host=host.id):
+                self.assertNotIn('class="note note--', self.page(f"{host.id}/index.html"))
+
     def test_the_landing_page_links_to_every_assistant_and_counts_them(self):
         landing = self.page("index.html")
         for host in self.hosts:

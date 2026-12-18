@@ -14,5 +14,13 @@
     "scope": "first-turn",
     "result": "pass",
     "notes": "Repeated on the assistant-neutral source with --plugin-dir. \"Start the bootcamp\" reached the WELCOME banner and one 👉 question. \"bootcamp feedback: ...\" saved an Improvement entry in docs/feedback/SENZING_BOOTCAMP_FEEDBACK.md with the package version (0.7.0) and \"AI assistant: Claude (Claude Code)\". Found and fixed on the way: the feedback command named the onboarding skill's feedback.md without its location, so Claude searched the disk, did not find it and improvised a format. That defect predates this repository."
+  },
+  {
+    "release": "0.7.0",
+    "client": "Claude Desktop 19.28495.1",
+    "date": "2026-12-15",
+    "scope": "full",
+    "result": "pass",
+    "notes": "Reported by the maintainer in issue #211: installed with the Claude Desktop steps and walked end to end on macOS (Claude for Mac 19.28495.1)."
   }
 ]
