@@ -1,14 +1,16 @@
             <div class="tip" id="model">
               <h3>Model</h3>
-              <p>One model is fine for the whole bootcamp. A high-capability Gemini model suits it well. The bootcamp never asks you to switch models or change settings along the way.</p>
+              <p>One model is fine for the whole bootcamp. Orchestrator Gemini 4 Neon suits it well. The bootcamp never asks you to switch models or change settings along the way.</p>
             </div>
             <div class="tip" id="update-uninstall">
               <h3>Update or uninstall</h3>
-              <p>Pull the latest download first:</p>
+              <p>In the Antigravity App, update the plugin by running its install command again:</p>
+              <div class="cmd"><pre><code>agy plugin install https://github.com/Senzing/bootcamp</code></pre></div>
+              <p>This page has not verified that command as an update. For the Antigravity CLI and the Antigravity IDE, pull the latest download first:</p>
               <div class="cmd"><pre><code>git -C senzing-bootcamp-plugins pull</code></pre></div>
               <p>In the Antigravity CLI, update the plugin by installing it again:</p>
               <div class="cmd"><pre><code>agy plugin install ./senzing-bootcamp-plugins/plugins/antigravity/senzing-bootcamp</code></pre></div>
-              <p>In the Antigravity IDE or the Antigravity App, update it by replacing the copy in the global plugins folder:</p>
+              <p>In the Antigravity IDE, update it by replacing the copy in the global plugins folder:</p>
               <div class="cmd-pair">
                 <div>
                   <p class="cmd__label">macOS, Linux or WSL</p>
@@ -22,5 +24,5 @@ Copy-Item -Recurse ./senzing-bootcamp-plugins/plugins/antigravity/senzing-bootca
                 </div>
               </div>
               <p>The update takes effect in a new conversation.</p>
-              <p>To uninstall the plugin from the Antigravity IDE or the Antigravity App, delete the folder <code>~/.gemini/config/plugins/senzing-bootcamp</code>. Antigravity's documentation also gives <code>agy plugin uninstall senzing-bootcamp</code> for the Antigravity CLI, and an uninstall entry in the Antigravity App under <strong>Plugins</strong> &gt; <strong>Installed</strong>. This page has not verified either.</p>
+              <p>To uninstall the plugin from the Antigravity IDE, delete the folder <code>~/.gemini/config/plugins/senzing-bootcamp</code>. Antigravity's documentation also gives <code>agy plugin uninstall senzing-bootcamp</code> for the Antigravity CLI, and an uninstall entry in the Antigravity App under <strong>Plugins</strong> &gt; <strong>Installed</strong>. This page has not verified either.</p>
             </div>

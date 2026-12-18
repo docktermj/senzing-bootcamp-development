@@ -21,7 +21,7 @@
     "assistant": "Google Antigravity",
     "scripts_relative": "../../scripts",
     "docs_relative": "../../docs",
-    "model_capable": "a high-capability Gemini model",
+    "model_capable": "Orchestrator Gemini 4 Neon",
     "skills_dir": "..",
     "session_control_examples": "",
     "dismissal_control_example": "",
