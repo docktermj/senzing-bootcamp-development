@@ -8,8 +8,9 @@ three from the one `antigravity` package, and these checks hold what that change
 - **One package.** Exactly one host profile is an Antigravity one, so no second Antigravity
   package or install page can appear beside it.
 - **A path for each interface.** The built Antigravity install page has a path, with steps, for
-  the CLI, the IDE and the App. The IDE and App paths copy the plugin into the global plugins
-  folder, `~/.gemini/config/plugins/`, because neither has an install command.
+  the CLI, the IDE and the App. The IDE path copies the plugin into the global plugins folder,
+  `~/.gemini/config/plugins/`, because the IDE has no install command. The CLI and App paths
+  install it with `agy plugin install`; the App's from the repository URL (#203).
 - **Where hooks run.** The page says the bundled hooks run in the CLI and the App and not in
   the IDE.
 - **No hook file in the project.** In the IDE the bootcamp relies on the written safeguards in
@@ -25,9 +26,9 @@ which only `dry-run` phase 3 can observe.
 Each check is a function of text, and the negative controls feed it planted text.
 
 What these checks cannot establish: that any of the steps work. Only a record in
-`hosts/antigravity/checks.json` shows that, and there is none.
+`hosts/antigravity/checks.json` shows that, for the path and the steps it names.
 
-Source issue: #178.
+Source issues: #178, #203.
 
 Run:  python3 -m unittest discover -s tests
 """
@@ -49,13 +50,14 @@ from tools.bootcamp_build.site import build_site  # noqa: E402
 HOST = "antigravity"
 SITE_DIR = REPO_ROOT / "site"
 GLOBAL_FOLDER = "~/.gemini/config/plugins/"
+APP_INSTALL = "agy plugin install https://github.com/Senzing/bootcamp"
 ONBOARDING = Path("skills") / "bootcamp-onboarding" / "onboarding-flow.md"
 
 #: Each interface's path on the page: its `id`, and the text its steps must hold.
 PATHS = {
     "antigravity-cli": ("Antigravity CLI", "agy plugin install"),
     "antigravity-ide": ("Antigravity IDE", GLOBAL_FOLDER),
-    "antigravity-app": ("Antigravity App", GLOBAL_FOLDER),
+    "antigravity-app": ("Antigravity App", APP_INSTALL),
 }
 
 HOOKS_SENTENCE = re.compile(
@@ -116,9 +118,14 @@ class OnePackageServesEveryInterface(unittest.TestCase):
         self.assertEqual(["antigravity-ide: no path"], path_problems(planted))
 
     def test_a_path_without_the_folder_route_is_caught(self):
-        block = path_block(self.page, "antigravity-app")
+        block = path_block(self.page, "antigravity-ide")
         planted = self.page.replace(block, block.replace(GLOBAL_FOLDER, "~/elsewhere/"))
-        self.assertEqual(["antigravity-app: no " + GLOBAL_FOLDER], path_problems(planted))
+        self.assertEqual(["antigravity-ide: no " + GLOBAL_FOLDER], path_problems(planted))
+
+    def test_an_app_path_without_the_install_command_is_caught(self):
+        block = path_block(self.page, "antigravity-app")
+        planted = self.page.replace(block, block.replace(APP_INSTALL, "agy plugin install ./bootcamp"))
+        self.assertEqual(["antigravity-app: no " + APP_INSTALL], path_problems(planted))
 
     def test_the_page_says_where_the_hooks_run(self):
         self.assertTrue(says_where_hooks_run(self.page))

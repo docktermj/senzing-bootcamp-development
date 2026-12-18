@@ -1,4 +1,4 @@
-          <p class="intro">Choose one path. All three end with the bootcamp running in Google Antigravity, from the same plugin. The Antigravity IDE and the Antigravity App have no install command: they load the plugin from Antigravity's global plugins folder, <code>~/.gemini/config/plugins/</code>, the same folder the Antigravity CLI installs plugins into.</p>
+          <p class="intro">Choose one path. All three end with the bootcamp running in Google Antigravity, from the same plugin. The Antigravity IDE has no install command: it loads the plugin from Antigravity's global plugins folder, <code>~/.gemini/config/plugins/</code>, the same folder the Antigravity CLI installs plugins into. The Antigravity App path installs the plugin with the Antigravity CLI.</p>
           <ul class="paths">
             <li><a href="#antigravity-cli">Antigravity CLI</a></li>
             <li><a href="#antigravity-ide">Antigravity IDE</a></li>
@@ -73,32 +73,44 @@ Copy-Item -Recurse ./senzing-bootcamp-plugins/plugins/antigravity/senzing-bootca
 
           <div class="path" id="antigravity-app">
             <h3>Antigravity App</h3>
-            <p class="path__kind">The desktop application. The bootcamp is not in the Antigravity Marketplace, so the plugin goes in the global plugins folder.</p>
+            <p class="path__kind">The desktop application. The Antigravity CLI installs the plugin for it.</p>
             <ol class="steps">
-              <li>Install the <a href="https://antigravity.google/">Antigravity App</a> and sign in.</li>
+              <li>Download and install the Google Antigravity App from <a href="https://antigravity.google/download/">antigravity.google/download</a>.</li>
+              <li>Download and install the Google Antigravity CLI from <a href="https://antigravity.google/download/">antigravity.google/download</a>.</li>
               <li>
-                Download the Senzing Bootcamp:
-                <div class="cmd"><pre><code>git clone https://github.com/Senzing/bootcamp.git senzing-bootcamp-plugins</code></pre></div>
+                Add the marketplace:
+                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of Google Antigravity.</p>
+                <ol class="substeps" type="a">
+                  <li>
+                    In a terminal, enter:
+                    <div class="cmd"><pre><code>agy plugin install https://github.com/Senzing/bootcamp</code></pre></div>
+                  </li>
+                </ol>
+              </li>
+              <li>Start the Antigravity App.</li>
+              <li>
+                Install the plugin:
+                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of Google Antigravity.</p>
+                <ol class="substeps" type="a">
+                  <li>In the left-hand navigation, select <strong>Plugins</strong>.</li>
+                  <li>In the upper right, click <strong>Installed</strong>.</li>
+                  <li>Check that <strong>Senzing Bootcamp</strong> is listed. If it is not, the install did not take: run the command in the previous step again.</li>
+                </ol>
               </li>
               <li>
-                Copy the plugin into the global plugins folder:
-                <div class="cmd-pair">
-                  <div>
-                    <p class="cmd__label">macOS, Linux or WSL</p>
-                    <div class="cmd"><pre><code>mkdir -p ~/.gemini/config/plugins
-cp -R ./senzing-bootcamp-plugins/plugins/antigravity/senzing-bootcamp ~/.gemini/config/plugins/</code></pre></div>
-                  </div>
-                  <div>
-                    <p class="cmd__label">Windows, in PowerShell</p>
-                    <div class="cmd"><pre><code>New-Item -ItemType Directory -Force ~/.gemini/config/plugins
-Copy-Item -Recurse ./senzing-bootcamp-plugins/plugins/antigravity/senzing-bootcamp ~/.gemini/config/plugins/</code></pre></div>
-                  </div>
-                </div>
-                <p class="step__alt">If you installed the plugin with the Antigravity CLI, it is already in that folder: skip this step.</p>
+                Start a session in an empty folder:
+                <p class="step__alt"><strong>Note:</strong> These steps may change with the version of Google Antigravity.</p>
+                <ol class="substeps" type="a">
+                  <li>In the left-hand navigation, select <strong>New Conversation</strong>.</li>
+                  <li>Above the agentic chat, for <strong>Select Project</strong>, choose <strong>New Project</strong>.</li>
+                  <li>In the <em>Create Project</em> dialog, choose <strong>+ Add Folder</strong>, select or create an empty folder, and click <strong>Next</strong>.</li>
+                  <li>Choose the model <strong>{{host.model_capable}}</strong>.</li>
+                  <li>Choose the effort <strong>Medium</strong>.</li>
+                  <li>For <strong>Local Permissions</strong>, choose <strong>Auto</strong>.</li>
+                </ol>
               </li>
-              <li>In the Antigravity App, open a new, empty folder for the bootcamp as the workspace.</li>
               <li>
-                Start a new conversation with the agent, and enter:
+                Enter this in Antigravity's agentic chat:
                 <div class="cmd"><pre><code>Start the bootcamp</code></pre></div>
               </li>
             </ol>
