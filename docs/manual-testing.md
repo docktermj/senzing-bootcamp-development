@@ -16,7 +16,6 @@ its IDE or its CLI.
 | GitHub Copilot | GitHub Copilot desktop app | [GitHub Copilot desktop app](#github-copilot-desktop-app) |
 | ChatGPT | ChatGPT/Codex desktop app | [ChatGPT/Codex desktop app](#chatgptcodex-desktop-app) |
 | Google Antigravity | Antigravity CLI | [Antigravity CLI](#antigravity-cli) |
-| Google Antigravity | Antigravity IDE | [Antigravity IDE](#antigravity-ide) |
 | Google Antigravity | Antigravity App | [Antigravity App](#antigravity-app) |
 
 Not covered: the Codex CLI and Copilot in VS Code.
@@ -256,41 +255,9 @@ anything the CLI refuses in the run's notes.
 For reference, the published steps are on the
 [Antigravity install page](https://hub.senzing.com/bootcamp/antigravity/).
 
-## Antigravity IDE
-
-The Antigravity IDE has no install command. It loads plugins from the global plugins folder,
-`~/.gemini/config/plugins/`, the folder `agy plugin install` writes to, so one copy there serves
-the CLI, the IDE and the App alike. It runs none of a plugin's hooks: the bootcamp's safeguards
-come from `host-rules.md` as instructions, and the run checks that.
-
-1. Remove any earlier copy, published or local, and put the build in its place:
-
-    ```console
-    ls ~/.gemini/config/plugins/
-    rm -rf ~/.gemini/config/plugins/senzing-bootcamp
-    mkdir -p ~/.gemini/config/plugins
-    cp -R "$DEV/dist/plugins/antigravity/senzing-bootcamp" ~/.gemini/config/plugins/
-    ```
-
-1. Create the working folder:
-
-    ```console
-    mkdir -p ~/tmp/test-antigravity-ide-${TEST_NUMBER}
-    ```
-
-1. In the Antigravity IDE, open `~/tmp/test-antigravity-ide-${TEST_NUMBER}` and start a new
-   conversation with the agent.
-1. Go to [Each run](#each-run).
-
-The IDE reads a copy, so after each rebuild repeat the first step and start a new conversation.
-
-*Unverified:* the bootcamp has never been run in the Antigravity IDE from this guide. Record in
-the run's notes whether the IDE listed the plugin, and whether the bootcamp resumed and kept its
-files in the project with no hook running.
-
 ## Antigravity App
 
-The Antigravity App loads plugins from the same global plugins folder as the IDE. The bootcamp is
+The Antigravity App loads plugins from the global plugins folder, `~/.gemini/config/plugins/`. The bootcamp is
 not in the Antigravity Marketplace, so install it from the folder. The App runs the plugin's
 bundled hooks.
 

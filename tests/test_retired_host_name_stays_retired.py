@@ -20,10 +20,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "dist", "specs", "__pycache__", "worktrees", "node_modules"}
 GEMINI = re.compile(r"gemini", re.IGNORECASE)
 #: What a surviving mention may be: the model family, a model id, Gemini CLI as history, the
-#: retired install-page name, or Antigravity's own configuration folder (#178).
+#: retired install-page name, Antigravity's own configuration folder (#178), or the Antigravity
+#: CLI's model ID in `host.json`, which the install page's `agy --model` renders (#226).
 ALLOWED = re.compile(
     r"Gemini (?:model|CLI|\d)|a high-capability Gemini|gemini-\d|senzing-bootcamp-\S*gemini-plugin|\|gemini\)-plugin"
-    r"|~/\.gemini/config\b",
+    r"|~/\.gemini/config\b|\"model_cli_id\": \"gemini-[a-z0-9-]+\"",
     re.IGNORECASE,
 )
 

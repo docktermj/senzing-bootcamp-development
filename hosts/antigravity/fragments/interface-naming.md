@@ -6,7 +6,6 @@ interchangeable:
 | Say | For |
 | --- | --- |
 | **the Antigravity CLI** | Antigravity in a terminal, the successor to Gemini CLI. |
-| **the Antigravity IDE** | Antigravity's editor. It runs none of the plugin's hooks. |
 | **the Antigravity App** | The desktop application. |
 
 - **"Antigravity" alone names the product, never an interface.** It is correct for things that are
