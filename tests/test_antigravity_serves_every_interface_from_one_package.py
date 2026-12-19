@@ -13,6 +13,8 @@ hold what those changes state:
   sentence on the page names the Antigravity IDE.
 - **The CLI starts on the bootcamp's model.** The CLI path starts `agy --model <ID>`, the ID
   rendered from `model_cli_id` in `hosts/antigravity/host.json`, never typed in the fragment.
+  This enforces INV-428's dated correction of 2026-12-18 (#226), registered that day; it
+  cannot establish that the ID names a model the CLI offers.
 - **Where hooks run.** The page says the bundled hooks run in the CLI and the App.
 - **No hook file in the project.** The built onboarding text forbids writing a hook file into
   the bootcamper's project.
