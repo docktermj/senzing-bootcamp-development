@@ -7719,10 +7719,22 @@ On 2026-12-14 "Gemini" (the product and its host id) was renamed to "Antigravity
 
   **INV-428** — *(Dated correction, 2026-12-18, #226.)* An assistant's CLI start command MAY name its model by an ID that is not derivable from `model_capable`. That ID MUST then come from `{{host.model_cli_id}}` in the same `host.json` and MUST NOT be spelled as literal text in the fragment. Today only the Antigravity CLI does this (`agy --model {{host.model_cli_id}}`). Enforced by `tests/test_antigravity_serves_every_interface_from_one_package.py`, which **cannot** establish that the ID names a model the CLI offers.
   *(The id above is real, since INV-428 exists, so no id is written as NNN deliberately here; for any new one, read it off `INVARIANTS.md`.)*
-- **PROPOSED AMENDMENT to INV-482 — awaiting the maintainer's sign-off; NOT applied.**
+- **PROPOSED AMENDMENT to INV-482 — applied 2026-12-18 by the maintainer.**
     - ⛔ **never write a hook file into the bootcamper's project (INV-482).** — in `hosts/antigravity/fragments/hooks-setup.md`
 
   INV-482 gives "(today the Antigravity IDE)" as the interface that runs no hooks. #226 drops the IDE, so no interface of any assistant now lacks the package's hooks: the parenthetical is stale, and the enforcer's IDE checks are gone. The rule still binds any future interface without hooks, and the page must still say where the hooks run.
 
   **INV-482** — *(Dated correction, 2026-12-18, #226.)* "(today the Antigravity IDE)" no longer holds: #226 removed the Antigravity IDE, and no interface of any assistant now runs without the package's hooks. The rule stands for any such interface added later. `tests/test_antigravity_serves_every_interface_from_one_package.py` still holds the install page's statement of where the hooks run (the Antigravity CLI and App) and the onboarding text's ban on a hook file in the project.
   *(The id above is real, since INV-482 exists, so no id is written as NNN deliberately here; for any new one, read it off `INVARIANTS.md`.)*
+
+## invariant-review-2026-12-18-2
+
+- **Commit:** uncommitted
+- **Reviewed:** 2026-12-18 (**Not a spec**: a dated record of the second `/review-invariants` session that day)
+- **Registered:** none.
+- **Amendments applied:**
+  - **INV-428**, from `antigravity-page-offers-the-app-then-the-cli` (#226), as worded: a CLI start command may name its model by `{{host.model_cli_id}}`. Back-cited from the module docstring of `tests/test_antigravity_serves_every_interface_from_one_package.py`.
+  - **INV-482**, from the same entry (#226), as worded: "(today the Antigravity IDE)" no longer holds; the rule stands for any such interface added later.
+- **Held:** none. The four blocks already held were not re-offered.
+- **Remaining:** pending 0.
+- **Invariant answer:** a review record applies dated corrections and adds citations; it establishes no invariant of its own.
